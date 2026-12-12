@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Визначення коефіцієнта пружності — онлайн-симулятор</title>
+<style>
+  :root{
+    --bg0:#061016; --bg1:#0a1820;
+    --brd:rgba(255,255,255,.09);
+    --text:#e9f2f6; --muted:#92a8b4;
+    --cyan:#5fd7f5; --cyan2:#a9edff;
+    --green:#7fe3b0; --red:#ff9187; --amber:#ffc776;
+    --shadow:0 24px 60px rgba(0,0,0,.5);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    min-height:100vh; color:var(--text);
+    font-family:"Inter","Segoe UI",Roboto,system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+    background:
+      radial-gradient(1100px 620px at 14% -14%, #173441 0%, transparent 60%),
+      radial-gradient(950px 620px at 104% 2%, #102a38 0%, transparent 58%),
+      linear-gradient(180deg,var(--bg1),var(--bg0) 62%);
+    background-attachment:fixed;
+  }
+  .wrap{max-width:1240px;margin:0 auto;padding:28px 22px 44px}
+  header.top{display:flex;align-items:flex-start;justify-content:space-between;gap:22px;margin-bottom:20px}
+  .eyebrow{display:flex;align-items:center;gap:9px;font-size:10.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--cyan);font-weight:650}
+  .eyebrow::before{content:"";width:24px;height:1px;background:linear-gradient(90deg,transparent,var(--cyan))}
+  h1{font-size:clamp(23px,2.6vw,34px);line-height:1.12;letter-spacing:-.02em;margin:9px 0 8px;font-weight:760}
+  h1 em{font-style:normal;color:var(--cyan2)}
+  .sub{margin:0;max-width:680px;font-size:13.5px;line-height:1.6;color:var(--muted)}
+  .top-actions{display:flex;align-items:center;gap:9px;flex-shrink:0;padding-top:6px;flex-wrap:wrap;justify-content:flex-end}
+  .btn{
+    appearance:none;border:1px solid var(--brd);border-radius:12px;background:rgba(255,255,255,.06);
+    color:var(--text);font:inherit;font-size:12.5px;font-weight:650;padding:10px 15px;cursor:pointer;
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;
+    transition:transform .15s ease,background .15s ease,border-color .15s ease,box-shadow .15s ease,opacity .15s ease;
+  }
+  .btn:hover{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.18);transform:translateY(-1px)}
+  .btn:active{transform:translateY(0) scale(.985)}
+  .btn:disabled{opacity:.38;cursor:not-allowed;transform:none;box-shadow:none}
+  .btn.primary{
+    background:linear-gradient(180deg,#8ae6fb,#3fc3e6);color:#04242e;border-color:rgba(255,255,255,.35);
+    box-shadow:0 10px 26px rgba(55,190,225,.24),inset 0 1px 0 rgba(255,255,255,.7);
+  }
+  .btn.primary:hover{background:linear-gradient(180deg,#a4efff,#50cdec);box-shadow:0 12px 30px rgba(55,190,225,.32),inset 0 1px 0 rgba(255,255,255,.75)}
+  .btn .ico{width:15px;height:15px;flex:0 0 auto}
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) 372px;gap:18px;align-items:start}
+  .stage{
+    position:relative;border:1px solid var(--brd);border-radius:22px;padding:14px;
+    background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.02));
+    box-shadow:var(--shadow);overflow:hidden;
+  }
+  .stage-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:2px 4px 12px}
+  .status{display:inline-flex;align-items:center;gap:9px;font-size:11.5px;font-weight:600;color:var(--muted)}
+  .status .dot{width:8px;height:8px;border-radius:50%;background:#7f95a3;box-shadow:0 0 0 4px rgba(127,149,163,.1);transition:all .25s ease}
+  .status.ready .dot{background:var(--cyan);box-shadow:0 0 0 4px rgba(95,215,245,.12),0 0 12px rgba(95,215,245,.5)}
+  .status.busy .dot{background:var(--amber);box-shadow:0 0 0 4px rgba(255,199,118,.12),0 0 12px rgba(255,199,118,.55);animation:blink 1s ease infinite}
+  .status.measure .dot{background:var(--cyan2);box-shadow:0 0 0 4px rgba(169,237,255,.12),0 0 12px rgba(169,237,255,.6)}
+  .status.correct .dot{background:var(--green);box-shadow:0 0 0 4px rgba(127,227,176,.14),0 0 14px rgba(127,227,176,.7)}
+  @keyframes blink{0%,100%{opacity:1}50%{opacity:.45}}
+  .stage-note{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#6f8794;white-space:nowrap}
+  .scene-wrap{border-radius:16px;overflow:hidden;background:radial-gradient(720px 520px at 48% 36%,#12303e 0%,#0a1b24 58%,#071219 100%);border:1px solid rgba(255,255,255,.05)}
+  .scene{display:block;width:100%;height:auto;user-select:none}
+  .stage-foot{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 5px 2px;font-size:11.5px;color:#718895}
+  .stage-foot b{color:#a9c2ce;font-weight:650}
+  .panel{display:flex;flex-direction:column;gap:14px}
+  .card{border:1px solid var(--brd);border-radius:18px;background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.022));box-shadow:0 16px 34px rgba(0,0,0,.28)}
+  .pad{padding:16px}
+  .card h2{margin:0;font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);font-weight:650}
+  .card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+  .precision{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:#758d9a;text-align:right}
+  .steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}
+  .steps li{display:flex;gap:10px;align-items:flex-start;padding:8px 9px;border-radius:10px;border:1px solid transparent;transition:background .2s ease,border-color .2s ease}
+  .steps .n{
+    flex:0 0 auto;width:21px;height:21px;border-radius:50%;display:grid;place-items:center;
+    font-size:11px;font-weight:700;color:#8ba1ad;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);
+    font-variant-numeric:tabular-nums;transition:all .2s ease;
+  }
+  .steps b{display:block;font-size:12px;color:#cfe2ea;font-weight:650;line-height:1.3}
+  .steps .s{display:block;font-size:11px;color:#7d95a2;line-height:1.45;margin-top:2px}
+  .steps li.active{background:rgba(95,215,245,.075);border-color:rgba(95,215,245,.26)}
+  .steps li.active .n{background:linear-gradient(180deg,#8ae6fb,#3fc3e6);color:#05242e;border-color:rgba(255,255,255,.35);box-shadow:0 4px 12px rgba(63,195,230,.35)}
+  .steps li.active b{color:#eafbff}
+  .steps li.done .n{background:rgba(127,227,176,.16);color:#9ff0c8;border-color:rgba(127,227,176,.35)}
+  .steps li.done .s{color:#6d8794}
+  .readout{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid rgba(255,255,255,.07);background:rgba(255,255,255,.035);border-radius:11px;padding:9px 12px;margin-bottom:8px}
+  .readout:last-of-type{margin-bottom:13px}
+  .readout span{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:#7f95a2}
+  .readout b{font-size:18px;font-variant-numeric:tabular-nums;color:#eafbff;font-weight:700}
+  .readout b.empty{color:#5f7682;font-weight:600}
+  .answer-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:11px}
+  .answer-label{display:block;font-size:9.5px;letter-spacing:.11em;text-transform:uppercase;color:#7f95a2;margin-bottom:7px}
+  .answer-box{
+    display:flex;align-items:center;gap:6px;border:1px solid rgba(95,215,245,.22);
+    background:rgba(4,26,34,.55);border-radius:11px;padding:2px 11px;
+    transition:border-color .2s ease,box-shadow .2s ease,opacity .2s ease;
+  }
+  .answer-box:focus-within{border-color:rgba(95,215,245,.7);box-shadow:0 0 0 3px rgba(95,215,245,.12)}
+  .answer-box.locked{opacity:.45}
+  .answer-box input{
+    width:100%;min-width:0;border:0;background:transparent;color:#eafbff;font:inherit;
+    font-size:19px;font-weight:700;padding:7px 0;outline:none;font-variant-numeric:tabular-nums;
+  }
+  .answer-box input::placeholder{color:#4f6d7a}
+  .answer-box input:disabled{color:#8fb3c1}
+  .answer-box .unit{font-size:10.5px;font-weight:650;color:#7f9fac;white-space:nowrap}
+  .feedback{border-radius:10px;padding:9px 11px;font-size:11.5px;line-height:1.5;color:#9db2bd;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.06)}
+  .feedback.error{color:#ffb7b1;background:rgba(255,90,80,.09);border-color:rgba(255,120,110,.25)}
+  .feedback.success{color:#baf3d8;background:rgba(70,210,140,.1);border-color:rgba(110,230,170,.28)}
+  .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:11px}
+  .actions .btn{flex:1}
+  .meta-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:11px;font-size:11px;color:#7e95a1}
+  .link{appearance:none;border:0;background:none;color:var(--cyan);font:inherit;font-size:11.5px;font-weight:600;padding:4px 0;cursor:pointer}
+  .link:hover{color:var(--cyan2);text-decoration:underline}
+  .hidden{display:none!important}
+  details.rules{padding:0;overflow:hidden}
+  details.rules summary{list-style:none;cursor:pointer;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:650}
+  details.rules summary::-webkit-details-marker{display:none}
+  .chev{width:8px;height:8px;border-right:1.6px solid #8fa6b2;border-bottom:1.6px solid #8fa6b2;transform:rotate(45deg);transition:transform .2s ease;margin-right:3px}
+  details[open] .chev{transform:rotate(-135deg)}
+  .rules-body{padding:0 16px 15px;font-size:12px;line-height:1.6;color:#a9bcc6}
+  .rules-body ol{margin:0;padding-left:18px}
+  .rules-body li{margin:0 0 7px}
+  .rules-body b{color:#e3f3f9;font-weight:650}
+  .formula{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .formula span{border:1px solid rgba(95,215,245,.22);background:rgba(95,215,245,.07);border-radius:8px;padding:4px 9px;font-size:11.5px;color:#bfe9f6;font-weight:600}
+  .footer-note{font-size:10.5px;line-height:1.55;color:#5f7682;margin:0;padding:0 4px}
+  ::selection{background:rgba(95,215,245,.28)}
+  #scene .weight{cursor:pointer}
+  #scene .weight.act .wbody{animation:wGlow 2.2s ease-in-out infinite}
+  #scene .weight.disabled{cursor:default}
+  @keyframes wGlow{
+    0%,100%{filter:drop-shadow(0 0 1px rgba(95,215,245,.3))}
+    50%{filter:drop-shadow(0 0 9px rgba(95,215,245,.8))}
+  }
+  @media (max-width:1080px){
+    .layout{grid-template-columns:1fr}
+    .panel{display:grid;grid-template-columns:1fr 1fr;align-items:start}
+    .panel .rules,.panel .footer-note{grid-column:1/-1}
+  }
+  @media (max-width:720px){
+    .wrap{padding:18px 14px 30px}
+    header.top{flex-direction:column;gap:12px}
+    .top-actions{width:100%;justify-content:flex-start}
+    .stage{padding:10px;border-radius:18px}
+    .stage-note{display:none}
+    .stage-foot{flex-direction:column;align-items:flex-start;gap:4px}
+    .panel{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div>
+      <div class="eyebrow">Лабораторна робота · закон Гука</div>
+      <h1>Визначення коефіцієнта <em>пружності гумової стрічки</em></h1>
+      <p class="sub">Повісьте на гумову стрічку важки по 1 Н і виміряйте її розтяг за лінійкою. Поділивши силу тяжіння на розтяг у метрах, визначте коефіцієнт пружності k і переконайтесь, що він сталий для різної кількості важків.</p>
+    </div>
+    <div class="top-actions">
+      <button class="btn" id="resetBtn" type="button">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 12a9 9 0 1 0 2.6-6.4"/><path d="M3 3v6h6"/>
+        </svg>
+        Скинути
+      </button>
+    </div>
+  </header>
+
+  <main class="layout">
+
+    <section class="stage">
+      <div class="stage-bar">
+        <div class="status ready" id="statusChip"><span class="dot"></span><span id="statusText">Повісьте важок</span></div>
+        <span class="stage-note">штатив · гумова стрічка · лінійка</span>
+      </div>
+
+      <div class="scene-wrap">
+        <svg class="scene" id="scene" viewBox="0 0 780 560" role="img" aria-label="Штатив із закріпленою гумовою стрічкою, вертикальна лінійка поруч зі стрічкою та три важки по одному ньютону на лотку">
+
+          <defs>
+            <radialGradient id="spotBg" cx="50%" cy="36%" r="66%">
+              <stop offset="0" stop-color="#173a49"/>
+              <stop offset=".56" stop-color="#0c2029"/>
+              <stop offset="1" stop-color="#071219"/>
+            </radialGradient>
+            <linearGradient id="benchTop" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#38505c"/>
+              <stop offset=".5" stop-color="#223541"/>
+              <stop offset="1" stop-color="#15252e"/>
+            </linearGradient>
+            <linearGradient id="basePlate" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#4a626f"/>
+              <stop offset=".45" stop-color="#2b3f4a"/>
+              <stop offset="1" stop-color="#122029"/>
+            </linearGradient>
+            <linearGradient id="rodGrad" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#8fa6b3"/>
+              <stop offset=".35" stop-color="#5d737f"/>
+              <stop offset="1" stop-color="#2c3d46"/>
+            </linearGradient>
+            <linearGradient id="rulerGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#eef5f8"/>
+              <stop offset=".16" stop-color="#cfdee6"/>
+              <stop offset=".62" stop-color="#a8bcc7"/>
+              <stop offset="1" stop-color="#c7d8e1"/>
+            </linearGradient>
+            <linearGradient id="rubberGrad" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#7c4f27"/>
+              <stop offset=".32" stop-color="#d29a5b"/>
+              <stop offset=".58" stop-color="#e6b57e"/>
+              <stop offset=".8" stop-color="#a9743f"/>
+              <stop offset="1" stop-color="#6e4520"/>
+            </linearGradient>
+            <linearGradient id="steelGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#93a7b4"/>
+              <stop offset=".35" stop-color="#5a6d7a"/>
+              <stop offset=".75" stop-color="#33424d"/>
+              <stop offset="1" stop-color="#1d2933"/>
+            </linearGradient>
+            <radialGradient id="brassGrad" cx="36%" cy="30%" r="78%">
+              <stop offset="0" stop-color="#f2ddae"/>
+              <stop offset=".5" stop-color="#c9a86a"/>
+              <stop offset="1" stop-color="#8a6f3e"/>
+            </radialGradient>
+            <filter id="softBlur" x="-70%" y="-70%" width="240%" height="240%">
+              <feGaussianBlur stdDeviation="2.4"/>
+            </filter>
+          </defs>
+
+          <rect width="780" height="560" fill="url(#spotBg)"/>
+          <ellipse cx="390" cy="310" rx="340" ry="215" fill="#0d2833" opacity=".5"/>
+          <g opacity=".14" stroke="#8fdcf1" stroke-width=".7">
+            <path d="M 40 150 H 186"/><path d="M 40 178 H 154"/>
+            <path d="M 610 132 H 742"/><path d="M 640 160 H 748"/>
+          </g>
+
+          <rect x="16" y="500" width="748" height="14" rx="7" fill="url(#benchTop)"/>
+          <rect x="16" y="513" width="748" height="24" rx="10" fill="#0a151c"/>
+          <path d="M 30 503 H 750" stroke="#bfe2ef" opacity=".18" stroke-width="1"/>
+
+          <g id="stand">
+            <ellipse cx="563" cy="502" rx="84" ry="7" fill="#04090c" opacity=".55" filter="url(#softBlur)"/>
+            <rect x="498" y="486" width="130" height="14" rx="6" fill="url(#basePlate)" stroke="#0a141b"/>
+            <rect x="506" y="488" width="114" height="3" rx="1.5" fill="#ffffff" opacity=".16"/>
+            <rect x="554" y="64" width="12" height="424" rx="5" fill="url(#rodGrad)" stroke="#0a141b" stroke-width="1"/>
+            <rect x="556" y="68" width="2.5" height="414" rx="1.2" fill="#ffffff" opacity=".22"/>
+            <rect x="422" y="70" width="144" height="9" rx="4" fill="url(#rodGrad)" stroke="#0a141b" stroke-width="1"/>
+            <rect x="424" y="72" width="138" height="2" rx="1" fill="#ffffff" opacity=".22"/>
+            <rect x="548" y="64" width="24" height="20" rx="4" fill="url(#basePlate)" stroke="#0a141b" stroke-width="1"/>
+            <circle cx="560" cy="69" r="2.6" fill="#8fa6b3" stroke="#0a141b" stroke-width=".8"/>
+            <rect x="421" y="79" width="14" height="12" rx="3" fill="#3a505c" stroke="#0a141b" stroke-width="1"/>
+            <circle cx="428" cy="86" r="2.2" fill="#c9a86a" stroke="#5d4720" stroke-width=".7"/>
+          </g>
+
+          <g id="rulerRig">
+            <line x1="496" y1="214" x2="560" y2="214" stroke="#5d737f" stroke-width="6" stroke-linecap="round"/>
+            <line x1="498" y1="212.4" x2="558" y2="212.4" stroke="#c8dde7" stroke-width="1.1" stroke-linecap="round" opacity=".5"/>
+            <rect x="551" y="206" width="18" height="16" rx="3" fill="#4a626f" stroke="#0a141b" stroke-width="1"/>
+          </g>
+          <g id="ruler"></g>
+
+          <g id="tray">
+            <rect x="36" y="470" width="244" height="8" rx="3" fill="url(#basePlate)" stroke="#0a141b"/>
+            <rect x="44" y="478" width="228" height="20" rx="4" fill="#101d25" opacity=".92"/>
+            <rect x="41" y="471" width="234" height="2" rx="1" fill="#ffffff" opacity=".16"/>
+          </g>
+
+          <rect id="band" x="420.5" y="88" width="15" height="144" rx="3" fill="url(#rubberGrad)" stroke="#3a2410" stroke-width="1"/>
+          <rect id="bandTip" x="419" y="227" width="18" height="10" rx="3" fill="#6e4520" stroke="#3a2410" stroke-width="1"/>
+          <circle cx="428" cy="92" r="3" fill="#e6b57e" stroke="#3a2410" stroke-width=".8"/>
+
+          <g id="pointer" pointer-events="none">
+            <line id="readLine" x1="452" y1="232" x2="492" y2="232" stroke="#5fd7f5" stroke-width="1" stroke-dasharray="3 3" opacity=".4"/>
+            <line id="pointerLine" x1="435.5" y1="232" x2="452" y2="232" stroke="#a9edff" stroke-width="1.6" stroke-linecap="round"/>
+            <path id="pointerTip" d="M 452 228 L 452 236 L 461 232 Z" fill="#a9edff"/>
+          </g>
+
+          <g id="weights"></g>
+
+          <text x="474" y="188" text-anchor="middle" font-family="Inter,sans-serif" font-size="9" letter-spacing="1.6" fill="#69828f">ЛІНІЙКА · см</text>
+          <text x="158" y="548" text-anchor="middle" font-family="Inter,sans-serif" font-size="9.5" letter-spacing="1.6" fill="#69828f">ВАЖКИ · 1 Н</text>
+          <text x="563" y="548" text-anchor="middle" font-family="Inter,sans-serif" font-size="9.5" letter-spacing="1.6" fill="#69828f">ШТАТИВ</text>
+        </svg>
+      </div>
+
+      <div class="stage-foot">
+        <span><b>Порада:</b> клацайте по важках: на лотку — повісити на стрічку, на стрічці — зняти. Наступний важок чіпляється під попередній.</span>
+      </div>
+    </section>
+
+    <aside class="panel">
+
+      <section class="card pad">
+        <div class="card-head">
+          <h2>Хід роботи</h2>
+          <span class="precision">4 кроки</span>
+        </div>
+        <ol class="steps" id="steps">
+          <li data-step="1" class="active"><span class="n">1</span><div><b>Повісьте важок</b><span class="s">Клацніть по важку на лотку — він повіситься на стрічку.</span></div></li>
+          <li data-step="2"><span class="n">2</span><div><b>Виміряйте розтяг</b><span class="s">Від нуля лінійки до покажчика біля нижнього кінця стрічки.</span></div></li>
+          <li data-step="3"><span class="n">3</span><div><b>Обчисліть k = F / x</b><span class="s">Розтяг переведіть у метри.</span></div></li>
+          <li data-step="4"><span class="n">4</span><div><b>Повторіть із 2 і 3 важками</b><span class="s">Коефіцієнт пружності має бути сталим.</span></div></li>
+        </ol>
+      </section>
+
+      <section class="card pad">
+        <div class="card-head">
+          <h2>Вимірювання</h2>
+        </div>
+
+        <div class="readout"><span>Сила тяжіння важків F</span><b id="fOut" class="empty">—</b></div>
+        <div class="readout"><span>Важків на стрічці</span><b id="countOut">0</b></div>
+
+        <div class="answer-grid">
+          <div>
+            <label class="answer-label" for="xInput">Розтяг x</label>
+            <div class="answer-box locked" id="xBox">
+              <input id="xInput" type="text" inputmode="decimal" autocomplete="off" placeholder="—" disabled aria-label="Введіть розтяг гумової стрічки в сантиметрах, виміряний за лінійкою">
+              <span class="unit">см</span>
+            </div>
+          </div>
+          <div>
+            <label class="answer-label" for="kInput">Коефіцієнт k</label>
+            <div class="answer-box locked" id="kBox">
+              <input id="kInput" type="text" inputmode="decimal" autocomplete="off" placeholder="—" disabled aria-label="Введіть коефіцієнт пружності в ньютонах на метр">
+              <span class="unit">Н/м</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="feedback" id="feedback" aria-live="polite">Клацніть по важку на лотку — він повіситься на гумову стрічку.</div>
+
+        <div class="actions">
+          <button class="btn primary" id="checkBtn" type="button" disabled>Перевірити</button>
+          <button class="btn hidden" id="newBtn" type="button">Ще вимірювання</button>
+        </div>
+
+        <div class="meta-row">
+          <span>k = F / x</span>
+          <button class="link" id="hintBtn" type="button">Підказка</button>
+        </div>
+      </section>
+
+      <details class="card rules">
+        <summary><span>Як визначити коефіцієнт пружності</span><span class="chev"></span></summary>
+        <div class="rules-body">
+          <ol>
+            <li>Повісьте <b>один</b> важок: сила дорівнює його вазі, <b>F = 1 Н</b>.</li>
+            <li>Виміряйте за лінійкою розтяг <b>x</b> — від нульової поділки до покажчика.</li>
+            <li>Обчисліть <b>k = F / x</b>, перевівши розтяг у метри (4 см = 0,04 м).</li>
+            <li>Повторіть дослід із двома та трьома важками: сила зростає пропорційно, і k має вийти тим самим.</li>
+          </ol>
+          <div class="formula">
+            <span>k = F / x</span><span>F = 1 Н · n</span><span>x — у метрах</span>
+          </div>
+        </div>
+      </details>
+
+      <p class="footer-note">Навчальний симулятор: жорсткість стрічки 25 Н/м — типове значення для шкільного досліду з гумовою смужкою. Розтяг прямо пропорційний силі, як у законі Гука.</p>
+    </aside>
+  </main>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  const $ = id => document.getElementById(id);
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const easeInOut = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+
+  const ATTACH = { x: 428, y: 88 };
+  const PXCM = 9;
+  const L0CM = 16;
+  const Y0 = ATTACH.y + L0CM * PXCM;      // 232 — рівень нуля лінійки
+  const K_TRUE = 25;                      // Н/м
+  const PER_CM = 4;                       // розтяг від одного важка 1 Н, см
+  const PITCH = 42;
+  const KEYS = ["w1", "w2", "w3"];
+  const TRAY_X = [84, 160, 236];
+  const TRAY_TOP = 430;
+
+  const state = {
+    stack: [],
+    pos: {},
+    endY: Y0,
+    busy: false,
+    busyText: "",
+    phase: "rest",      // rest | busy | done
+    tries: 0
+  };
+  let raf = 0, token = 0;
+
+  const fmt = (n, d = 2) => n.toFixed(d).replace(".", ",");
+  function num(raw){
+    const s = String(raw).trim().replace(/\s+/g, "").replace(",", ".");
+    if (!s) return NaN;
+    const v = Number(s);
+    return Number.isFinite(v) && v > 0 ? v : NaN;
+  }
+  const endYFor = n => Y0 + PER_CM * n * PXCM;
+  const trueX = n => PER_CM * n;
+
+  /* ---------- побудова сцени ---------- */
+
+  function buildRuler(){
+    let out =
+      `<rect x="452" y="196" width="44" height="224" rx="4" fill="url(#rulerGrad)" stroke="#14262f" stroke-width="1"/>` +
+      `<rect x="453.5" y="197.1" width="41" height="1.5" rx=".75" fill="#ffffff" opacity=".55"/>` +
+      `<rect x="453.5" y="417.4" width="41" height="1.4" rx=".7" fill="#5d7784" opacity=".5"/>`;
+    for (let cm = 0; cm <= 20; cm++){
+      const y = Y0 + cm * PXCM;
+      const isZero = cm === 0;
+      const len = isZero ? 23 : cm % 10 === 0 ? 19 : cm % 5 === 0 ? 13 : 7;
+      const w = isZero ? 1.9 : cm % 10 === 0 ? 1.05 : cm % 5 === 0 ? .85 : .6;
+      const col = isZero ? "#0b7f9e" : cm % 10 === 0 ? "#16303d" : cm % 5 === 0 ? "#23404d" : "#2c4a58";
+      const op = isZero ? 1 : cm % 10 === 0 ? .95 : cm % 5 === 0 ? .8 : .58;
+      out += `<line x1="452" y1="${y.toFixed(2)}" x2="${(452 + len).toFixed(2)}" y2="${y.toFixed(2)}" stroke="${col}" stroke-width="${w}" opacity="${op}" stroke-linecap="round"/>`;
+      if (cm % 5 === 0){
+        out += `<text x="502" y="${(y + 3.4).toFixed(2)}" font-family="Inter,sans-serif" font-size="9.5" font-weight="${isZero ? 750 : 650}" fill="${isZero ? "#7fd8f2" : "#dcecf4"}">${cm}</text>`;
+      }
+    }
+    out += `<circle cx="474" cy="206" r="1.9" fill="#7e94a1" stroke="#46606e" stroke-width=".6"/>`;
+    out += `<circle cx="474" cy="410" r="1.9" fill="#7e94a1" stroke="#46606e" stroke-width=".6"/>`;
+    $("ruler").innerHTML = out;
+  }
+
+  function weightMarkup(key){
+    return `
+      <g class="weight" id="w-${key}" data-key="${key}" tabindex="0" role="button" aria-label="Важок 1 Н — клацніть, щоб повісити на стрічку або зняти">
+        <rect x="-3" y="38" width="6" height="6" rx="2" fill="#22303a" stroke="#0a141b" stroke-width=".8"/>
+        <circle cx="0" cy="5" r="4.6" fill="url(#brassGrad)" stroke="#5d4720" stroke-width=".8"/>
+        <rect x="-2.6" y="6" width="5.2" height="6" fill="#8a6f3e"/>
+        <g class="wbody">
+          <rect x="-23" y="11" width="46" height="29" rx="5" fill="url(#steelGrad)" stroke="#0a141b" stroke-width="1.2"/>
+          <rect x="-19" y="14" width="38" height="3.5" rx="1.75" fill="#ffffff" opacity=".16"/>
+          <text x="0" y="31" text-anchor="middle" font-family="Inter,sans-serif" font-size="10.5" font-weight="700" fill="#eaf6fb" stroke="#0a141b" stroke-width="1" paint-order="stroke">1 Н</text>
+        </g>
+      </g>`;
+  }
+
+  function renderWeights(){
+    $("weights").innerHTML = KEYS.map(weightMarkup).join("");
+    document.querySelectorAll(".weight").forEach(g => {
+      g.addEventListener("click", () => toggleWeight(g.dataset.key));
+      g.addEventListener("keydown", e => {
+        if (e.key === "Enter" || e.key === " "){ e.preventDefault(); toggleWeight(g.dataset.key); }
+      });
+    });
+  }
+
+  function placeWeight(key, x, y){
+    const g = $("w-" + key);
+    if (g) g.setAttribute("transform", `translate(${x.toFixed(2)} ${y.toFixed(2)})`);
+  }
+
+  function targetsFor(endY){
+    const t = {};
+    KEYS.forEach((k, i) => {
+      const si = state.stack.indexOf(k);
+      t[k] = si >= 0 ? { x: ATTACH.x, y: endY + si * PITCH } : { x: TRAY_X[i], y: TRAY_TOP };
+    });
+    return t;
+  }
+
+  function renderScene(endY){
+    const xcm = (endY - Y0) / PXCM;
+    const w = clamp(15 - 0.33 * xcm, 10.5, 15);
+    const band = $("band");
+    band.setAttribute("x", (ATTACH.x - w / 2).toFixed(2));
+    band.setAttribute("width", w.toFixed(2));
+    band.setAttribute("height", (endY - ATTACH.y).toFixed(2));
+    const tip = $("bandTip");
+    tip.setAttribute("x", (ATTACH.x - w / 2 - 1.5).toFixed(2));
+    tip.setAttribute("width", (w + 3).toFixed(2));
+    tip.setAttribute("y", (endY - 5).toFixed(2));
+    const pl = $("pointerLine");
+    pl.setAttribute("x1", (ATTACH.x + w / 2).toFixed(2));
+    pl.setAttribute("y1", endY.toFixed(2));
+    pl.setAttribute("y2", endY.toFixed(2));
+    $("pointerTip").setAttribute("d",
+      `M 452 ${(endY - 4).toFixed(2)} L 452 ${(endY + 4).toFixed(2)} L 461 ${endY.toFixed(2)} Z`);
+    const rl = $("readLine");
+    rl.setAttribute("y1", endY.toFixed(2));
+    rl.setAttribute("y2", endY.toFixed(2));
+  }
+
+  /* ---------- анімація ---------- */
+
+  function cancelAnim(){
+    token++;
+    if (raf) cancelAnimationFrame(raf);
+    raf = 0;
+  }
+
+  function animateTransition(fromPos, toPos, fromEndY, toEndY, moved, done){
+    cancelAnim();
+    const tk = token;
+    const t0 = performance.now();
+    const dur = 720;
+    function frame(now){
+      if (tk !== token) return;
+      const p = Math.min(1, (now - t0) / dur);
+      const e = easeInOut(p);
+      const ey = fromEndY + (toEndY - fromEndY) * e;
+      state.endY = ey;
+      renderScene(ey);
+      KEYS.forEach(k => {
+        const f = fromPos[k], t = toPos[k];
+        let x = f.x + (t.x - f.x) * e;
+        let y = f.y + (t.y - f.y) * e;
+        if (moved.indexOf(k) >= 0) y -= Math.sin(Math.PI * e) * 26;
+        state.pos[k] = { x: x, y: y };
+        placeWeight(k, x, y);
+      });
+      if (p < 1) raf = requestAnimationFrame(frame);
+      else { raf = 0; if (done) done(); }
+    }
+    raf = requestAnimationFrame(frame);
+  }
+
+  /* ---------- інтерфейс ---------- */
+
+  function setFeedback(kind, text){
+    const el = $("feedback");
+    el.className = "feedback" + (kind ? " " + kind : "");
+    el.textContent = text;
+  }
+
+  function clearAnswers(){
+    $("xInput").value = "";
+    $("kInput").value = "";
+    state.tries = 0;
+  }
+
+  function updateUI(){
+    const n = state.stack.length;
+    const busy = state.busy;
+    const done = state.phase === "done";
+
+    let active;
+    if (done) active = 4;
+    else if (busy) active = n > 0 ? 2 : 1;
+    else active = n === 0 ? 1 : 2;
+
+    document.querySelectorAll(".steps li").forEach(li => {
+      const s = Number(li.dataset.step);
+      li.classList.toggle("active", s === active && !done);
+      li.classList.toggle("done", s < active || done);
+    });
+
+    let kind, text;
+    if (done){ kind = "correct"; text = "Готово"; }
+    else if (busy){ kind = "busy"; text = state.busyText || "Важок рухається…"; }
+    else if (n === 0){ kind = "ready"; text = "Повісьте важок"; }
+    else { kind = "measure"; text = "Виміряйте розтяг"; }
+    $("statusChip").className = "status " + kind;
+    $("statusText").textContent = text;
+
+    $("fOut").textContent = n > 0 ? n + " Н" : "—";
+    $("fOut").classList.toggle("empty", n === 0);
+    $("countOut").textContent = String(n);
+
+    const locked = busy || n === 0 || done;
+    $("xInput").disabled = locked;
+    $("kInput").disabled = locked;
+    $("xBox").classList.toggle("locked", locked);
+    $("kBox").classList.toggle("locked", locked);
+    $("checkBtn").disabled = locked;
+    $("newBtn").classList.toggle("hidden", !done);
+
+    document.querySelectorAll(".weight").forEach(g => {
+      g.classList.toggle("act", !busy);
+      g.classList.toggle("disabled", busy);
+    });
+  }
+
+  /* ---------- сценарій ---------- */
+
+  function toggleWeight(key){
+    if (state.busy) return;
+    const idx = state.stack.indexOf(key);
+    let moved;
+    if (idx >= 0){
+      moved = state.stack.slice(idx);
+      state.stack = state.stack.slice(0, idx);
+      state.busyText = "Знімаємо важок…";
+    } else {
+      state.stack.push(key);
+      moved = [key];
+      state.busyText = "Чіпляємо важок…";
+    }
+    const wasDone = state.phase === "done";
+    state.phase = "busy";
+    state.busy = true;
+    clearAnswers();
+    updateUI();
+    setFeedback("", state.busyText);
+
+    const fromPos = {};
+    KEYS.forEach(k => { fromPos[k] = { x: state.pos[k].x, y: state.pos[k].y }; });
+    const fromEndY = state.endY;
+    const toEndY = endYFor(state.stack.length);
+    const toPos = targetsFor(toEndY);
+
+    animateTransition(fromPos, toPos, fromEndY, toEndY, moved, () => {
+      state.busy = false;
+      state.phase = "rest";
+      state.endY = toEndY;
+      renderScene(toEndY);
+      KEYS.forEach(k => {
+        state.pos[k] = { x: toPos[k].x, y: toPos[k].y };
+        placeWeight(k, toPos[k].x, toPos[k].y);
+      });
+      updateUI();
+      const n = state.stack.length;
+      if (n > 0){
+        setFeedback("", `На стрічці важків: ${n}. Сила тяжіння F = ${n} Н. Виміряйте розтяг за лінійкою — від нуля до покажчика.`);
+        $("xInput").focus();
+      } else {
+        setFeedback("", "Важки знято. Стрічка повернулася до початкової довжини, покажчик — на нулі. Повісьте важок, щоб почати знову.");
+      }
+      void wasDone;
+    });
+  }
+
+  function checkAnswers(){
+    if (state.busy || state.phase === "done") return;
+    const n = state.stack.length;
+    if (n === 0){
+      setFeedback("error", "Спочатку повісьте хоча б один важок.");
+      return;
+    }
+    const x = num($("xInput").value);
+    const k = num($("kInput").value);
+    if (!Number.isFinite(x) || !Number.isFinite(k)){
+      setFeedback("error", "Введіть обидва значення: розтяг x у сантиметрах і коефіцієнт k у Н/м.");
+      (!Number.isFinite(x) ? $("xInput") : $("kInput")).focus();
+      return;
+    }
+
+    state.tries++;
+    const tx = trueX(n);
+    const okX = Math.abs(x - tx) <= 0.6;
+    const okK = Math.abs(k - K_TRUE) <= 3;
+
+    if (okX && okK){
+      state.phase = "done";
+      updateUI();
+      setFeedback("success", `Правильно! При силі ${n} Н розтяг x = ${fmt(tx, 1)} см = ${fmt(tx / 100, 2)} м, тож k = F / x = ${n} / ${fmt(tx / 100, 2)} = 25 Н/м. Зніміть або повісьте важки й переконайтесь, що k той самий.`);
+      return;
+    }
+
+    const parts = [];
+    if (!okX) parts.push("розтяг відраховуйте від нуля лінійки до покажчика біля нижнього кінця стрічки");
+    if (!okK) parts.push("k = F / x, але розтяг треба брати в метрах: сантиметри поділіть на 100");
+    let msg = "Перевірте: " + parts.join("; ") + ".";
+    if (state.tries >= 2) msg += ` Підказка: зараз на стрічці діє сила ${n} Н, а покажчик стоїть на позначці ${tx} см.`;
+    setFeedback("error", msg);
+  }
+
+  function newTrial(){
+    if (state.phase !== "done") return;
+    state.phase = "rest";
+    clearAnswers();
+    updateUI();
+    const n = state.stack.length;
+    setFeedback("", n > 0
+      ? `Ще одне вимірювання: сила ${n} Н. Знову виміряйте розтяг за лінійкою.`
+      : "Повісьте важок, щоб почати вимірювання.");
+    if (n > 0) $("xInput").focus();
+  }
+
+  function resetAll(){
+    cancelAnim();
+    state.stack = [];
+    state.busy = false;
+    state.phase = "rest";
+    state.endY = Y0;
+    clearAnswers();
+    const targets = targetsFor(Y0);
+    KEYS.forEach(k => {
+      state.pos[k] = { x: targets[k].x, y: targets[k].y };
+      placeWeight(k, targets[k].x, targets[k].y);
+    });
+    renderScene(Y0);
+    updateUI();
+    setFeedback("", "Клацніть по важку на лотку — він повіситься на гумову стрічку.");
+  }
+
+  function showHint(){
+    if (state.phase === "done"){
+      setFeedback("", "Повторіть дослід із іншою кількістю важків: клацніть по важку на лотку або на стрічці та виміряйте розтяг знову — k має вийти тим самим.");
+    } else if (state.busy){
+      setFeedback("", "Зачекайте, важок рухається.");
+    } else if (state.stack.length === 0){
+      setFeedback("", "Клацніть по будь-якому важку на лотку — він повіситься на стрічку, і вона розтягнеться.");
+    } else {
+      const n = state.stack.length;
+      setFeedback("", `Сила зараз ${n} Н. Розтяг дивіться за покажчиком: від нуля лінійки. Потім k = F / x, де x — у метрах.`);
+    }
+  }
+
+  /* ---------- події ---------- */
+
+  $("checkBtn").addEventListener("click", checkAnswers);
+  $("newBtn").addEventListener("click", newTrial);
+  $("hintBtn").addEventListener("click", showHint);
+  $("resetBtn").addEventListener("click", resetAll);
+
+  ["xInput", "kInput"].forEach(id => {
+    $(id).addEventListener("keydown", e => {
+      if (e.key === "Enter"){ e.preventDefault(); checkAnswers(); }
+    });
+    $(id).addEventListener("input", e => {
+      const clean = e.target.value.replace(/[^\d.,]/g, "").replace(/([.,].*)[.,]/g, "$1");
+      if (clean !== e.target.value) e.target.value = clean;
+    });
+  });
+
+  /* ---------- старт ---------- */
+
+  buildRuler();
+  renderWeights();
+  KEYS.forEach((k, i) => {
+    state.pos[k] = { x: TRAY_X[i], y: TRAY_TOP };
+    placeWeight(k, TRAY_X[i], TRAY_TOP);
+  });
+  renderScene(Y0);
+  updateUI();
+  setFeedback("", "Клацніть по важку на лотку — він повіситься на гумову стрічку.");
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1065 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Визначення густини твердого тіла — онлайн-симулятор</title>
+<style>
+  :root{
+    --bg0:#061016; --bg1:#0a1820;
+    --brd:rgba(255,255,255,.09);
+    --text:#e9f2f6; --muted:#92a8b4;
+    --cyan:#5fd7f5; --cyan2:#a9edff;
+    --green:#7fe3b0; --red:#ff9187; --amber:#ffc776;
+    --shadow:0 24px 60px rgba(0,0,0,.5);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    min-height:100vh; color:var(--text);
+    font-family:"Inter","Segoe UI",Roboto,system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+    background:
+      radial-gradient(1100px 620px at 14% -14%, #173441 0%, transparent 60%),
+      radial-gradient(950px 620px at 104% 2%, #102a38 0%, transparent 58%),
+      linear-gradient(180deg,var(--bg1),var(--bg0) 62%);
+    background-attachment:fixed;
+  }
+  .wrap{max-width:1240px;margin:0 auto;padding:28px 22px 44px}
+  header.top{display:flex;align-items:flex-start;justify-content:space-between;gap:22px;margin-bottom:20px}
+  .eyebrow{display:flex;align-items:center;gap:9px;font-size:10.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--cyan);font-weight:650}
+  .eyebrow::before{content:"";width:24px;height:1px;background:linear-gradient(90deg,transparent,var(--cyan))}
+  h1{font-size:clamp(23px,2.6vw,34px);line-height:1.12;letter-spacing:-.02em;margin:9px 0 8px;font-weight:760}
+  h1 em{font-style:normal;color:var(--cyan2)}
+  .sub{margin:0;max-width:660px;font-size:13.5px;line-height:1.6;color:var(--muted)}
+  .top-actions{display:flex;align-items:center;gap:9px;flex-shrink:0;padding-top:6px;flex-wrap:wrap;justify-content:flex-end}
+  .counter{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:#9db2bd;border:1px solid var(--brd);background:rgba(255,255,255,.04);border-radius:11px;padding:9px 13px;white-space:nowrap}
+  .counter b{color:#eafbff;font-weight:700;font-variant-numeric:tabular-nums}
+  .btn{
+    appearance:none;border:1px solid var(--brd);border-radius:12px;background:rgba(255,255,255,.06);
+    color:var(--text);font:inherit;font-size:12.5px;font-weight:650;padding:10px 15px;cursor:pointer;
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;
+    transition:transform .15s ease,background .15s ease,border-color .15s ease,box-shadow .15s ease,opacity .15s ease;
+  }
+  .btn:hover{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.18);transform:translateY(-1px)}
+  .btn:active{transform:translateY(0) scale(.985)}
+  .btn:disabled{opacity:.38;cursor:not-allowed;transform:none;box-shadow:none}
+  .btn.primary{
+    background:linear-gradient(180deg,#8ae6fb,#3fc3e6);color:#04242e;border-color:rgba(255,255,255,.35);
+    box-shadow:0 10px 26px rgba(55,190,225,.24),inset 0 1px 0 rgba(255,255,255,.7);
+  }
+  .btn.primary:hover{background:linear-gradient(180deg,#a4efff,#50cdec);box-shadow:0 12px 30px rgba(55,190,225,.32),inset 0 1px 0 rgba(255,255,255,.75)}
+  .btn .ico{width:15px;height:15px;flex:0 0 auto}
+  .btn.wide{width:100%}
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) 372px;gap:18px;align-items:start}
+  .stage{
+    position:relative;border:1px solid var(--brd);border-radius:22px;padding:14px;
+    background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.02));
+    box-shadow:var(--shadow);overflow:hidden;
+  }
+  .stage-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:2px 4px 12px}
+  .status{display:inline-flex;align-items:center;gap:9px;font-size:11.5px;font-weight:600;color:var(--muted)}
+  .status .dot{width:8px;height:8px;border-radius:50%;background:#7f95a3;box-shadow:0 0 0 4px rgba(127,149,163,.1);transition:all .25s ease}
+  .status.ready .dot{background:var(--cyan);box-shadow:0 0 0 4px rgba(95,215,245,.12),0 0 12px rgba(95,215,245,.5)}
+  .status.busy .dot{background:var(--amber);box-shadow:0 0 0 4px rgba(255,199,118,.12),0 0 12px rgba(255,199,118,.55);animation:blink 1s ease infinite}
+  .status.measure .dot{background:var(--cyan2);box-shadow:0 0 0 4px rgba(169,237,255,.12),0 0 12px rgba(169,237,255,.6)}
+  .status.correct .dot{background:var(--green);box-shadow:0 0 0 4px rgba(127,227,176,.14),0 0 14px rgba(127,227,176,.7)}
+  @keyframes blink{0%,100%{opacity:1}50%{opacity:.45}}
+  .stage-note{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#6f8794;white-space:nowrap}
+  .scene-wrap{border-radius:16px;overflow:hidden;background:radial-gradient(720px 500px at 48% 38%,#12303e 0%,#0a1b24 58%,#071219 100%);border:1px solid rgba(255,255,255,.05)}
+  .scene{display:block;width:100%;height:auto;user-select:none}
+  .stage-foot{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 5px 2px;font-size:11.5px;color:#718895}
+  .stage-foot b{color:#a9c2ce;font-weight:650}
+  .panel{display:flex;flex-direction:column;gap:14px}
+  .card{border:1px solid var(--brd);border-radius:18px;background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.022));box-shadow:0 16px 34px rgba(0,0,0,.28)}
+  .pad{padding:16px}
+  .card h2{margin:0;font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);font-weight:650}
+  .card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+  .precision{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:#758d9a;text-align:right}
+  .steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}
+  .steps li{display:flex;gap:10px;align-items:flex-start;padding:8px 9px;border-radius:10px;border:1px solid transparent;transition:background .2s ease,border-color .2s ease}
+  .steps .n{
+    flex:0 0 auto;width:21px;height:21px;border-radius:50%;display:grid;place-items:center;
+    font-size:11px;font-weight:700;color:#8ba1ad;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);
+    font-variant-numeric:tabular-nums;transition:all .2s ease;
+  }
+  .steps b{display:block;font-size:12px;color:#cfe2ea;font-weight:650;line-height:1.3}
+  .steps .s{display:block;font-size:11px;color:#7d95a2;line-height:1.45;margin-top:2px}
+  .steps li.active{background:rgba(95,215,245,.075);border-color:rgba(95,215,245,.26)}
+  .steps li.active .n{background:linear-gradient(180deg,#8ae6fb,#3fc3e6);color:#05242e;border-color:rgba(255,255,255,.35);box-shadow:0 4px 12px rgba(63,195,230,.35)}
+  .steps li.active b{color:#eafbff}
+  .steps li.done .n{background:rgba(127,227,176,.16);color:#9ff0c8;border-color:rgba(127,227,176,.35)}
+  .steps li.done .s{color:#6d8794}
+  .readout{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid rgba(255,255,255,.07);background:rgba(255,255,255,.035);border-radius:11px;padding:9px 12px;margin-bottom:13px}
+  .readout span{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:#7f95a2}
+  .readout b{font-size:18px;font-variant-numeric:tabular-nums;color:#eafbff;font-weight:700}
+  .readout b.empty{color:#5f7682;font-weight:600}
+  .answer-label{display:block;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:#7f95a2;margin-bottom:8px}
+  .answer-row{display:flex;align-items:stretch;gap:8px}
+  .answer-box{flex:1;display:flex;align-items:center;gap:6px;border:1px solid rgba(95,215,245,.24);background:rgba(4,26,34,.55);border-radius:12px;padding:2px 12px;transition:border-color .2s ease,box-shadow .2s ease,opacity .2s ease}
+  .answer-box:focus-within{border-color:rgba(95,215,245,.7);box-shadow:0 0 0 3px rgba(95,215,245,.12)}
+  .answer-box.locked{opacity:.5}
+  .answer-box input{width:100%;min-width:0;border:0;background:transparent;color:#eafbff;font:inherit;font-size:22px;font-weight:700;padding:6px 0;outline:none;font-variant-numeric:tabular-nums}
+  .answer-box input::placeholder{color:#4f6d7a}
+  .answer-box input:disabled{color:#8fb3c1}
+  .answer-box .unit{font-size:11px;font-weight:650;color:#7f9fac;white-space:nowrap}
+  #volBtn{padding:0 16px;font-size:12.5px}
+  .density{margin-top:13px;padding-top:13px;border-top:1px dashed rgba(255,255,255,.1)}
+  .density-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:9px}
+  .density-row .answer-box{padding:2px 10px}
+  .density-row input{font-size:17px}
+  .feedback{margin-top:11px;border-radius:10px;padding:9px 11px;font-size:11.5px;line-height:1.5;color:#9db2bd;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.06)}
+  .feedback.error{color:#ffb7b1;background:rgba(255,90,80,.09);border-color:rgba(255,120,110,.25)}
+  .feedback.success{color:#baf3d8;background:rgba(70,210,140,.1);border-color:rgba(110,230,170,.28)}
+  .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .actions .btn{flex:1}
+  .meta-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:11px;font-size:11px;color:#7e95a1}
+  .link{appearance:none;border:0;background:none;color:var(--cyan);font:inherit;font-size:11.5px;font-weight:600;padding:4px 0;cursor:pointer}
+  .link:hover{color:var(--cyan2);text-decoration:underline}
+  .hidden{display:none!important}
+  details.rules{padding:0;overflow:hidden}
+  details.rules summary{list-style:none;cursor:pointer;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:650}
+  details.rules summary::-webkit-details-marker{display:none}
+  .chev{width:8px;height:8px;border-right:1.6px solid #8fa6b2;border-bottom:1.6px solid #8fa6b2;transform:rotate(45deg);transition:transform .2s ease;margin-right:3px}
+  details[open] .chev{transform:rotate(-135deg)}
+  .rules-body{padding:0 16px 15px;font-size:12px;line-height:1.6;color:#a9bcc6}
+  .rules-body ol{margin:0;padding-left:18px}
+  .rules-body li{margin:0 0 7px}
+  .rules-body b{color:#e3f3f9;font-weight:650}
+  .footer-note{font-size:10.5px;line-height:1.55;color:#5f7682;margin:0;padding:0 4px}
+  .modal{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(3,9,13,.74);backdrop-filter:blur(5px);z-index:60;opacity:0;pointer-events:none;transition:opacity .2s ease}
+  .modal.open{opacity:1;pointer-events:auto}
+  .modal-card{width:min(540px,100%);max-height:88vh;overflow:auto;border:1px solid rgba(255,255,255,.12);border-radius:20px;background:linear-gradient(180deg,#0e2129,#091820);box-shadow:0 30px 80px rgba(0,0,0,.6);padding:18px 18px 16px;transform:translateY(8px) scale(.985);transition:transform .22s ease}
+  .modal.open .modal-card{transform:none}
+  .modal-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:6px}
+  .modal-head h3{margin:0;font-size:15px;font-weight:700;letter-spacing:-.01em}
+  .xbtn{appearance:none;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.05);color:#a8bcc7;width:30px;height:30px;border-radius:9px;font-size:17px;line-height:1;cursor:pointer;display:grid;place-items:center;transition:all .15s ease}
+  .xbtn:hover{background:rgba(255,255,255,.12);color:#eafbff}
+  .modal-sub{margin:0 0 13px;font-size:11.5px;line-height:1.55;color:#8ba4b0}
+  .dhead{display:grid;grid-template-columns:1fr 92px 100px;gap:8px;padding:0 12px 6px;font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:#6f8794}
+  .dhead span:not(:first-child){text-align:right}
+  .drow{width:100%;display:grid;grid-template-columns:1fr 92px 100px;gap:8px;align-items:center;appearance:none;text-align:left;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.035);border-radius:10px;padding:9px 12px;color:#d7e8ef;font:inherit;font-size:12.5px;cursor:pointer;transition:background .15s ease,border-color .15s ease,transform .15s ease;margin-bottom:6px}
+  .drow:hover{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.18);transform:translateX(2px)}
+  .drow span{font-weight:600}
+  .drow b{font-variant-numeric:tabular-nums;color:#eafbff;text-align:right;font-size:12.5px;font-weight:650}
+  .drow em{font-style:normal;font-size:10.5px;color:#7d95a2;text-align:right;font-variant-numeric:tabular-nums}
+  .drow.correct{border-color:rgba(127,227,176,.55);background:rgba(70,210,140,.13)}
+  .drow.correct b,.drow.correct em{color:#baf3d8}
+  .drow.wrong{border-color:rgba(255,120,110,.5);background:rgba(255,90,80,.1);animation:shake .35s ease}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+  .modal-fb{min-height:16px;margin-top:9px;font-size:11.5px;line-height:1.5;color:#93aab5}
+  .modal-fb.ok{color:#baf3d8}
+  .modal-fb.bad{color:#ffb7b1}
+  #scene .body .blk{transition:filter .18s ease}
+  #scene .body.act{cursor:pointer}
+  #scene .body.act:hover .blk{filter:brightness(1.14) drop-shadow(0 6px 10px rgba(0,0,0,.45))}
+  #scene .body .tap{display:none}
+  #scene .body.act .blk{animation:bodyGlow 2.2s ease-in-out infinite}
+  @keyframes bodyGlow{
+    0%,100%{filter:drop-shadow(0 0 1px rgba(95,215,245,.3))}
+    50%{filter:drop-shadow(0 0 9px rgba(95,215,245,.8))}
+  }
+  #scene .body .done{display:none}
+  #scene .body.is-done .done{display:block}
+  #scene .body.is-done .blk{opacity:.66}
+  #scene .body.is-done{cursor:not-allowed}
+  @keyframes tapdash{to{stroke-dashoffset:-44}}
+  ::selection{background:rgba(95,215,245,.28)}
+  @media (max-width:1080px){
+    .layout{grid-template-columns:1fr}
+    .panel{display:grid;grid-template-columns:1fr 1fr;align-items:start}
+    .panel .rules,.panel .footer-note{grid-column:1/-1}
+  }
+  @media (max-width:720px){
+    .wrap{padding:18px 14px 30px}
+    header.top{flex-direction:column;gap:12px}
+    .top-actions{width:100%;justify-content:flex-start}
+    .stage{padding:10px;border-radius:18px}
+    .stage-note{display:none}
+    .stage-foot{flex-direction:column;align-items:flex-start;gap:4px}
+    .panel{grid-template-columns:1fr}
+    .dhead,.drow{grid-template-columns:1fr 72px 84px}
+    .modal{padding:12px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div>
+      <div class="eyebrow">Лабораторна робота · густина речовини</div>
+      <h1>Визначення густини <em>твердого тіла</em></h1>
+      <p class="sub">Зважте тіло на електронних вагах, занурте його у воду в мірному циліндрі та знайдіть об'єм за різницею рівнів. Поділивши масу на об'єм, визначте густину й речовину за таблицею.</p>
+    </div>
+    <div class="top-actions">
+      <span class="counter">Досліджено: <b id="doneCount">0</b> з 3</span>
+      <button class="btn" id="resetBtn" type="button">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 12a9 9 0 1 0 2.6-6.4"/><path d="M3 3v6h6"/>
+        </svg>
+        Скинути
+      </button>
+    </div>
+  </header>
+
+  <main class="layout">
+
+    <section class="stage">
+      <div class="stage-bar">
+        <div class="status ready" id="statusChip"><span class="dot"></span><span id="statusText">Виберіть тіло</span></div>
+        <span class="stage-note">ваги · мірний циліндр 0–100 мл</span>
+      </div>
+
+      <div class="scene-wrap">
+        <svg class="scene" id="scene" viewBox="0 0 780 560" role="img" aria-label="Лоток із трьома металевими брусками, електронні ваги та мірний циліндр із водою">
+          <defs>
+            <radialGradient id="spotBg" cx="50%" cy="38%" r="64%">
+              <stop offset="0" stop-color="#173a49"/>
+              <stop offset=".58" stop-color="#0c2029"/>
+              <stop offset="1" stop-color="#071219"/>
+            </radialGradient>
+            <linearGradient id="glassShell" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#eaf9ff" stop-opacity=".2"/>
+              <stop offset=".34" stop-color="#c8edfa" stop-opacity=".07"/>
+              <stop offset=".72" stop-color="#ffffff" stop-opacity=".03"/>
+              <stop offset="1" stop-color="#dff6ff" stop-opacity=".16"/>
+            </linearGradient>
+            <linearGradient id="glassFront" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#ffffff" stop-opacity=".13"/>
+              <stop offset=".22" stop-color="#ffffff" stop-opacity=".02"/>
+              <stop offset=".78" stop-color="#ffffff" stop-opacity="0"/>
+              <stop offset="1" stop-color="#ffffff" stop-opacity=".09"/>
+            </linearGradient>
+            <linearGradient id="waterGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#7fe8fb"/>
+              <stop offset=".3" stop-color="#3fc4e2"/>
+              <stop offset=".75" stop-color="#1b93bb"/>
+              <stop offset="1" stop-color="#0d6a8e"/>
+            </linearGradient>
+            <linearGradient id="benchTop" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#38505c"/>
+              <stop offset=".5" stop-color="#223541"/>
+              <stop offset="1" stop-color="#15252e"/>
+            </linearGradient>
+            <linearGradient id="basePlate" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#4a626f"/>
+              <stop offset=".45" stop-color="#2b3f4a"/>
+              <stop offset="1" stop-color="#122029"/>
+            </linearGradient>
+            <linearGradient id="metalPlate" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#7c95a2"/>
+              <stop offset=".18" stop-color="#4d6470"/>
+              <stop offset=".62" stop-color="#2b3f4a"/>
+              <stop offset="1" stop-color="#16252e"/>
+            </linearGradient>
+            <linearGradient id="rodGrad" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#8fa6b3"/>
+              <stop offset=".35" stop-color="#5d737f"/>
+              <stop offset="1" stop-color="#2c3d46"/>
+            </linearGradient>
+            <linearGradient id="front-iron" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#a3abb1"/>
+              <stop offset=".22" stop-color="#7b838a"/>
+              <stop offset=".7" stop-color="#525960"/>
+              <stop offset="1" stop-color="#3a4045"/>
+            </linearGradient>
+            <linearGradient id="top-iron" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#c2c9ce"/>
+              <stop offset="1" stop-color="#8b9399"/>
+            </linearGradient>
+            <linearGradient id="side-iron" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#6c747a"/>
+              <stop offset="1" stop-color="#3f454a"/>
+            </linearGradient>
+            <linearGradient id="front-copper" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#e0a06c"/>
+              <stop offset=".24" stop-color="#c0763f"/>
+              <stop offset=".72" stop-color="#8e4d25"/>
+              <stop offset="1" stop-color="#6b3517"/>
+            </linearGradient>
+            <linearGradient id="top-copper" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#f0be91"/>
+              <stop offset="1" stop-color="#bd7b45"/>
+            </linearGradient>
+            <linearGradient id="side-copper" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#ab6431"/>
+              <stop offset="1" stop-color="#713a18"/>
+            </linearGradient>
+            <linearGradient id="front-aluminum" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#eaf0f3"/>
+              <stop offset=".24" stop-color="#cdd7dc"/>
+              <stop offset=".72" stop-color="#9daab2"/>
+              <stop offset="1" stop-color="#818e96"/>
+            </linearGradient>
+            <linearGradient id="top-aluminum" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#f9fbfc"/>
+              <stop offset="1" stop-color="#c3ced4"/>
+            </linearGradient>
+            <linearGradient id="side-aluminum" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#b3bfc6"/>
+              <stop offset="1" stop-color="#8a979e"/>
+            </linearGradient>
+            <filter id="softBlur" x="-60%" y="-60%" width="220%" height="220%">
+              <feGaussianBlur stdDeviation="2.2"/>
+            </filter>
+            <clipPath id="cylInner">
+              <rect x="530" y="190" width="76" height="262"/>
+            </clipPath>
+          </defs>
+
+          <rect width="780" height="560" fill="url(#spotBg)"/>
+          <ellipse cx="390" cy="320" rx="336" ry="212" fill="#0d2833" opacity=".52"/>
+          <g opacity=".16" stroke="#8fdcf1" stroke-width=".7">
+            <path d="M 48 150 H 190"/><path d="M 48 178 H 158"/>
+            <path d="M 640 128 H 746"/><path d="M 668 156 H 752"/>
+          </g>
+
+          <rect x="16" y="500" width="748" height="14" rx="7" fill="url(#benchTop)"/>
+          <rect x="16" y="513" width="748" height="24" rx="10" fill="#0a151c"/>
+          <path d="M 30 503 H 750" stroke="#bfe2ef" opacity=".18" stroke-width="1"/>
+
+          <g id="tray">
+            <rect x="22" y="470" width="212" height="8" rx="3" fill="url(#basePlate)" stroke="#0a141b"/>
+            <rect x="30" y="478" width="196" height="22" rx="4" fill="#101d25" opacity=".92"/>
+            <rect x="27" y="471" width="202" height="2" rx="1" fill="#ffffff" opacity=".16"/>
+          </g>
+
+          <text x="128" y="548" text-anchor="middle" font-family="Inter,sans-serif" font-size="9.5" letter-spacing="1.6" fill="#69828f">ТІЛА</text>
+          <text x="343" y="548" text-anchor="middle" font-family="Inter,sans-serif" font-size="9.5" letter-spacing="1.6" fill="#69828f">ЕЛЕКТРОННІ ВАГИ</text>
+          <text x="568" y="548" text-anchor="middle" font-family="Inter,sans-serif" font-size="9.5" letter-spacing="1.6" fill="#69828f">МІРНИЙ ЦИЛІНДР</text>
+
+          <g id="balance">
+            <ellipse cx="343" cy="502" rx="94" ry="8" fill="#04090c" opacity=".6" filter="url(#softBlur)"/>
+            <rect x="252" y="452" width="182" height="48" rx="8" fill="url(#metalPlate)" stroke="#070c11" stroke-width="1.4"/>
+            <rect x="258" y="456" width="170" height="5" rx="2.5" fill="#ffffff" opacity=".12"/>
+            <rect x="258" y="493" width="170" height="3" rx="1.5" fill="#000000" opacity=".3"/>
+            <rect x="268" y="441" width="150" height="12" rx="5" fill="#63798a" stroke="#0a141b" stroke-width="1.2"/>
+            <rect x="272" y="443" width="142" height="3" rx="1.5" fill="#c8dde7" opacity=".5"/>
+            <rect x="276" y="456" width="134" height="36" rx="5" fill="#04140f" stroke="#0e352c" stroke-width="1.2"/>
+            <rect x="280" y="460" width="126" height="28" rx="3" fill="#071c16"/>
+            <text x="284" y="466" font-family="Inter,sans-serif" font-size="6.4" letter-spacing="1.5" fill="#3f8f74">МАСА</text>
+            <text id="massLcd" x="391" y="486" text-anchor="end" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="23" font-weight="700" fill="#7dffc4">0,0</text>
+            <text x="396" y="486" font-family="Inter,sans-serif" font-size="10.5" font-weight="650" fill="#57c99a">г</text>
+            <circle cx="410" cy="463" r="2.6" fill="#3fd99a" opacity=".85"/>
+          </g>
+
+          <g id="cylinder">
+            <ellipse cx="568" cy="502" rx="64" ry="7" fill="#04090c" opacity=".55" filter="url(#softBlur)"/>
+            <rect x="500" y="466" width="136" height="24" rx="8" fill="url(#basePlate)" stroke="#0a141b"/>
+            <rect x="508" y="469" width="120" height="3" rx="1.5" fill="#ffffff" opacity=".14"/>
+            <path d="M 520 186 L 520 452 Q 520 468 540 468 L 596 468 Q 616 468 616 452 L 616 186 Z" fill="url(#glassShell)" stroke="#a9cadb" stroke-width="1.5"/>
+            <rect x="530" y="190" width="76" height="262" fill="#08202a" opacity=".5"/>
+            <g clip-path="url(#cylInner)">
+              <rect id="waterRect" x="530" y="347.2" width="76" height="104.8" fill="url(#waterGrad)"/>
+              <ellipse id="waterTop" cx="568" cy="347.2" rx="38" ry="4.4" fill="#a9efff" opacity=".75"/>
+            </g>
+            <g id="cylScale"></g>
+            <g id="startMark" class="hidden">
+              <line x1="530" y1="347.2" x2="606" y2="347.2" stroke="#a9edff" stroke-width="1" stroke-dasharray="3 4" opacity=".55"/>
+              <text x="533" y="343" font-family="Inter,sans-serif" font-size="8.4" font-weight="600" fill="#a9edff" opacity=".75">40 мл</text>
+            </g>
+            <path d="M 525 194 L 525 446" stroke="#ffffff" opacity=".24" stroke-width="4" stroke-linecap="round"/>
+            <path d="M 612 200 L 612 446" stroke="#ffffff" opacity=".1" stroke-width="2"/>
+            <ellipse cx="568" cy="186" rx="48" ry="7" fill="none" stroke="#d3e9f3" stroke-width="1.7"/>
+            <path d="M 616 185 Q 627 184 628 195 L 613 195" fill="url(#glassShell)" stroke="#d3e9f3" stroke-width="1.3" stroke-linejoin="round"/>
+            <text x="621" y="168" font-family="Inter,sans-serif" font-size="9.5" font-weight="650" fill="#f4fcff" stroke="#04141c" stroke-width=".7" paint-order="stroke" opacity=".9">мл</text>
+          </g>
+
+          <g id="stand">
+            <rect x="646" y="488" width="56" height="12" rx="4" fill="url(#basePlate)" stroke="#0a141b"/>
+            <rect x="664" y="64" width="12" height="430" rx="5" fill="url(#rodGrad)" stroke="#0a141b" stroke-width="1"/>
+            <rect x="666" y="68" width="2.5" height="420" rx="1.2" fill="#ffffff" opacity=".22"/>
+            <rect x="573" y="58" width="103" height="8" rx="4" fill="url(#rodGrad)" stroke="#0a141b" stroke-width="1"/>
+            <rect x="576" y="60" width="96" height="2" rx="1" fill="#ffffff" opacity=".22"/>
+            <circle cx="573" cy="71" r="3.4" fill="none" stroke="#c6d6de" stroke-width="1.4"/>
+          </g>
+
+          <g id="bodies"></g>
+          <rect id="waterTint" x="530" y="448" width="76" height="0" fill="#4fc8e6" opacity=".17" clip-path="url(#cylInner)" pointer-events="none"/>
+
+          <path d="M 520 186 L 520 452 Q 520 468 540 468 L 596 468 Q 616 468 616 452 L 616 186 Z" fill="url(#glassFront)"/>
+          <path d="M 525 194 L 525 446" stroke="#ffffff" opacity=".2" stroke-width="3.4" stroke-linecap="round"/>
+
+          <line id="thread" x1="573" y1="74" x2="573" y2="120" stroke="#d6e2e8" stroke-width="1.2" stroke-linecap="round" opacity="0"/>
+        </svg>
+      </div>
+
+      <div class="stage-foot">
+        <span><b>Порада:</b> клацайте по тілу: лоток → ваги → нитка → вода. У воді клацок піднімає тіло, щоб звірити рівень.</span>
+      </div>
+    </section>
+
+    <aside class="panel">
+
+      <section class="card pad">
+        <div class="card-head">
+          <h2>Хід роботи</h2>
+          <span class="precision">3 тіла</span>
+        </div>
+        <ol class="steps" id="steps">
+          <li data-step="1" class="active"><span class="n">1</span><div><b>Виберіть тіло</b><span class="s">Клацніть по бруску на лотку.</span></div></li>
+          <li data-step="2"><span class="n">2</span><div><b>Зважте тіло</b><span class="s">Прочитайте масу на дисплеї ваг.</span></div></li>
+          <li data-step="3"><span class="n">3</span><div><b>Занурте у воду</b><span class="s">Клацніть двічі: на нитку і у воду.</span></div></li>
+          <li data-step="4"><span class="n">4</span><div><b>Визначте об'єм</b><span class="s">Різниця рівнів води до і після.</span></div></li>
+          <li data-step="5"><span class="n">5</span><div><b>Обчисліть густину</b><span class="s">ρ = m / V, потім таблиця речовин.</span></div></li>
+        </ol>
+      </section>
+
+      <section class="card pad">
+        <div class="card-head">
+          <h2>Вимірювання</h2>
+        </div>
+        <div class="readout"><span>Маса тіла</span><b id="massOut" class="empty">—</b></div>
+
+        <label class="answer-label" for="volInput">Об'єм тіла</label>
+        <div class="answer-row">
+          <div class="answer-box" id="volBox">
+            <input id="volInput" type="text" inputmode="decimal" autocomplete="off" placeholder="—" disabled aria-label="Введіть об'єм тіла в кубічних сантиметрах">
+            <span class="unit">см³</span>
+          </div>
+          <button class="btn" id="volBtn" type="button" disabled>ОК</button>
+        </div>
+
+        <div class="density hidden" id="densityBlock">
+          <label class="answer-label">Густина тіла</label>
+          <div class="density-row">
+            <div class="answer-box">
+              <input id="rhoG" type="text" inputmode="decimal" autocomplete="off" placeholder="—" aria-label="Введіть густину в грамах на кубічний сантиметр">
+              <span class="unit">г/см³</span>
+            </div>
+            <div class="answer-box">
+              <input id="rhoKg" type="text" inputmode="decimal" autocomplete="off" placeholder="—" aria-label="Введіть густину в кілограмах на кубічний метр">
+              <span class="unit">кг/м³</span>
+            </div>
+          </div>
+          <button class="btn wide" id="rhoBtn" type="button">Перевірити густину</button>
+        </div>
+
+        <div class="feedback" id="feedback" aria-live="polite">Клацніть по одному з брусків на лотку — тіло переміститься на ваги.</div>
+
+        <div class="actions">
+          <button class="btn hidden" id="tableBtn" type="button">Таблиця густин</button>
+          <button class="btn primary hidden" id="nextBtn" type="button">Наступне тіло</button>
+        </div>
+
+        <div class="meta-row">
+          <span>ρ = m / V</span>
+          <button class="link" id="hintBtn" type="button">Підказка</button>
+        </div>
+      </section>
+
+      <details class="card rules">
+        <summary><span>Як визначити густину</span><span class="chev"></span></summary>
+        <div class="rules-body">
+          <ol>
+            <li>Покладіть тіло на електронні ваги та запишіть масу <b>m</b> у грамах.</li>
+            <li>Підвісьте тіло на нитці й повністю занурте у воду в мірному циліндрі.</li>
+            <li>Об'єм тіла <b>V</b> — це різниця рівнів води до і після занурення (<b>1 мл = 1 см³</b>).</li>
+            <li>Обчисліть густину: <b>ρ = m / V</b> (г/см³).</li>
+            <li>Переведіть у кг/м³: <b>1 г/см³ = 1000 кг/м³</b>, і порівняйте з таблицею.</li>
+          </ol>
+        </div>
+      </details>
+
+      <p class="footer-note">Навчальний симулятор: тіла мають реальні маси й об'єми, а шкала циліндра відповідає мірному посуду на 100 мл.</p>
+    </aside>
+  </main>
+</div>
+
+<div class="modal" id="tableModal" role="dialog" aria-modal="true" aria-labelledby="tableTitle" aria-hidden="true">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3 id="tableTitle">Густини твердих тіл</h3>
+      <button class="xbtn" id="closeModal" type="button" aria-label="Закрити таблицю">×</button>
+    </div>
+    <p class="modal-sub">Порівняйте обчислену густину з таблицею та виберіть речовину, з якої виготовлене тіло.</p>
+    <div class="dhead"><span>Речовина</span><span>г/см³</span><span>кг/м³</span></div>
+    <div id="densityTable"></div>
+    <div class="modal-fb" id="modalFeedback" aria-live="polite"></div>
+  </div>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  const $ = id => document.getElementById(id);
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const easeInOut = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+  const easeOut = t => 1 - Math.pow(1 - t, 3);
+
+  const START = 40;                       // початковий рівень води, мл
+  const CYL = { zero: 448, top: 196, max: 100 };
+  const TRAY_Y = 470;
+  const SCALE_POS = { x: 343, y: 444 };
+  const HANG_POS  = { x: 568, y: 160 };
+  const SUB_POS   = { x: 568, y: 430 };
+  const HOOK = { x: 573, y: 70 };
+
+  const BLOCKS = {
+    iron:     { key:"iron", name:"Залізо", mass:187.2, vol:24, rho:7.8, w:46, h:32, d:10, tray:70 },
+    copper:   { key:"copper", name:"Мідь", mass:160.2, vol:18, rho:8.9, w:38, h:28, d:9, tray:132 },
+    aluminum: { key:"aluminum", name:"Алюміній", mass:54.0, vol:20, rho:2.7, w:46, h:26, d:9, tray:194 }
+  };
+
+  const DENSITIES = [
+    { key:"glass",    name:"Скло",     rho:2.5,  kg:2500 },
+    { key:"aluminum", name:"Алюміній", rho:2.7,  kg:2700 },
+    { key:"zinc",     name:"Цинк",     rho:7.1,  kg:7100 },
+    { key:"iron",     name:"Залізо",   rho:7.8,  kg:7800 },
+    { key:"copper",   name:"Мідь",     rho:8.9,  kg:8900 },
+    { key:"silver",   name:"Срібло",   rho:10.5, kg:10500 },
+    { key:"lead",     name:"Свинець",  rho:11.3, kg:11300 },
+    { key:"gold",     name:"Золото",   rho:19.3, kg:19300 }
+  ];
+
+  const state = {
+    sel: null,
+    phase: "pick",          // pick | toScale | onScale | toThread | hanging | lowering | submerged | volume | density | choose | done | returning
+    done: {},
+    busy: false,
+    water: START,
+    tries: { vol: 0, rho: 0, mat: 0 }
+  };
+  let raf = 0;
+
+  const fmt = n => String(n).replace(".", ",");
+  const fmt1 = n => Number(n).toFixed(1).replace(".", ",");
+  function num(raw){
+    const s = String(raw).trim().replace(/\s+/g, "").replace(",", ".");
+    if (!s) return NaN;
+    const v = Number(s);
+    return Number.isFinite(v) && v > 0 ? v : NaN;
+  }
+
+  function waterY(v){
+    return CYL.zero - (clamp(v, 0, CYL.max) / CYL.max) * (CYL.zero - CYL.top);
+  }
+
+  /* ---------- побудова графіки ---------- */
+
+  function blockMarkup(b){
+    const x = -b.w / 2, y = -b.h, r = b.w / 2, rr = r + b.d;
+    return `
+      <g class="blk">
+        <polygon points="${x},${y} ${r},${y} ${rr},${y - b.d} ${x + b.d},${y - b.d}" fill="url(#top-${b.key})"/>
+        <polygon points="${r},${y} ${rr},${y - b.d} ${rr},${-b.d} ${r},0" fill="url(#side-${b.key})"/>
+        <rect x="${x}" y="${y}" width="${b.w}" height="${b.h}" rx="1.6" fill="url(#front-${b.key})" stroke="#000" stroke-opacity=".28" stroke-width=".8"/>
+        <path d="M ${x + 2.5} ${y + 3.5} L ${r - 3} ${y + 3.5}" stroke="#ffffff" stroke-width="1" opacity=".26"/>
+        <path d="M ${x + 3} ${y + 8} L ${x + 3} ${-4.5}" stroke="#ffffff" stroke-width="1" opacity=".14"/>
+        <path d="M ${x + 4} ${-4} L ${r - 4} ${-4}" stroke="#000" stroke-width="1" opacity=".18"/>
+      </g>
+      <rect class="tap" x="${x - 8}" y="${y - b.d - 8}" width="${b.w + b.d + 16}" height="${b.h + b.d + 16}" rx="9"/>
+      <g class="done">
+        <circle cx="${rr + 2}" cy="${y - b.d - 1}" r="7.4" fill="#0d3b2b" stroke="#7fe3b0" stroke-width="1.4"/>
+        <path d="M ${rr - 1.4} ${y - b.d - 1.2} l 2.4 2.6 l 4 -5" fill="none" stroke="#9ff0c8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>`;
+  }
+
+  function renderBodies(){
+    const host = $("bodies");
+    host.innerHTML = Object.values(BLOCKS).map((b, i) => `
+      <g class="body" id="body-${b.key}" data-key="${b.key}" transform="translate(${b.tray} ${TRAY_Y})" tabindex="0" role="button" aria-label="Брусок ${i + 1} на лотку">
+        ${blockMarkup(b)}
+      </g>`).join("");
+    document.querySelectorAll(".body").forEach(g => {
+      g.addEventListener("click", () => onBodyClick(g.dataset.key));
+      g.addEventListener("keydown", e => {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onBodyClick(g.dataset.key); }
+      });
+    });
+  }
+
+  function buildScale(){
+    let out = "";
+    for (let i = 0; i <= CYL.max; i++){
+      const y = waterY(i).toFixed(2);
+      const major = i % 10 === 0;
+      const mid = !major && i % 5 === 0;
+      const len = major ? 15 : mid ? 10 : 5;
+      const x2 = (606 - len).toFixed(2);
+      const dark = major ? 3.2 : mid ? 2.5 : 1.9;
+      out += `<line x1="606" y1="${y}" x2="${x2}" y2="${y}" stroke="#04141c" stroke-width="${dark}" opacity=".5" stroke-linecap="round"/>`;
+      out += `<line x1="606" y1="${y}" x2="${x2}" y2="${y}" stroke="#f4fcff" stroke-width="${major ? 1.3 : mid ? .95 : .65}" opacity="${major ? 1 : mid ? .9 : .75}" stroke-linecap="round"/>`;
+      if (major){
+        out += `<text x="621" y="${(Number(y) + 3.7).toFixed(2)}" font-family="Inter,sans-serif" font-size="10.8" font-weight="650" fill="#f4fcff" stroke="#04141c" stroke-width="1.1" paint-order="stroke">${i}</text>`;
+      }
+    }
+    $("cylScale").innerHTML = out;
+  }
+
+  function buildTable(){
+    $("densityTable").innerHTML = DENSITIES.map(d => `
+      <button class="drow" type="button" data-mat="${d.key}">
+        <span>${d.name}</span><b>${fmt(d.rho)}</b><em>${d.kg}</em>
+      </button>`).join("");
+    document.querySelectorAll(".drow").forEach(row => {
+      row.addEventListener("click", () => pickMaterial(row));
+    });
+  }
+
+  /* ---------- рух тіла та рівень води ---------- */
+
+  function place(key, x, y){
+    const g = $("body-" + key);
+    if (g) g.setAttribute("transform", `translate(${x.toFixed(2)} ${y.toFixed(2)})`);
+  }
+
+  function threadTo(key, x, y){
+    const b = BLOCKS[key], t = $("thread");
+    t.setAttribute("x2", (x + b.d / 2).toFixed(2));
+    t.setAttribute("y2", (y - b.h - b.d).toFixed(2));
+  }
+
+  function setWater(v){
+    state.water = v;
+    const y = waterY(v);
+    $("waterRect").setAttribute("y", y.toFixed(2));
+    $("waterRect").setAttribute("height", Math.max(0, 448 - y).toFixed(2));
+    $("waterTop").setAttribute("cy", y.toFixed(2));
+    const tint = $("waterTint");
+    if (tint){
+      tint.setAttribute("y", y.toFixed(2));
+      tint.setAttribute("height", Math.max(0, 448 - y).toFixed(2));
+    }
+  }
+
+  function animate(dur, step, done){
+    if (raf) cancelAnimationFrame(raf);
+    const t0 = performance.now();
+    function frame(now){
+      const p = Math.min(1, (now - t0) / dur);
+      step(easeInOut(p), p);
+      if (p < 1) raf = requestAnimationFrame(frame);
+      else { raf = 0; if (done) done(); }
+    }
+    raf = requestAnimationFrame(frame);
+  }
+
+  let mraf = 0;
+  function showMass(to){
+    if (mraf) cancelAnimationFrame(mraf);
+    const lcd = $("massLcd");
+    const t0 = performance.now();
+    function frame(now){
+      const p = Math.min(1, (now - t0) / 550);
+      const v = to * easeOut(p);
+      lcd.textContent = p >= 1 ? fmt1(to) : fmt1(v);
+      if (p < 1) mraf = requestAnimationFrame(frame);
+      else mraf = 0;
+    }
+    mraf = requestAnimationFrame(frame);
+  }
+
+  /* ---------- інтерфейс ---------- */
+
+  const STEP_OF = { pick:1, toScale:2, onScale:2, toThread:3, hanging:3, lowering:3, raising:3, submerged:4, density:5, choose:5, done:5, returning:1 };
+
+  const STATUS = {
+    pick:      ["ready",   "Виберіть тіло"],
+    toScale:   ["busy",    "Зважуємо тіло…"],
+    onScale:   ["measure", "Маса виміряна"],
+    toThread:  ["busy",    "Підвішуємо на нитку…"],
+    hanging:   ["measure", "Тіло на нитці"],
+    lowering:  ["busy",    "Занурюємо у воду…"],
+    raising:   ["busy",    "Піднімаємо з води…"],
+    submerged: ["measure", "Виміряйте об'єм"],
+    density:   ["measure", "Обчисліть густину"],
+    choose:    ["measure", "Виберіть речовину"],
+    done:      ["correct", "Готово"],
+    returning: ["busy",    "Повертаємо тіло…"]
+  };
+
+  function setStatus(kind, text){
+    $("statusChip").className = "status " + kind;
+    $("statusText").textContent = text;
+  }
+
+  function setFeedback(kind, text){
+    const el = $("feedback");
+    el.className = "feedback" + (kind ? " " + kind : "");
+    el.textContent = text;
+  }
+
+  function updateUI(){
+    const ph = state.phase, sel = state.sel;
+    const active = STEP_OF[ph] || 1;
+
+    document.querySelectorAll(".steps li").forEach(li => {
+      const n = Number(li.dataset.step);
+      li.classList.toggle("active", n === active);
+      li.classList.toggle("done", n < active || ph === "done");
+    });
+
+    const st = STATUS[ph] || STATUS.pick;
+    setStatus(st[0], st[1]);
+
+    document.querySelectorAll(".body").forEach(g => {
+      const k = g.dataset.key;
+      const act = (ph === "pick" && !state.done[k]) || ((ph === "onScale" || ph === "hanging" || ph === "submerged") && k === sel);
+      g.classList.toggle("act", !!act);
+      g.classList.toggle("is-done", !!state.done[k]);
+    });
+
+    $("volInput").disabled = ph !== "submerged";
+    $("volBtn").disabled = ph !== "submerged";
+    $("volBox").classList.toggle("locked", ph !== "submerged");
+    $("rhoG").disabled = ph !== "density";
+    $("rhoKg").disabled = ph !== "density";
+    $("rhoBtn").disabled = ph !== "density";
+
+    $("tableBtn").classList.toggle("hidden", !(ph === "choose" || ph === "done"));
+    $("nextBtn").classList.toggle("hidden", ph !== "done");
+    $("nextBtn").textContent = Object.keys(state.done).length >= 3 ? "Почати заново" : "Наступне тіло";
+
+    $("densityBlock").classList.toggle("hidden", !(ph === "density" || ph === "choose" || ph === "done"));
+    $("doneCount").textContent = String(Object.keys(state.done).length);
+  }
+
+  /* ---------- сценарій ---------- */
+
+  function resetTaskUI(){
+    state.tries = { vol: 0, rho: 0, mat: 0 };
+    $("massOut").textContent = "—";
+    $("massOut").classList.add("empty");
+    $("massLcd").textContent = "0,0";
+    $("volInput").value = "";
+    $("rhoG").value = "";
+    $("rhoKg").value = "";
+    $("densityBlock").classList.add("hidden");
+    $("tableBtn").classList.add("hidden");
+    $("nextBtn").classList.add("hidden");
+    $("startMark").classList.add("hidden");
+    $("modalFeedback").textContent = "";
+    $("modalFeedback").className = "modal-fb";
+    document.querySelectorAll(".drow").forEach(r => r.classList.remove("correct", "wrong"));
+  }
+
+  function onBodyClick(key){
+    if (state.busy) return;
+    if (state.done[key] && (state.phase === "pick" || state.phase === "done")) {
+      setFeedback("", "Це тіло вже досліджене. Виберіть інше.");
+      return;
+    }
+    if (state.phase === "pick") { selectBody(key); return; }
+    if (key !== state.sel) return;
+    if (state.phase === "onScale") { liftToThread(); return; }
+    if (state.phase === "hanging") { lowerIntoWater(); return; }
+    if (state.phase === "submerged") { raiseFromWater(); return; }
+  }
+
+  function selectBody(key){
+    if (state.busy || state.phase !== "pick" || state.done[key]) return;
+    const b = BLOCKS[key];
+    state.sel = key;
+    state.busy = true;
+    state.phase = "toScale";
+    resetTaskUI();
+    $("thread").setAttribute("opacity", "0");
+    setWater(START);
+    setFeedback("", "Переносимо тіло на ваги…");
+    updateUI();
+
+    const from = { x: b.tray, y: TRAY_Y }, to = SCALE_POS;
+    animate(680, e => {
+      const x = from.x + (to.x - from.x) * e;
+      const y = from.y + (to.y - from.y) * e - Math.sin(Math.PI * e) * 26;
+      place(key, x, y);
+    }, () => {
+      state.busy = false;
+      state.phase = "onScale";
+      updateUI();
+      showMass(b.mass);
+      $("massOut").textContent = fmt1(b.mass) + " г";
+      $("massOut").classList.remove("empty");
+      setFeedback("", `Тіло на вагах. Маса — ${fmt1(b.mass)} г. Клацніть по тілу, щоб підвісити його на нитці.`);
+    });
+  }
+
+  function liftToThread(){
+    if (state.busy || state.phase !== "onScale") return;
+    const key = state.sel;
+    state.busy = true;
+    state.phase = "toThread";
+    setFeedback("", "Підвішуємо тіло на нитці…");
+    $("thread").setAttribute("opacity", "1");
+    threadTo(key, SCALE_POS.x, SCALE_POS.y);
+    updateUI();
+
+    const from = SCALE_POS, to = HANG_POS;
+    animate(720, e => {
+      const x = from.x + (to.x - from.x) * e;
+      const y = from.y + (to.y - from.y) * e - Math.sin(Math.PI * e) * 26;
+      place(key, x, y);
+      threadTo(key, x, y);
+    }, () => {
+      state.busy = false;
+      state.phase = "hanging";
+      updateUI();
+      setFeedback("", "Тіло на нитці над циліндром. Клацніть по ньому ще раз, щоб опустити у воду.");
+    });
+  }
+
+  function lowerIntoWater(){
+    if (state.busy || state.phase !== "hanging") return;
+    const key = state.sel, b = BLOCKS[key];
+    state.busy = true;
+    state.phase = "lowering";
+    setFeedback("", "Опускаємо тіло у воду…");
+    updateUI();
+
+    const from = HANG_POS, to = SUB_POS;
+    const surf = waterY(START);
+    animate(980, e => {
+      const y = from.y + (to.y - from.y) * e;
+      place(key, to.x, y);
+      threadTo(key, to.x, y);
+      const sub = clamp((y - surf) / (to.y - surf), 0, 1);
+      setWater(START + b.vol * sub);
+    }, () => {
+      setWater(START + b.vol);
+      state.busy = false;
+      state.phase = "submerged";
+      updateUI();
+      $("startMark").classList.remove("hidden");
+      setFeedback("", "Рівень води піднявся. Визначте об'єм тіла: відніміть початковий рівень 40 мл від теперішнього. Якщо не записали початковий рівень, клацніть по тілу, щоб підняти його.");
+      $("volInput").focus();
+    });
+  }
+
+  function raiseFromWater(){
+    if (state.busy || state.phase !== "submerged") return;
+    const key = state.sel, b = BLOCKS[key];
+    state.busy = true;
+    state.phase = "raising";
+    setFeedback("", "Піднімаємо тіло з води…");
+    updateUI();
+
+    const from = SUB_POS, to = HANG_POS;
+    const surf = waterY(START);
+    animate(900, e => {
+      const y = from.y + (to.y - from.y) * e;
+      place(key, to.x, y);
+      threadTo(key, to.x, y);
+      const sub = clamp((y - surf) / (from.y - surf), 0, 1);
+      setWater(START + b.vol * sub);
+    }, () => {
+      setWater(START);
+      state.busy = false;
+      state.phase = "hanging";
+      updateUI();
+      $("startMark").classList.remove("hidden");
+      setFeedback("", "Тіло підняте з води. Початковий рівень — 40 мл; тепер вода знову на цій позначці. Клацніть по тілу, щоб знову занурити його.");
+    });
+  }
+
+  function checkVolume(){
+    if (state.phase !== "submerged") return;
+    const b = BLOCKS[state.sel];
+    const v = num($("volInput").value);
+    if (!Number.isFinite(v)) {
+      setFeedback("error", "Введіть число — об'єм у кубічних сантиметрах.");
+      $("volInput").focus();
+      return;
+    }
+    state.tries.vol++;
+    if (Math.abs(v - b.vol) <= 1.5) {
+      state.phase = "density";
+      updateUI();
+      setFeedback("success", `Правильно, об'єм тіла ${b.vol} см³. Тепер обчисліть густину: ρ = m / V.`);
+      $("rhoG").focus();
+    } else {
+      let msg = "Неправильно. Об'єм тіла — це різниця між рівнем води до і після занурення.";
+      if (state.tries.vol >= 2) msg += " Початковий рівень — 40 мл, теперішній видно на шкалі циліндра.";
+      setFeedback("error", msg);
+      $("volInput").select();
+    }
+  }
+
+  function checkDensity(){
+    if (state.phase !== "density") return;
+    const b = BLOCKS[state.sel];
+    const g = num($("rhoG").value);
+    const kg = num($("rhoKg").value);
+    if (!Number.isFinite(g) || !Number.isFinite(kg)) {
+      setFeedback("error", "Введіть обидві густини — у г/см³ та кг/м³.");
+      (!Number.isFinite(g) ? $("rhoG") : $("rhoKg")).focus();
+      return;
+    }
+    state.tries.rho++;
+    const okG = Math.abs(g - b.rho) <= 0.12;
+    const okKg = Math.abs(kg - b.rho * 1000) <= 70;
+    if (okG && okKg) {
+      state.phase = "choose";
+      updateUI();
+      setFeedback("success", `Густина ${fmt(b.rho)} г/см³ = ${b.rho * 1000} кг/м³. Відкрийте таблицю та виберіть речовину.`);
+      openTable();
+    } else {
+      let msg;
+      if (!okG && !okKg) msg = "Обидві густини неправильні. Перевірте обчислення ρ = m / V.";
+      else if (!okG) msg = "Густина в г/см³ неправильна. Поділіть масу тіла на його об'єм.";
+      else msg = "Густина в кг/м³ неправильна. Нагадаю: 1 г/см³ = 1000 кг/м³.";
+      setFeedback("error", msg);
+      (!okG ? $("rhoG") : $("rhoKg")).select();
+    }
+  }
+
+  /* ---------- таблиця густин ---------- */
+
+  function openTable(){
+    $("tableModal").classList.add("open");
+    $("tableModal").setAttribute("aria-hidden", "false");
+    $("modalFeedback").className = "modal-fb";
+    $("modalFeedback").textContent = "";
+  }
+
+  function closeTable(){
+    $("tableModal").classList.remove("open");
+    $("tableModal").setAttribute("aria-hidden", "true");
+  }
+
+  function pickMaterial(row){
+    if (state.phase !== "choose") return;
+    const mat = row.dataset.mat;
+    const b = BLOCKS[state.sel];
+
+    if (mat === state.sel) {
+      row.classList.add("correct");
+      state.done[state.sel] = true;
+      state.phase = "done";
+      $("modalFeedback").className = "modal-fb ok";
+      $("modalFeedback").textContent = `Правильно! Тіло виготовлене з матеріалу «${b.name}».`;
+      setFeedback("success", `Правильно! Тіло виготовлене з матеріалу «${b.name}». ρ = ${fmt(b.rho)} г/см³ = ${b.rho * 1000} кг/м³.`);
+      updateUI();
+      const all = Object.keys(state.done).length >= 3;
+      setTimeout(() => {
+        closeTable();
+        if (all) setFeedback("success", "Ви дослідили всі три тіла — чудова робота! Натисніть «Почати заново», щоб повторити.");
+      }, 1150);
+    } else {
+      const d = DENSITIES.find(x => x.key === mat);
+      state.tries.mat++;
+      row.classList.remove("wrong");
+      void row.offsetWidth;
+      row.classList.add("wrong");
+      setTimeout(() => row.classList.remove("wrong"), 520);
+      $("modalFeedback").className = "modal-fb bad";
+      $("modalFeedback").textContent =
+        `Ні. У речовини «${d.name}» густина ${fmt(d.rho)} г/см³ (${d.kg} кг/м³), а у вашого тіла — ${fmt(b.rho)} г/см³.`;
+    }
+  }
+
+  /* ---------- перехід далі та скидання ---------- */
+
+  function nextBody(){
+    if (state.busy) return;
+    if (Object.keys(state.done).length >= 3) { resetAll(); return; }
+    if (state.phase !== "done" || !state.sel) return;
+
+    const key = state.sel, b = BLOCKS[key];
+    state.busy = true;
+    state.phase = "returning";
+    updateUI();
+    setFeedback("", "Повертаємо тіло на лоток…");
+
+    const from = SUB_POS, to = { x: b.tray, y: TRAY_Y };
+    animate(800, e => {
+      const x = from.x + (to.x - from.x) * e;
+      const y = from.y + (to.y - from.y) * e - Math.sin(Math.PI * e) * 46;
+      place(key, x, y);
+      threadTo(key, x, y);
+      setWater(START + b.vol * (1 - e));
+    }, () => {
+      $("thread").setAttribute("opacity", "0");
+      setWater(START);
+      resetTaskUI();
+      state.sel = null;
+      state.busy = false;
+      state.phase = "pick";
+      updateUI();
+      setFeedback("", "Виберіть наступне тіло на лотку.");
+    });
+  }
+
+  function resetAll(){
+    if (raf) { cancelAnimationFrame(raf); raf = 0; }
+    if (mraf) { cancelAnimationFrame(mraf); mraf = 0; }
+    Object.values(BLOCKS).forEach(b => place(b.key, b.tray, TRAY_Y));
+    $("thread").setAttribute("opacity", "0");
+    setWater(START);
+    closeTable();
+    resetTaskUI();
+    state.done = {};
+    state.sel = null;
+    state.busy = false;
+    state.phase = "pick";
+    updateUI();
+    setFeedback("", "Клацніть по одному з брусків на лотку — тіло переміститься на ваги.");
+  }
+
+  /* ---------- підказки ---------- */
+
+  const HINTS = {
+    pick: "Клацніть по одному з брусків на лотку — тіло переміститься на ваги.",
+    toScale: "Зачекайте, тіло рухається на ваги.",
+    onScale: "Маса вже на дисплеї ваг. Клацніть по тілу ще раз, щоб підвісити його на нитці.",
+    toThread: "Зачекайте, тіло піднімається на нитці.",
+    hanging: "Клацніть по тілу, щоб опустити його у воду в циліндрі.",
+    lowering: "Зачекайте, тіло занурюється у воду.",
+    raising: "Зачекайте, тіло піднімається з води.",
+    submerged: "Об'єм тіла = рівень після занурення − 40 мл. Не записали початковий рівень? Клацніть по тілу — воно підніметься, і вода повернеться до 40 мл. Потім ρ = m / V.",
+    density: "ρ = m / V. Масу беріть з ваг, об'єм — з циліндра. 1 г/см³ = 1000 кг/м³.",
+    choose: "У таблиці знайдіть речовину, густина якої збігається з вашим результатом.",
+    done: "Натисніть «Наступне тіло», щоб дослідити ще одне тіло.",
+    returning: "Зачекайте, тіло повертається на лоток."
+  };
+
+  function showHint(){
+    setFeedback("", HINTS[state.phase] || HINTS.pick);
+  }
+
+  /* ---------- події ---------- */
+
+  $("volBtn").addEventListener("click", checkVolume);
+  $("rhoBtn").addEventListener("click", checkDensity);
+  $("hintBtn").addEventListener("click", showHint);
+  $("nextBtn").addEventListener("click", nextBody);
+  $("resetBtn").addEventListener("click", resetAll);
+  $("tableBtn").addEventListener("click", openTable);
+  $("closeModal").addEventListener("click", closeTable);
+
+  $("tableModal").addEventListener("click", e => {
+    if (e.target === $("tableModal") && state.phase !== "choose") closeTable();
+  });
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape" && $("tableModal").classList.contains("open") && state.phase !== "choose") closeTable();
+  });
+
+  $("volInput").addEventListener("keydown", e => {
+    if (e.key === "Enter") { e.preventDefault(); checkVolume(); }
+  });
+  [$("rhoG"), $("rhoKg")].forEach(inp => {
+    inp.addEventListener("keydown", e => {
+      if (e.key === "Enter") { e.preventDefault(); checkDensity(); }
+    });
+  });
+
+  document.querySelectorAll("input[type=text]").forEach(inp => {
+    inp.addEventListener("input", e => {
+      const clean = e.target.value.replace(/[^\d.,]/g, "").replace(/([.,].*)[.,]/g, "$1");
+      if (clean !== e.target.value) e.target.value = clean;
+    });
+  });
+
+  /* ---------- старт ---------- */
+
+  buildScale();
+  buildTable();
+  renderBodies();
+  setWater(START);
+  updateUI();
+  setFeedback("", "Клацніть по одному з брусків на лотку — тіло переміститься на ваги.");
+})();
+</script>
+</body>
+</html>

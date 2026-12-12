@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Дослідження коливань нитяного маятника — онлайн-симулятор</title>
+<style>
+  :root{
+    --bg0:#061016; --bg1:#0a1820;
+    --brd:rgba(255,255,255,.09);
+    --text:#e9f2f6; --muted:#92a8b4;
+    --cyan:#5fd7f5; --cyan2:#a9edff;
+    --green:#7fe3b0; --red:#ff9187; --amber:#ffc776;
+    --shadow:0 24px 60px rgba(0,0,0,.5);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    min-height:100vh; color:var(--text);
+    font-family:"Inter","Segoe UI",Roboto,system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+    background:
+      radial-gradient(1100px 620px at 14% -14%, #173441 0%, transparent 60%),
+      radial-gradient(950px 620px at 104% 2%, #102a38 0%, transparent 58%),
+      linear-gradient(180deg,var(--bg1),var(--bg0) 62%);
+    background-attachment:fixed;
+  }
+  .wrap{max-width:1240px;margin:0 auto;padding:28px 22px 44px}
+  header.top{display:flex;align-items:flex-start;justify-content:space-between;gap:22px;margin-bottom:20px}
+  .eyebrow{display:flex;align-items:center;gap:9px;font-size:10.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--cyan);font-weight:650}
+  .eyebrow::before{content:"";width:24px;height:1px;background:linear-gradient(90deg,transparent,var(--cyan))}
+  h1{font-size:clamp(23px,2.6vw,34px);line-height:1.12;letter-spacing:-.02em;margin:9px 0 8px;font-weight:760}
+  h1 em{font-style:normal;color:var(--cyan2)}
+  .sub{margin:0;max-width:670px;font-size:13.5px;line-height:1.6;color:var(--muted)}
+  .top-actions{display:flex;align-items:center;gap:9px;flex-shrink:0;padding-top:6px;flex-wrap:wrap;justify-content:flex-end}
+  .btn{
+    appearance:none;border:1px solid var(--brd);border-radius:12px;background:rgba(255,255,255,.06);
+    color:var(--text);font:inherit;font-size:12.5px;font-weight:650;padding:10px 15px;cursor:pointer;
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;
+    transition:transform .15s ease,background .15s ease,border-color .15s ease,box-shadow .15s ease,opacity .15s ease;
+  }
+  .btn:hover{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.18);transform:translateY(-1px)}
+  .btn:active{transform:translateY(0) scale(.985)}
+  .btn:disabled{opacity:.38;cursor:not-allowed;transform:none;box-shadow:none}
+  .btn.primary{
+    background:linear-gradient(180deg,#8ae6fb,#3fc3e6);color:#04242e;border-color:rgba(255,255,255,.35);
+    box-shadow:0 10px 26px rgba(55,190,225,.24),inset 0 1px 0 rgba(255,255,255,.7);
+  }
+  .btn.primary:hover{background:linear-gradient(180deg,#a4efff,#50cdec);box-shadow:0 12px 30px rgba(55,190,225,.32),inset 0 1px 0 rgba(255,255,255,.75)}
+  .btn .ico{width:15px;height:15px;flex:0 0 auto}
+  .btn.wide{width:100%}
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) 372px;gap:18px;align-items:start}
+  .stage{
+    position:relative;border:1px solid var(--brd);border-radius:22px;padding:14px;
+    background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.02));
+    box-shadow:var(--shadow);overflow:hidden;
+  }
+  .stage-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:2px 4px 12px}
+  .status{display:inline-flex;align-items:center;gap:9px;font-size:11.5px;font-weight:600;color:var(--muted)}
+  .status .dot{width:8px;height:8px;border-radius:50%;background:#7f95a3;box-shadow:0 0 0 4px rgba(127,149,163,.1);transition:all .25s ease}
+  .status.ready .dot{background:var(--cyan);box-shadow:0 0 0 4px rgba(95,215,245,.12),0 0 12px rgba(95,215,245,.5)}
+  .status.busy .dot{background:var(--amber);box-shadow:0 0 0 4px rgba(255,199,118,.12),0 0 12px rgba(255,199,118,.55);animation:blink 1s ease infinite}
+  .status.measure .dot{background:var(--cyan2);box-shadow:0 0 0 4px rgba(169,237,255,.12),0 0 12px rgba(169,237,255,.6)}
+  .status.correct .dot{background:var(--green);box-shadow:0 0 0 4px rgba(127,227,176,.14),0 0 14px rgba(127,227,176,.7)}
+  @keyframes blink{0%,100%{opacity:1}50%{opacity:.45}}
+  .stage-note{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#6f8794;white-space:nowrap}
+  .scene-wrap{border-radius:16px;overflow:hidden;background:radial-gradient(720px 540px at 50% 34%,#12303e 0%,#0a1b24 58%,#071219 100%);border:1px solid rgba(255,255,255,.05)}
+  .scene{display:block;width:100%;height:auto;user-select:none}
+  .stage-foot{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 5px 2px;font-size:11.5px;color:#718895}
+  .stage-foot b{color:#a9c2ce;font-weight:650}
+  .panel{display:flex;flex-direction:column;gap:14px}
+  .card{border:1px solid var(--brd);border-radius:18px;background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.022));box-shadow:0 16px 34px rgba(0,0,0,.28)}
+  .pad{padding:16px}
+  .card h2{margin:0;font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);font-weight:650}
+  .card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+  .precision{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:#758d9a;text-align:right}
+  .steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}
+  .steps li{display:flex;gap:10px;align-items:flex-start;padding:8px 9px;border-radius:10px;border:1px solid transparent;transition:background .2s ease,border-color .2s ease}
+  .steps .n{
+    flex:0 0 auto;width:21px;height:21px;border-radius:50%;display:grid;place-items:center;
+    font-size:11px;font-weight:700;color:#8ba1ad;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);
+    font-variant-numeric:tabular-nums;transition:all .2s ease;
+  }
+  .steps b{display:block;font-size:12px;color:#cfe2ea;font-weight:650;line-height:1.3}
+  .steps .s{display:block;font-size:11px;color:#7d95a2;line-height:1.45;margin-top:2px}
+  .steps li.active{background:rgba(95,215,245,.075);border-color:rgba(95,215,245,.26)}
+  .steps li.active .n{background:linear-gradient(180deg,#8ae6fb,#3fc3e6);color:#05242e;border-color:rgba(255,255,255,.35);box-shadow:0 4px 12px rgba(63,195,230,.35)}
+  .steps li.active b{color:#eafbff}
+  .steps li.done .n{background:rgba(127,227,176,.16);color:#9ff0c8;border-color:rgba(127,227,176,.35)}
+  .steps li.done .s{color:#6d8794}
+  .clock{
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+    border:1px solid rgba(95,215,245,.22);background:linear-gradient(180deg,rgba(4,26,34,.72),rgba(4,20,27,.55));
+    border-radius:13px;padding:11px 13px;margin-bottom:11px;
+  }
+  .clock .cl{display:flex;flex-direction:column;gap:2px}
+  .clock .cl span{font-size:9.5px;letter-spacing:.13em;text-transform:uppercase;color:#6f96a6}
+  .clock b{
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:27px;font-weight:700;
+    color:#eafbff;letter-spacing:.02em;font-variant-numeric:tabular-nums;line-height:1.05;
+  }
+  .clock.live b{color:#a9edff;text-shadow:0 0 16px rgba(95,215,245,.4)}
+  .clock .osc{text-align:right}
+  .clock .osc b{font-size:17px;color:#c9e8f2}
+  .clock .osc span{display:block;font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:#6f96a6;margin-top:3px}
+  .ctrl{margin-bottom:13px}
+  .ctrl:last-of-type{margin-bottom:0}
+  .ctrl-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:7px}
+  .ctrl-top label{font-size:11px;font-weight:650;color:#b9d2dc}
+  .ctrl-top output{font-size:13px;font-weight:700;color:#eafbff;font-variant-numeric:tabular-nums}
+  input[type=range]{
+    -webkit-appearance:none;appearance:none;width:100%;height:5px;border-radius:99px;outline:none;
+    background:linear-gradient(90deg,rgba(95,215,245,.75),rgba(95,215,245,.2));cursor:pointer;
+  }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;appearance:none;width:17px;height:17px;border-radius:50%;
+    background:radial-gradient(circle at 34% 30%,#d8f8ff,#43c6e8 62%,#1c8fb6);
+    border:1px solid rgba(255,255,255,.55);box-shadow:0 2px 8px rgba(0,0,0,.45),0 0 12px rgba(95,215,245,.4);
+    transition:transform .15s ease;
+  }
+  input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.12)}
+  input[type=range]::-moz-range-thumb{
+    width:16px;height:16px;border:1px solid rgba(255,255,255,.55);border-radius:50%;
+    background:radial-gradient(circle at 34% 30%,#d8f8ff,#43c6e8 62%,#1c8fb6);
+    box-shadow:0 2px 8px rgba(0,0,0,.45),0 0 12px rgba(95,215,245,.4);cursor:pointer;
+  }
+  input[type=range]::-moz-range-track{height:5px;border-radius:99px;background:rgba(95,215,245,.28)}
+  input[type=range]:disabled{opacity:.35;cursor:not-allowed}
+  .hint-line{margin:9px 0 0;font-size:10.5px;line-height:1.5;color:#6f8794}
+  .answer-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:9px}
+  .answer-grid .full{grid-column:1/-1}
+  .answer-label{display:block;font-size:9.5px;letter-spacing:.11em;text-transform:uppercase;color:#7f95a2;margin-bottom:7px}
+  .answer-box{
+    display:flex;align-items:center;gap:6px;border:1px solid rgba(95,215,245,.22);
+    background:rgba(4,26,34,.55);border-radius:11px;padding:2px 11px;
+    transition:border-color .2s ease,box-shadow .2s ease,opacity .2s ease;
+  }
+  .answer-box:focus-within{border-color:rgba(95,215,245,.7);box-shadow:0 0 0 3px rgba(95,215,245,.12)}
+  .answer-box.locked{opacity:.45}
+  .answer-box input{
+    width:100%;min-width:0;border:0;background:transparent;color:#eafbff;font:inherit;
+    font-size:19px;font-weight:700;padding:7px 0;outline:none;font-variant-numeric:tabular-nums;
+  }
+  .answer-box input::placeholder{color:#4f6d7a}
+  .answer-box input:disabled{color:#8fb3c1}
+  .answer-box .unit{font-size:10.5px;font-weight:650;color:#7f9fac;white-space:nowrap}
+  .feedback{margin-top:2px;border-radius:10px;padding:9px 11px;font-size:11.5px;line-height:1.5;color:#9db2bd;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.06)}
+  .feedback.error{color:#ffb7b1;background:rgba(255,90,80,.09);border-color:rgba(255,120,110,.25)}
+  .feedback.success{color:#baf3d8;background:rgba(70,210,140,.1);border-color:rgba(110,230,170,.28)}
+  .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:11px}
+  .actions .btn{flex:1}
+  .meta-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:11px;font-size:11px;color:#7e95a1}
+  .link{appearance:none;border:0;background:none;color:var(--cyan);font:inherit;font-size:11.5px;font-weight:600;padding:4px 0;cursor:pointer}
+  .link:hover{color:var(--cyan2);text-decoration:underline}
+  .hidden{display:none!important}
+  details.rules{padding:0;overflow:hidden}
+  details.rules summary{list-style:none;cursor:pointer;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:650}
+  details.rules summary::-webkit-details-marker{display:none}
+  .chev{width:8px;height:8px;border-right:1.6px solid #8fa6b2;border-bottom:1.6px solid #8fa6b2;transform:rotate(45deg);transition:transform .2s ease;margin-right:3px}
+  details[open] .chev{transform:rotate(-135deg)}
+  .rules-body{padding:0 16px 15px;font-size:12px;line-height:1.6;color:#a9bcc6}
+  .rules-body ol{margin:0;padding-left:18px}
+  .rules-body li{margin:0 0 7px}
+  .rules-body b{color:#e3f3f9;font-weight:650}
+  .formula{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .formula span{border:1px solid rgba(95,215,245,.22);background:rgba(95,215,245,.07);border-radius:8px;padding:4px 9px;font-size:11.5px;color:#bfe9f6;font-weight:600}
+  .footer-note{font-size:10.5px;line-height:1.55;color:#5f7682;margin:0;padding:0 4px}
+  ::selection{background:rgba(95,215,245,.28)}
+  #scene .bob{cursor:pointer;transition:filter .2s ease}
+  #scene .bob.act{cursor:pointer}
+  #scene .bob.act .bob-disc{animation:bobGlow 2.2s ease-in-out infinite}
+  #scene .bob.disabled{cursor:default}
+  @keyframes bobGlow{
+    0%,100%{filter:drop-shadow(0 0 1px rgba(95,215,245,.3))}
+    50%{filter:drop-shadow(0 0 10px rgba(95,215,245,.85))}
+  }
+  @media (max-width:1080px){
+    .layout{grid-template-columns:1fr}
+    .panel{display:grid;grid-template-columns:1fr 1fr;align-items:start}
+    .panel .rules,.panel .footer-note{grid-column:1/-1}
+  }
+  @media (max-width:720px){
+    .wrap{padding:18px 14px 30px}
+    header.top{flex-direction:column;gap:12px}
+    .top-actions{width:100%;justify-content:flex-start}
+    .stage{padding:10px;border-radius:18px}
+    .stage-note{display:none}
+    .stage-foot{flex-direction:column;align-items:flex-start;gap:4px}
+    .panel{grid-template-columns:1fr}
+    .clock b{font-size:22px}
+    .answer-grid{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div>
+      <div class="eyebrow">Лабораторна робота · механічні коливання</div>
+      <h1>Дослідження коливань <em>нитяного маятника</em></h1>
+      <p class="sub">Відхиліть важок, запустіть коливання й виміряйте час кількох повних коливань. За секундоміром і лінійкою визначте період, частоту та амплітуду. Змінюйте довжину підвісу та масу важка й порівнюйте результати.</p>
+    </div>
+    <div class="top-actions">
+      <button class="btn" id="resetBtn" type="button">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 12a9 9 0 1 0 2.6-6.4"/><path d="M3 3v6h6"/>
+        </svg>
+        Скинути
+      </button>
+    </div>
+  </header>
+
+  <main class="layout">
+
+    <section class="stage">
+      <div class="stage-bar">
+        <div class="status ready" id="statusChip"><span class="dot"></span><span id="statusText">Відхиліть важок</span></div>
+        <span class="stage-note">нитка · важок · лінійка</span>
+      </div>
+
+      <div class="scene-wrap">
+        <svg class="scene" id="scene" viewBox="0 0 780 590" role="img" aria-label="Нитяний маятник на штативі, важок і горизонтальна лінійка з нулем посередині">
+
+          <defs>
+            <radialGradient id="spotBg" cx="50%" cy="34%" r="66%">
+              <stop offset="0" stop-color="#173a49"/>
+              <stop offset=".56" stop-color="#0c2029"/>
+              <stop offset="1" stop-color="#071219"/>
+            </radialGradient>
+            <linearGradient id="benchTop" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#38505c"/>
+              <stop offset=".5" stop-color="#223541"/>
+              <stop offset="1" stop-color="#15252e"/>
+            </linearGradient>
+            <linearGradient id="basePlate" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#4a626f"/>
+              <stop offset=".45" stop-color="#2b3f4a"/>
+              <stop offset="1" stop-color="#122029"/>
+            </linearGradient>
+            <linearGradient id="rodGrad" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#8fa6b3"/>
+              <stop offset=".35" stop-color="#5d737f"/>
+              <stop offset="1" stop-color="#2c3d46"/>
+            </linearGradient>
+            <linearGradient id="rulerGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#eef5f8"/>
+              <stop offset=".16" stop-color="#cfdee6"/>
+              <stop offset=".62" stop-color="#a8bcc7"/>
+              <stop offset="1" stop-color="#c7d8e1"/>
+            </linearGradient>
+            <linearGradient id="rulerEdge" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#ffffff"/>
+              <stop offset="1" stop-color="#7e94a1"/>
+            </linearGradient>
+            <radialGradient id="bobGrad" cx="34%" cy="28%" r="76%">
+              <stop offset="0" stop-color="#f2fbff"/>
+              <stop offset=".22" stop-color="#bfe0ec"/>
+              <stop offset=".55" stop-color="#7ea6b8"/>
+              <stop offset=".82" stop-color="#4a6d7e"/>
+              <stop offset="1" stop-color="#2a4655"/>
+            </radialGradient>
+            <radialGradient id="bobGlow" cx="50%" cy="50%" r="50%">
+              <stop offset="0" stop-color="#5fd7f5" stop-opacity=".34"/>
+              <stop offset="1" stop-color="#5fd7f5" stop-opacity="0"/>
+            </radialGradient>
+            <filter id="softBlur" x="-70%" y="-70%" width="240%" height="240%">
+              <feGaussianBlur stdDeviation="2.6"/>
+            </filter>
+          </defs>
+
+          <rect width="780" height="590" fill="url(#spotBg)"/>
+          <ellipse cx="390" cy="330" rx="340" ry="230" fill="#0d2833" opacity=".5"/>
+          <g opacity=".14" stroke="#8fdcf1" stroke-width=".7">
+            <path d="M 40 150 H 186"/><path d="M 40 178 H 154"/>
+            <path d="M 610 132 H 742"/><path d="M 640 160 H 748"/>
+          </g>
+
+          <rect x="14" y="506" width="752" height="14" rx="7" fill="url(#benchTop)"/>
+          <rect x="14" y="519" width="752" height="26" rx="11" fill="#0a151c"/>
+          <path d="M 28 509 H 752" stroke="#bfe2ef" opacity=".18" stroke-width="1"/>
+
+          <g id="stand">
+            <ellipse cx="158" cy="508" rx="78" ry="7" fill="#04090c" opacity=".55" filter="url(#softBlur)"/>
+            <rect x="92" y="490" width="130" height="14" rx="6" fill="url(#basePlate)" stroke="#0a141b"/>
+            <rect x="100" y="492" width="114" height="3" rx="1.5" fill="#ffffff" opacity=".16"/>
+            <rect x="144" y="72" width="12" height="420" rx="5" fill="url(#rodGrad)" stroke="#0a141b" stroke-width="1"/>
+            <rect x="146" y="76" width="2.5" height="410" rx="1.2" fill="#ffffff" opacity=".22"/>
+            <rect x="150" y="72" width="238" height="9" rx="4" fill="url(#rodGrad)" stroke="#0a141b" stroke-width="1"/>
+            <rect x="152" y="74" width="230" height="2" rx="1" fill="#ffffff" opacity=".22"/>
+            <rect x="370" y="66" width="22" height="20" rx="4" fill="url(#basePlate)" stroke="#0a141b" stroke-width="1"/>
+            <circle cx="381" cy="70" r="2.6" fill="#8fa6b3" stroke="#0a141b" stroke-width=".8"/>
+            <rect x="374" y="84" width="12" height="18" rx="3" fill="#3a505c" stroke="#0a141b" stroke-width="1"/>
+          </g>
+
+          <g id="rulerRig">
+            <line id="rulerRod" x1="156" y1="0" x2="250" y2="0" stroke="#5d737f" stroke-width="5" stroke-linecap="round"/>
+            <line id="rulerRodHi" x1="158" y1="0" x2="248" y2="0" stroke="#c8dde7" stroke-width="1.2" stroke-linecap="round" opacity=".55"/>
+            <rect id="rulerCollar" x="141" y="0" width="18" height="12" rx="3" fill="#4a626f" stroke="#0a141b" stroke-width="1"/>
+            <g id="ruler"></g>
+          </g>
+
+          <g id="needle" opacity="0" pointer-events="none">
+            <line id="needleLine" x1="380" y1="0" x2="380" y2="0" stroke="#5fd7f5" stroke-width="1" stroke-dasharray="2 4" opacity=".55"/>
+            <path id="needleTip" d="" fill="#a9edff" opacity=".9"/>
+          </g>
+
+          <circle cx="380" cy="84" r="3.6" fill="#cfe3ec" stroke="#0a1a22" stroke-width="1"/>
+
+          <g id="pendulum">
+            <line id="thread" x1="380" y1="86" x2="380" y2="250" stroke="#dbe8ee" stroke-width="1.5" stroke-linecap="round"/>
+            <g class="bob" id="bob" tabindex="0" role="button" aria-label="Важок маятника — клацніть, щоб відхилити або запустити коливання">
+              <circle id="bobHalo" cx="0" cy="0" r="0" fill="url(#bobGlow)"/>
+              <circle class="bob-disc" id="bobDisc" cx="0" cy="0" r="25" fill="url(#bobGrad)" stroke="#0a1a22" stroke-width="1.5"/>
+              <ellipse id="bobHi" cx="0" cy="0" rx="8" ry="5.4" fill="#ffffff" opacity=".3"/>
+              <text id="bobMass" x="0" y="0" text-anchor="middle" font-family="Inter,sans-serif" font-size="9" font-weight="700" fill="#f4fcff" stroke="#17323f" stroke-width="1.4" paint-order="stroke">100 г</text>
+            </g>
+          </g>
+
+          <text x="195" y="548" font-family="Inter,sans-serif" font-size="9.5" letter-spacing="1.4" fill="#69828f">ШТАТИВ</text>
+        </svg>
+      </div>
+
+      <div class="stage-foot">
+        <span><b>Порада:</b> перший клацок по важку — відхилення на 20°, другий — запуск коливань і секундоміра, третій — зупинка.</span>
+      </div>
+    </section>
+
+    <aside class="panel">
+
+      <section class="card pad">
+        <div class="card-head">
+          <h2>Хід роботи</h2>
+          <span class="precision">4 кроки</span>
+        </div>
+        <ol class="steps" id="steps">
+          <li data-step="1" class="active"><span class="n">1</span><div><b>Відхиліть важок</b><span class="s">Клацніть по важку — він відхилиться на 20°.</span></div></li>
+          <li data-step="2"><span class="n">2</span><div><b>Запустіть коливання</b><span class="s">Другий клацок вмикає секундомір.</span></div></li>
+          <li data-step="3"><span class="n">3</span><div><b>Зупиніть секундомір</b><span class="s">Клацніть по важку, коли налічите кілька коливань.</span></div></li>
+          <li data-step="4"><span class="n">4</span><div><b>Обчисліть T, f, A</b><span class="s">Період і частоту — за часом, амплітуду — за лінійкою.</span></div></li>
+        </ol>
+      </section>
+
+      <section class="card pad">
+        <div class="card-head">
+          <h2>Параметри</h2>
+          <span class="precision" id="paramTag">можна змінювати</span>
+        </div>
+        <div class="ctrl">
+          <div class="ctrl-top">
+            <label for="lenRange">Довжина підвісу</label>
+            <output id="lenOut" for="lenRange">60 см</output>
+          </div>
+          <input id="lenRange" type="range" min="40" max="120" step="1" value="60" aria-label="Довжина підвісу в сантиметрах">
+        </div>
+        <div class="ctrl">
+          <div class="ctrl-top">
+            <label for="massRange">Маса важка</label>
+            <output id="massOut" for="massRange">100 г</output>
+          </div>
+          <input id="massRange" type="range" min="50" max="300" step="10" value="100" aria-label="Маса важка в грамах">
+        </div>
+        <p class="hint-line">Змінюйте параметри перед новим вимірюванням — під час коливань повзунки заблоковані.</p>
+      </section>
+
+      <section class="card pad">
+        <div class="card-head">
+          <h2>Вимірювання</h2>
+        </div>
+
+        <div class="clock" id="clockBox">
+          <div class="cl">
+            <span>Секундомір</span>
+            <b id="clock">0,00 с</b>
+          </div>
+          <div class="osc">
+            <b id="oscCount">0</b>
+            <span>коливань</span>
+          </div>
+        </div>
+
+        <div class="answer-grid">
+          <div>
+            <label class="answer-label" for="tInput">Період T</label>
+            <div class="answer-box locked" id="tBox">
+              <input id="tInput" type="text" inputmode="decimal" autocomplete="off" placeholder="—" disabled aria-label="Введіть період коливань у секундах">
+              <span class="unit">с</span>
+            </div>
+          </div>
+          <div>
+            <label class="answer-label" for="fInput">Частота f</label>
+            <div class="answer-box locked" id="fBox">
+              <input id="fInput" type="text" inputmode="decimal" autocomplete="off" placeholder="—" disabled aria-label="Введіть частоту коливань у герцах">
+              <span class="unit">Гц</span>
+            </div>
+          </div>
+          <div class="full">
+            <label class="answer-label" for="aInput">Амплітуда A</label>
+            <div class="answer-box locked" id="aBox">
+              <input id="aInput" type="text" inputmode="decimal" autocomplete="off" placeholder="—" disabled aria-label="Введіть амплітуду коливань у сантиметрах">
+              <span class="unit">см</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="feedback" id="feedback" aria-live="polite">Клацніть по важку — він відхилиться ліворуч на 20°.</div>
+
+        <div class="actions">
+          <button class="btn hidden" id="stopBtn" type="button">Стоп</button>
+          <button class="btn primary" id="checkBtn" type="button" disabled>Перевірити</button>
+          <button class="btn hidden" id="newBtn" type="button">Ще раз</button>
+        </div>
+
+        <div class="meta-row">
+          <span>T = t / N · f = 1 / T</span>
+          <button class="link" id="hintBtn" type="button">Підказка</button>
+        </div>
+      </section>
+
+      <details class="card rules">
+        <summary><span>Як виміряти коливання</span><span class="chev"></span></summary>
+        <div class="rules-body">
+          <ol>
+            <li>Відхиліть важок на <b>20°</b> — це початкова амплітуда.</li>
+            <li>Відпустіть важок і одночасно ввімкніть секундомір.</li>
+            <li>Порахуйте <b>N</b> повних коливань (туди й назад — це одне коливання).</li>
+            <li>Зупиніть секундомір і запишіть час <b>t</b> та кількість коливань <b>N</b>.</li>
+            <li>Обчисліть період <b>T = t / N</b> і частоту <b>f = 1 / T</b>.</li>
+            <li>Амплітуду <b>A</b> визначте за лінійкою: нуль посередині, відлік — до крайнього положення важка.</li>
+          </ol>
+          <div class="formula">
+            <span>T = t / N</span><span>f = 1 / T</span><span>A — за лінійкою</span>
+          </div>
+        </div>
+      </details>
+
+      <p class="footer-note">Навчальний симулятор: період обчислюється за формулою математичного маятника з поправкою на амплітуду 20°, тому вимірювання виходять близькими до реальних.</p>
+    </aside>
+  </main>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  const $ = id => document.getElementById(id);
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const easeInOut = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+
+  const G = 9.81;
+  const PXCM = 2.8;
+  const PIVOT = { x: 380, y: 84 };
+  const AMP = 20 * Math.PI / 180;      // початкове відхилення, рад
+  const DEF = { len: 60, mass: 100 };
+  const LOCKED_PHASES = ["deflecting", "running", "stopping", "holding", "returning"];
+
+  const state = {
+    len: DEF.len,
+    mass: DEF.mass,
+    angle: 0,
+    phase: "rest",      // rest | deflecting | deflected | running | stopping | holding | returning | measured | done
+    t0: 0,
+    stopAt: null,
+    N: 0,
+    T: 0,
+    A: 0,
+    runId: 0,
+    tries: 0
+  };
+  let animRaf = 0, animToken = 0;
+  let tickRaf = 0;
+
+  const fmt = (n, d = 2) => n.toFixed(d).replace(".", ",");
+  function num(raw){
+    const s = String(raw).trim().replace(/\s+/g, "").replace(",", ".");
+    if (!s) return NaN;
+    const v = Number(s);
+    return Number.isFinite(v) && v > 0 ? v : NaN;
+  }
+
+  function truePeriod(Lcm){
+    const L = Lcm / 100;
+    const T0 = 2 * Math.PI * Math.sqrt(L / G);
+    return T0 * (1 + AMP * AMP / 16 + 11 * Math.pow(AMP, 4) / 3072);
+  }
+  const trueAmp = Lcm => Lcm * Math.sin(AMP);
+  const bobRadius = m => 14 + 16 * Math.cbrt(m / 300);
+  const rulerY = () => PIVOT.y + state.len * PXCM + bobRadius(state.mass) + 22;
+
+  /* ---------- побудова лінійки ---------- */
+
+  function buildRuler(){
+    let out =
+      `<rect x="248" y="0" width="264" height="24" rx="4" fill="url(#rulerGrad)" stroke="#14262f" stroke-width="1"/>` +
+      `<rect x="249.5" y="1.1" width="261" height="1.5" rx=".75" fill="#ffffff" opacity=".55"/>` +
+      `<rect x="249.5" y="21.4" width="261" height="1.4" rx=".7" fill="#5d7784" opacity=".5"/>`;
+    for (let cm = -47; cm <= 47; cm++){
+      if (cm === 0) continue;
+      const x = 380 + cm * PXCM;
+      if (x < 253 || x > 507) continue;
+      const a = Math.abs(cm);
+      let len, w, op, col;
+      if (a % 10 === 0){ len = 11.5; w = 1.05; op = .95; col = "#16303d"; }
+      else if (a % 5 === 0){ len = 8; w = .85; op = .8; col = "#23404d"; }
+      else { len = 4.6; w = .6; op = .58; col = "#2c4a58"; }
+      out += `<line x1="${x.toFixed(2)}" y1="0" x2="${x.toFixed(2)}" y2="${len}" stroke="${col}" stroke-width="${w}" opacity="${op}"/>`;
+      if (a % 10 === 0){
+        out += `<text x="${x.toFixed(2)}" y="20.6" text-anchor="middle" font-family="Inter,sans-serif" font-size="9" font-weight="650" fill="#16303d">${a}</text>`;
+      }
+    }
+    out += `<line x1="380" y1="0" x2="380" y2="15" stroke="#0b7f9e" stroke-width="1.9" stroke-linecap="round"/>`;
+    out += `<text x="380" y="20.6" text-anchor="middle" font-family="Inter,sans-serif" font-size="9.4" font-weight="750" fill="#0a6f8c">0</text>`;
+    out += `<circle cx="255.5" cy="12" r="1.9" fill="#7e94a1" stroke="#46606e" stroke-width=".6"/>`;
+    out += `<circle cx="504.5" cy="12" r="1.9" fill="#7e94a1" stroke="#46606e" stroke-width=".6"/>`;
+    out += `<text x="518" y="16.5" font-family="Inter,sans-serif" font-size="10" font-weight="700" fill="#8fb0bf">см</text>`;
+    $("ruler").innerHTML = out;
+  }
+
+  /* ---------- геометрія сцени ---------- */
+
+  function setAngle(a){
+    state.angle = a;
+    const Lpx = state.len * PXCM;
+    const r = bobRadius(state.mass);
+    const x = PIVOT.x + Lpx * Math.sin(a);
+    const y = PIVOT.y + Lpx * Math.cos(a);
+    const ry = rulerY();
+
+    const thread = $("thread");
+    thread.setAttribute("x2", x.toFixed(2));
+    thread.setAttribute("y2", y.toFixed(2));
+
+    $("bob").setAttribute("transform", `translate(${x.toFixed(2)} ${y.toFixed(2)})`);
+    $("bobDisc").setAttribute("r", r.toFixed(2));
+    $("bobHalo").setAttribute("r", (r * 2.15).toFixed(2));
+    $("bobHi").setAttribute("cx", (-r * 0.34).toFixed(2));
+    $("bobHi").setAttribute("cy", (-r * 0.4).toFixed(2));
+    $("bobHi").setAttribute("rx", (r * 0.34).toFixed(2));
+    $("bobHi").setAttribute("ry", (r * 0.23).toFixed(2));
+    $("bobMass").setAttribute("y", (r * 0.36).toFixed(2));
+    $("bobMass").setAttribute("font-size", Math.max(8, r * 0.4).toFixed(2));
+
+    const nl = $("needleLine");
+    nl.setAttribute("x1", x.toFixed(2));
+    nl.setAttribute("x2", x.toFixed(2));
+    nl.setAttribute("y1", (y + r + 2).toFixed(2));
+    nl.setAttribute("y2", (ry - 3).toFixed(2));
+    $("needleTip").setAttribute("d",
+      `M ${(x - 4.4).toFixed(2)} ${(ry - 5).toFixed(2)} L ${(x + 4.4).toFixed(2)} ${(ry - 5).toFixed(2)} L ${x.toFixed(2)} ${(ry + 3).toFixed(2)} Z`);
+  }
+
+  function layout(){
+    const ry = rulerY();
+    $("ruler").setAttribute("transform", `translate(0 ${ry.toFixed(2)})`);
+    $("rulerRod").setAttribute("y1", (ry + 12).toFixed(2));
+    $("rulerRod").setAttribute("y2", (ry + 12).toFixed(2));
+    $("rulerRodHi").setAttribute("y1", (ry + 12).toFixed(2));
+    $("rulerRodHi").setAttribute("y2", (ry + 12).toFixed(2));
+    $("rulerCollar").setAttribute("y", (ry + 6).toFixed(2));
+    $("lenOut").textContent = state.len + " см";
+    $("massOut").textContent = state.mass + " г";
+    $("bobMass").textContent = state.mass + " г";
+    setAngle(state.angle);
+  }
+
+  function setClock(sec){
+    $("clock").textContent = fmt(Math.max(0, sec), 2) + " с";
+  }
+
+  /* ---------- анімація та секундомір ---------- */
+
+  let holdTimer = 0;
+
+  function cancelAnim(){
+    animToken++;
+    if (animRaf) cancelAnimationFrame(animRaf);
+    animRaf = 0;
+    if (holdTimer){ clearTimeout(holdTimer); holdTimer = 0; }
+  }
+  function cancelRun(){
+    state.runId++;
+    if (tickRaf) cancelAnimationFrame(tickRaf);
+    tickRaf = 0;
+    state.stopAt = null;
+  }
+
+  function animateAngle(from, to, dur, done){
+    cancelAnim();
+    const token = animToken;
+    const t0 = performance.now();
+    function frame(now){
+      if (token !== animToken) return;
+      const p = Math.min(1, (now - t0) / dur);
+      setAngle(from + (to - from) * easeInOut(p));
+      if (p < 1) animRaf = requestAnimationFrame(frame);
+      else { animRaf = 0; if (done) done(); }
+    }
+    animRaf = requestAnimationFrame(frame);
+  }
+
+  function tick(id){
+    if (id !== state.runId) return;
+    const el = (performance.now() - state.t0) / 1000;
+    if (state.stopAt !== null && el >= state.stopAt){
+      tickRaf = 0;
+      setAngle(-AMP);
+      setClock(state.stopAt);
+      finishStop();
+      return;
+    }
+    const w = 2 * Math.PI / state.T;
+    setAngle(-AMP * Math.cos(w * el));
+    setClock(el);
+    tickRaf = requestAnimationFrame(() => tick(id));
+  }
+
+  function oscillWord(n){
+    const a = Math.abs(n) % 100, b = a % 10;
+    if (a > 10 && a < 20) return "коливань";
+    if (b === 1) return "коливання";
+    if (b >= 2 && b <= 4) return "коливання";
+    return "коливань";
+  }
+
+  function finishStop(){
+    state.phase = "holding";
+    $("oscCount").textContent = String(state.N);
+    setClock(state.stopAt);
+    setAngle(-AMP);
+    updateUI();
+    setFeedback("", `Секундомір зупинено на найближчому повному коливанні: t = ${fmt(state.stopAt, 2)} с, N = ${state.N}. Зачекайте, важок повернеться до рівноваги.`);
+    cancelAnim();
+    const token = animToken;
+    holdTimer = setTimeout(() => {
+      if (token !== animToken) return;
+      holdTimer = 0;
+      returnToRest();
+    }, 1150);
+  }
+
+  function returnToRest(){
+    state.phase = "returning";
+    updateUI();
+    animateAngle(-AMP, 0, 650, () => {
+      state.phase = "measured";
+      updateUI();
+      setFeedback("success", `Вимірювання готове: t = ${fmt(state.stopAt, 2)} с за ${state.N} ${oscillWord(state.N)}. Обчисліть період T = t / N, частоту f = 1 / T та амплітуду A за лінійкою.`);
+      $("tInput").focus();
+    });
+  }
+
+  /* ---------- інтерфейс ---------- */
+
+  const STEP = { rest:1, deflecting:1, deflected:2, running:3, stopping:3, holding:3, returning:4, measured:4, done:4 };
+  const STATUS = {
+    rest:      ["ready",   "Відхиліть важок"],
+    deflecting:["busy",    "Відхиляємо важок…"],
+    deflected: ["measure", "Важок відхилено"],
+    running:   ["busy",    "Коливання — секундомір"],
+    stopping:  ["busy",    "Зупиняємо секундомір…"],
+    holding:   ["measure", "Час виміряно"],
+    returning: ["busy",    "Важок повертається…"],
+    measured:  ["measure", "Обчисліть T, f, A"],
+    done:      ["correct", "Готово"]
+  };
+  const BOB_ACTIVE = ["rest", "deflected", "running", "measured", "done"];
+
+  function setFeedback(kind, text){
+    const el = $("feedback");
+    el.className = "feedback" + (kind ? " " + kind : "");
+    el.textContent = text;
+  }
+  function clearAnswers(){
+    $("tInput").value = "";
+    $("fInput").value = "";
+    $("aInput").value = "";
+    state.tries = 0;
+  }
+
+  function updateUI(){
+    const ph = state.phase;
+    const active = STEP[ph] || 1;
+
+    document.querySelectorAll(".steps li").forEach(li => {
+      const n = Number(li.dataset.step);
+      li.classList.toggle("active", n === active && ph !== "done");
+      li.classList.toggle("done", n < active || ph === "done");
+    });
+
+    const st = STATUS[ph] || STATUS.rest;
+    $("statusChip").className = "status " + st[0];
+    $("statusText").textContent = st[1];
+
+    const locked = LOCKED_PHASES.includes(ph);
+    $("lenRange").disabled = locked;
+    $("massRange").disabled = locked;
+    $("paramTag").textContent = locked ? "заблоковано під час досліду" : "можна змінювати";
+
+    const canBob = BOB_ACTIVE.includes(ph);
+    $("bob").classList.toggle("act", canBob);
+    $("bob").classList.toggle("disabled", !canBob);
+
+    $("clockBox").classList.toggle("live", ph === "running" || ph === "stopping");
+    $("needle").setAttribute("opacity", ph === "deflecting" ? "0" : "1");
+
+    $("stopBtn").classList.toggle("hidden", ph !== "running");
+    $("checkBtn").classList.toggle("hidden", ph === "done");
+    $("checkBtn").disabled = ph !== "measured";
+    $("newBtn").classList.toggle("hidden", !(ph === "measured" || ph === "done"));
+
+    const sampling = ph === "measured";
+    ["tInput", "fInput", "aInput"].forEach(id => { $(id).disabled = !sampling; });
+    ["tBox", "fBox", "aBox"].forEach(id => { $(id).classList.toggle("locked", !sampling); });
+  }
+
+  /* ---------- сценарій ---------- */
+
+  function deflect(){
+    if (!["rest", "measured", "done"].includes(state.phase)) return;
+    cancelRun();
+    cancelAnim();
+    clearAnswers();
+    state.phase = "deflecting";
+    setClock(0);
+    $("oscCount").textContent = "0";
+    updateUI();
+    setFeedback("", "Відхиляємо важок на 20°…");
+    animateAngle(state.angle, -AMP, 340, () => {
+      state.phase = "deflected";
+      updateUI();
+      setFeedback("", "Важок відхилено ліворуч на 20°. Клацніть по ньому ще раз, щоб запустити коливання й секундомір.");
+    });
+  }
+
+  function startRun(){
+    if (state.phase !== "deflected") return;
+    cancelAnim();
+    state.T = truePeriod(state.len);
+    state.A = trueAmp(state.len);
+    state.phase = "running";
+    state.t0 = performance.now();
+    state.stopAt = null;
+    state.N = 0;
+    $("oscCount").textContent = "—";
+    setClock(0);
+    updateUI();
+    setFeedback("", "Коливання почалися. Порахуйте повні коливання й клацніть по важку, щоб зупинити секундомір.");
+    state.runId++;
+    tick(state.runId);
+  }
+
+  function requestStop(){
+    if (state.phase !== "running") return;
+    const el = (performance.now() - state.t0) / 1000;
+    const N = clamp(Math.ceil(el / state.T), 1, 999);
+    state.N = N;
+    state.stopAt = N * state.T;
+    state.phase = "stopping";
+    updateUI();
+    setFeedback("", "Зупиняємо секундомір на крайньому положенні важка…");
+  }
+
+  function checkAnswers(){
+    if (state.phase !== "measured") return;
+    const t = num($("tInput").value);
+    const f = num($("fInput").value);
+    const a = num($("aInput").value);
+    if (!Number.isFinite(t) || !Number.isFinite(f) || !Number.isFinite(a)){
+      setFeedback("error", "Введіть усі три значення: період T, частоту f і амплітуду A.");
+      (!Number.isFinite(t) ? $("tInput") : !Number.isFinite(f) ? $("fInput") : $("aInput")).focus();
+      return;
+    }
+
+    state.tries++;
+    const okT = Math.abs(t - state.T) <= 0.08;
+    const okF = Math.abs(f - 1 / state.T) <= 0.06;
+    const okA = Math.abs(a - state.A) <= 1.5;
+
+    if (okT && okF && okA){
+      state.phase = "done";
+      updateUI();
+      setFeedback("success", `Правильно! T = ${fmt(state.T, 2)} с, f = ${fmt(1 / state.T, 2)} Гц, A ≈ ${fmt(state.A, 1)} см. Час ${fmt(state.stopAt, 2)} с за ${state.N} ${oscillWord(state.N)}.`);
+      return;
+    }
+
+    const parts = [];
+    if (!okT) parts.push("період — це час одного повного коливання: T = t / N");
+    if (!okF) parts.push("частота обернена до періоду: f = 1 / T");
+    if (!okA) parts.push("амплітуду відраховуйте від нуля лінійки до крайнього положення важка");
+    let msg = "Перевірте: " + parts.join("; ") + ".";
+    if (state.tries >= 2) msg += ` Ваші дані: t = ${fmt(state.stopAt, 2)} с, N = ${state.N}.`;
+    setFeedback("error", msg);
+  }
+
+  function newTrial(){
+    if (!["measured", "done"].includes(state.phase)) return;
+    cancelRun();
+    cancelAnim();
+    clearAnswers();
+    state.phase = "rest";
+    state.N = 0;
+    state.stopAt = null;
+    state.angle = 0;
+    setClock(0);
+    $("oscCount").textContent = "0";
+    layout();
+    updateUI();
+    setFeedback("", "Клацніть по важку, щоб відхилити його на 20° і почати нове вимірювання.");
+  }
+
+  function resetAll(){
+    cancelRun();
+    cancelAnim();
+    state.len = DEF.len;
+    state.mass = DEF.mass;
+    $("lenRange").value = String(DEF.len);
+    $("massRange").value = String(DEF.mass);
+    state.angle = 0;
+    state.phase = "rest";
+    state.N = 0;
+    state.stopAt = null;
+    clearAnswers();
+    setClock(0);
+    $("oscCount").textContent = "0";
+    layout();
+    updateUI();
+    setFeedback("", "Клацніть по важку — він відхилиться ліворуч на 20°.");
+  }
+
+  function onParam(){
+    if (LOCKED_PHASES.includes(state.phase)) return;
+    state.len = Number($("lenRange").value);
+    state.mass = Number($("massRange").value);
+    const wasMeasured = state.phase === "measured" || state.phase === "done";
+    layout();
+    if (wasMeasured){
+      cancelRun();
+      cancelAnim();
+      state.phase = "rest";
+      state.angle = 0;
+      state.N = 0;
+      state.stopAt = null;
+      clearAnswers();
+      setClock(0);
+      $("oscCount").textContent = "0";
+      layout();
+      updateUI();
+      setFeedback("", "Параметри змінено — попереднє вимірювання скасовано. Клацніть по важку, щоб відхилити його на 20°.");
+    }
+  }
+
+  function onBob(){
+    switch (state.phase){
+      case "rest":
+      case "measured":
+      case "done": deflect(); break;
+      case "deflected": startRun(); break;
+      case "running": requestStop(); break;
+    }
+  }
+
+  const HINTS = {
+    rest: "Клацніть по важку — він відхилиться ліворуч на 20°.",
+    deflecting: "Зачекайте, важок відхиляється.",
+    deflected: "Клацніть по важку ще раз — почнуться коливання й запуститься секундомір.",
+    running: "Порахуйте повні коливання (туди й назад — одне коливання) і клацніть по важку, щоб зупинити час.",
+    stopping: "Секундомір зупиниться на крайньому положенні важка.",
+    holding: "Зачекайте, важок повертається до положення рівноваги.",
+    returning: "Зачекайте, важок повертається.",
+    measured: "T = t / N, f = 1 / T. Амплітуду читайте за лінійкою: нуль посередині, відлік — до крайнього положення важка.",
+    done: "Змініть довжину підвісу або масу важка й повторіть вимірювання — порівняйте періоди."
+  };
+  function showHint(){
+    setFeedback("", HINTS[state.phase] || HINTS.rest);
+  }
+
+  /* ---------- події ---------- */
+
+  $("bob").addEventListener("click", onBob);
+  $("bob").addEventListener("keydown", e => {
+    if (e.key === "Enter" || e.key === " "){ e.preventDefault(); onBob(); }
+  });
+
+  $("stopBtn").addEventListener("click", requestStop);
+  $("checkBtn").addEventListener("click", checkAnswers);
+  $("newBtn").addEventListener("click", newTrial);
+  $("resetBtn").addEventListener("click", resetAll);
+  $("hintBtn").addEventListener("click", showHint);
+  $("lenRange").addEventListener("input", onParam);
+  $("massRange").addEventListener("input", onParam);
+
+  ["tInput", "fInput", "aInput"].forEach(id => {
+    $(id).addEventListener("keydown", e => {
+      if (e.key === "Enter"){ e.preventDefault(); checkAnswers(); }
+    });
+    $(id).addEventListener("input", e => {
+      const clean = e.target.value.replace(/[^\d.,]/g, "").replace(/([.,].*)[.,]/g, "$1");
+      if (clean !== e.target.value) e.target.value = clean;
+    });
+  });
+
+  /* ---------- старт ---------- */
+
+  buildRuler();
+  layout();
+  updateUI();
+  setClock(0);
+  setFeedback("", "Клацніть по важку — він відхилиться ліворуч на 20°.");
+})();
+</script>
+</body>
+</html>

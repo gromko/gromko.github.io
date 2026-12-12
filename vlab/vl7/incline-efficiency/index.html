@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Визначення ККД похилої площини — онлайн-симулятор</title>
+<style>
+  :root{
+    --bg0:#061016; --bg1:#0a1820;
+    --brd:rgba(255,255,255,.09);
+    --text:#e9f2f6; --muted:#92a8b4;
+    --cyan:#5fd7f5; --cyan2:#a9edff;
+    --green:#7fe3b0; --red:#ff9187; --amber:#ffc776;
+    --shadow:0 24px 60px rgba(0,0,0,.5);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    min-height:100vh; color:var(--text);
+    font-family:"Inter","Segoe UI",Roboto,system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+    background:
+      radial-gradient(1100px 620px at 14% -14%, #173441 0%, transparent 60%),
+      radial-gradient(950px 620px at 104% 2%, #102a38 0%, transparent 58%),
+      linear-gradient(180deg,var(--bg1),var(--bg0) 62%);
+    background-attachment:fixed;
+  }
+  .wrap{max-width:1240px;margin:0 auto;padding:28px 22px 44px}
+  header.top{display:flex;align-items:flex-start;justify-content:space-between;gap:22px;margin-bottom:20px}
+  .eyebrow{display:flex;align-items:center;gap:9px;font-size:10.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--cyan);font-weight:650}
+  .eyebrow::before{content:"";width:24px;height:1px;background:linear-gradient(90deg,transparent,var(--cyan))}
+  h1{font-size:clamp(23px,2.6vw,34px);line-height:1.12;letter-spacing:-.02em;margin:9px 0 8px;font-weight:760}
+  h1 em{font-style:normal;color:var(--cyan2)}
+  .sub{margin:0;max-width:690px;font-size:13.5px;line-height:1.6;color:var(--muted)}
+  .top-actions{display:flex;align-items:center;gap:9px;flex-shrink:0;padding-top:6px;flex-wrap:wrap;justify-content:flex-end}
+  .counter{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:#9db2bd;border:1px solid var(--brd);background:rgba(255,255,255,.04);border-radius:11px;padding:9px 13px;white-space:nowrap}
+  .counter b{color:#eafbff;font-weight:700;font-variant-numeric:tabular-nums}
+  .btn{
+    appearance:none;border:1px solid var(--brd);border-radius:12px;background:rgba(255,255,255,.06);
+    color:var(--text);font:inherit;font-size:12.5px;font-weight:650;padding:10px 15px;cursor:pointer;
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;
+    transition:transform .15s ease,background .15s ease,border-color .15s ease,box-shadow .15s ease,opacity .15s ease;
+  }
+  .btn:hover{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.18);transform:translateY(-1px)}
+  .btn:active{transform:translateY(0) scale(.985)}
+  .btn:disabled{opacity:.38;cursor:not-allowed;transform:none;box-shadow:none}
+  .btn.primary{
+    background:linear-gradient(180deg,#8ae6fb,#3fc3e6);color:#04242e;border-color:rgba(255,255,255,.35);
+    box-shadow:0 10px 26px rgba(55,190,225,.24),inset 0 1px 0 rgba(255,255,255,.7);
+  }
+  .btn.primary:hover{background:linear-gradient(180deg,#a4efff,#50cdec);box-shadow:0 12px 30px rgba(55,190,225,.32),inset 0 1px 0 rgba(255,255,255,.75)}
+  .btn .ico{width:15px;height:15px;flex:0 0 auto}
+  .btn.wide{width:100%}
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) 372px;gap:18px;align-items:start}
+  .stage{
+    position:relative;border:1px solid var(--brd);border-radius:22px;padding:14px;
+    background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.02));
+    box-shadow:var(--shadow);overflow:hidden;
+  }
+  .stage-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:2px 4px 12px}
+  .status{display:inline-flex;align-items:center;gap:9px;font-size:11.5px;font-weight:600;color:var(--muted)}
+  .status .dot{width:8px;height:8px;border-radius:50%;background:#7f95a3;box-shadow:0 0 0 4px rgba(127,149,163,.1);transition:all .25s ease}
+  .status.ready .dot{background:var(--cyan);box-shadow:0 0 0 4px rgba(95,215,245,.12),0 0 12px rgba(95,215,245,.5)}
+  .status.busy .dot{background:var(--amber);box-shadow:0 0 0 4px rgba(255,199,118,.12),0 0 12px rgba(255,199,118,.55);animation:blink 1s ease infinite}
+  .status.measure .dot{background:var(--cyan2);box-shadow:0 0 0 4px rgba(169,237,255,.12),0 0 12px rgba(169,237,255,.6)}
+  .status.correct .dot{background:var(--green);box-shadow:0 0 0 4px rgba(127,227,176,.14),0 0 14px rgba(127,227,176,.7)}
+  @keyframes blink{0%,100%{opacity:1}50%{opacity:.45}}
+  .stage-note{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#6f8794;white-space:nowrap}
+  .scene-wrap{border-radius:16px;overflow:hidden;background:radial-gradient(720px 520px at 48% 36%,#12303e 0%,#0a1b24 58%,#071219 100%);border:1px solid rgba(255,255,255,.05)}
+  .scene{display:block;width:100%;height:auto;user-select:none}
+  .stage-foot{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 5px 2px;font-size:11.5px;color:#718895}
+  .stage-foot b{color:#a9c2ce;font-weight:650}
+  .panel{display:flex;flex-direction:column;gap:14px}
+  .card{border:1px solid var(--brd);border-radius:18px;background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.022));box-shadow:0 16px 34px rgba(0,0,0,.28)}
+  .pad{padding:16px}
+  .card h2{margin:0;font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);font-weight:650}
+  .card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+  .precision{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:#758d9a;text-align:right}
+  .steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}
+  .steps li{display:flex;gap:10px;align-items:flex-start;padding:8px 9px;border-radius:10px;border:1px solid transparent;transition:background .2s ease,border-color .2s ease}
+  .steps .n{
+    flex:0 0 auto;width:21px;height:21px;border-radius:50%;display:grid;place-items:center;
+    font-size:11px;font-weight:700;color:#8ba1ad;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);
+    font-variant-numeric:tabular-nums;transition:all .2s ease;
+  }
+  .steps b{display:block;font-size:12px;color:#cfe2ea;font-weight:650;line-height:1.3}
+  .steps .s{display:block;font-size:11px;color:#7d95a2;line-height:1.45;margin-top:2px}
+  .steps li.active{background:rgba(95,215,245,.075);border-color:rgba(95,215,245,.26)}
+  .steps li.active .n{background:linear-gradient(180deg,#8ae6fb,#3fc3e6);color:#05242e;border-color:rgba(255,255,255,.35);box-shadow:0 4px 12px rgba(63,195,230,.35)}
+  .steps li.active b{color:#eafbff}
+  .steps li.done .n{background:rgba(127,227,176,.16);color:#9ff0c8;border-color:rgba(127,227,176,.35)}
+  .steps li.done .s{color:#6d8794}
+  .readout{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid rgba(255,255,255,.07);background:rgba(255,255,255,.035);border-radius:11px;padding:9px 12px;margin-bottom:13px}
+  .readout span{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:#7f95a2}
+  .readout b{font-size:18px;font-variant-numeric:tabular-nums;color:#eafbff;font-weight:700}
+  .answer-label{display:block;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:#7f95a2;margin-bottom:8px}
+  .answer-row{display:flex;align-items:stretch;gap:8px;margin-bottom:9px}
+  .answer-box{
+    flex:1;display:flex;align-items:center;gap:6px;border:1px solid rgba(95,215,245,.24);
+    background:rgba(4,26,34,.55);border-radius:12px;padding:2px 12px;
+    transition:border-color .2s ease,box-shadow .2s ease,opacity .2s ease;
+  }
+  .answer-box:focus-within{border-color:rgba(95,215,245,.7);box-shadow:0 0 0 3px rgba(95,215,245,.12)}
+  .answer-box.locked{opacity:.45}
+  .answer-box input{width:100%;min-width:0;border:0;background:transparent;color:#eafbff;font:inherit;font-size:22px;font-weight:700;padding:6px 0;outline:none;font-variant-numeric:tabular-nums}
+  .answer-box input::placeholder{color:#4f6d7a}
+  .answer-box input:disabled{color:#8fb3c1}
+  .answer-box .unit{font-size:11px;font-weight:650;color:#7f9fac;white-space:nowrap}
+  .answer-row .btn{flex:0 0 auto;padding:0 16px;font-size:12.5px}
+  .feedback{margin-top:2px;border-radius:10px;padding:9px 11px;font-size:11.5px;line-height:1.5;color:#9db2bd;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.06)}
+  .feedback.error{color:#ffb7b1;background:rgba(255,90,80,.09);border-color:rgba(255,120,110,.25)}
+  .feedback.success{color:#baf3d8;background:rgba(70,210,140,.1);border-color:rgba(110,230,170,.28)}
+  .meta-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:11px;font-size:11px;color:#7e95a1}
+  .link{appearance:none;border:0;background:none;color:var(--cyan);font:inherit;font-size:11.5px;font-weight:600;padding:4px 0;cursor:pointer}
+  .link:hover{color:var(--cyan2);text-decoration:underline}
+  .hidden{display:none!important}
+  details.rules{padding:0;overflow:hidden}
+  details.rules summary{list-style:none;cursor:pointer;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:650}
+  details.rules summary::-webkit-details-marker{display:none}
+  .chev{width:8px;height:8px;border-right:1.6px solid #8fa6b2;border-bottom:1.6px solid #8fa6b2;transform:rotate(45deg);transition:transform .2s ease;margin-right:3px}
+  details[open] .chev{transform:rotate(-135deg)}
+  .rules-body{padding:0 16px 15px;font-size:12px;line-height:1.6;color:#a9bcc6}
+  .rules-body ol{margin:0;padding-left:18px}
+  .rules-body li{margin:0 0 7px}
+  .rules-body b{color:#e3f3f9;font-weight:650}
+  .formula{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .formula span{border:1px solid rgba(95,215,245,.22);background:rgba(95,215,245,.07);border-radius:8px;padding:4px 9px;font-size:11.5px;color:#bfe9f6;font-weight:600}
+  .footer-note{font-size:10.5px;line-height:1.55;color:#5f7682;margin:0;padding:0 4px}
+  ::selection{background:rgba(95,215,245,.28)}
+  #scene .trayw{cursor:pointer}
+  #scene .trayw.act .bod{animation:objGlow 2.2s ease-in-out infinite}
+  #scene .trayw.disabled{cursor:default}
+  #scene .bw{cursor:pointer}
+  #scene #blockG.act{cursor:pointer}
+  #scene #blockG.act .blkbody{animation:objGlow 2.2s ease-in-out infinite}
+  #scene .dynact{cursor:pointer}
+  #scene .dynact .caseBody{animation:objGlow 2.2s ease-in-out infinite}
+  @keyframes objGlow{
+    0%,100%{filter:drop-shadow(0 0 1px rgba(95,215,245,.3))}
+    50%{filter:drop-shadow(0 0 9px rgba(95,215,245,.85))}
+  }
+  @media (max-width:1080px){
+    .layout{grid-template-columns:1fr}
+    .panel{display:grid;grid-template-columns:1fr 1fr;align-items:start}
+    .panel .rules,.panel .footer-note{grid-column:1/-1}
+  }
+  @media (max-width:720px){
+    .wrap{padding:18px 14px 30px}
+    header.top{flex-direction:column;gap:12px}
+    .top-actions{width:100%;justify-content:flex-start}
+    .stage{padding:10px;border-radius:18px}
+    .stage-note{display:none}
+    .stage-foot{flex-direction:column;align-items:flex-start;gap:4px}
+    .panel{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div>
+      <div class="eyebrow">Прості механізми</div>
+      <h1>ККД <em>похилої площини</em></h1>
+      <p class="sub">Виміряйте довжину і висоту похилої дошки, піднімайте брусок із тягарцями динамометром угору площиною та обчислюйте корисну й повну роботу і ККД.</p>
+    </div>
+    <div class="top-actions">
+      <span class="counter">Дослідів: <b id="doneCount">0</b> з 4</span>
+      <button class="btn" id="resetBtn" type="button">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 12a9 9 0 1 0 2.6-6.4"/><path d="M3 3v6h6"/>
+        </svg>
+        Скинути
+      </button>
+    </div>
+  </header>
+
+  <main class="layout">
+
+    <section class="stage">
+      <div class="stage-bar">
+        <div class="status ready" id="statusChip"><span class="dot"></span><span id="statusText">Покладіть тягарці на брусок</span></div>
+        <span class="stage-note">дошка · брусок · динамометр</span>
+      </div>
+
+      <div class="scene-wrap">
+        <svg class="scene" id="scene" viewBox="0 0 780 560" role="img" aria-label="Похила дошка на штативі, дерев'яний брусок із тягарцями, динамометр і вертикальна лінійка">
+
+          <defs>
+            <radialGradient id="spotBg" cx="50%" cy="36%" r="66%">
+              <stop offset="0" stop-color="#173a49"/>
+              <stop offset=".56" stop-color="#0c2029"/>
+              <stop offset="1" stop-color="#071219"/>
+            </radialGradient>
+            <linearGradient id="benchTop" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#38505c"/>
+              <stop offset=".5" stop-color="#223541"/>
+              <stop offset="1" stop-color="#15252e"/>
+            </linearGradient>
+            <linearGradient id="basePlate" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#4a626f"/>
+              <stop offset=".45" stop-color="#2b3f4a"/>
+              <stop offset="1" stop-color="#122029"/>
+            </linearGradient>
+            <linearGradient id="rodGrad" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#8fa6b3"/>
+              <stop offset=".35" stop-color="#5d737f"/>
+              <stop offset="1" stop-color="#2c3d46"/>
+            </linearGradient>
+            <linearGradient id="woodGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#b08254"/>
+              <stop offset=".35" stop-color="#96683d"/>
+              <stop offset="1" stop-color="#6e4a2c"/>
+            </linearGradient>
+            <linearGradient id="woodBlock" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#c9a26e"/>
+              <stop offset=".4" stop-color="#a97c4c"/>
+              <stop offset="1" stop-color="#7c5636"/>
+            </linearGradient>
+            <linearGradient id="rulerGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#eef5f8"/>
+              <stop offset=".16" stop-color="#cfdee6"/>
+              <stop offset=".62" stop-color="#a8bcc7"/>
+              <stop offset="1" stop-color="#c7d8e1"/>
+            </linearGradient>
+            <linearGradient id="steelGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#93a7b4"/>
+              <stop offset=".35" stop-color="#5a6d7a"/>
+              <stop offset=".75" stop-color="#33424d"/>
+              <stop offset="1" stop-color="#1d2933"/>
+            </linearGradient>
+            <linearGradient id="dynGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#7e97a6"/>
+              <stop offset=".35" stop-color="#465b68"/>
+              <stop offset="1" stop-color="#26363f"/>
+            </linearGradient>
+            <filter id="softBlur" x="-70%" y="-70%" width="240%" height="240%">
+              <feGaussianBlur stdDeviation="2.4"/>
+            </filter>
+          </defs>
+
+          <rect width="780" height="560" fill="url(#spotBg)"/>
+          <ellipse cx="390" cy="310" rx="340" ry="215" fill="#0d2833" opacity=".5"/>
+          <g opacity=".14" stroke="#8fdcf1" stroke-width=".7">
+            <path d="M 40 150 H 186"/><path d="M 40 178 H 154"/>
+            <path d="M 610 132 H 742"/><path d="M 640 160 H 748"/>
+          </g>
+
+          <rect x="16" y="500" width="748" height="14" rx="7" fill="url(#benchTop)"/>
+          <rect x="16" y="513" width="748" height="24" rx="10" fill="#0a151c"/>
+          <path d="M 30 503 H 750" stroke="#bfe2ef" opacity=".18" stroke-width="1"/>
+
+          <g id="standStatic">
+            <ellipse cx="600" cy="502" rx="92" ry="7" fill="#04090c" opacity=".55" filter="url(#softBlur)"/>
+            <rect x="520" y="486" width="160" height="14" rx="6" fill="url(#basePlate)" stroke="#0a141b"/>
+            <rect x="528" y="488" width="144" height="3" rx="1.5" fill="#ffffff" opacity=".16"/>
+            <rect x="624" y="90" width="12" height="398" rx="5" fill="url(#rodGrad)" stroke="#0a141b" stroke-width="1"/>
+            <rect x="626" y="94" width="2.5" height="388" rx="1.2" fill="#ffffff" opacity=".22"/>
+            <circle cx="630" cy="90" r="8" fill="url(#basePlate)" stroke="#0a141b" stroke-width="1"/>
+          </g>
+
+          <g id="boardG">
+            <polygon points="180,484 631,320 639,341 188,505" fill="url(#woodGrad)" stroke="#3a2410" stroke-width="1.3" stroke-linejoin="round"/>
+            <polygon points="180,484 631,320 634,326 183,490" fill="#e8c898" opacity=".35"/>
+            <g id="boardTicks"></g>
+          </g>
+
+          <rect x="614" y="294" width="36" height="34" rx="4" fill="url(#basePlate)" stroke="#0a141b" stroke-width="1.2"/>
+          <circle cx="632" cy="299" r="2.6" fill="#8fa6b3" stroke="#0a141b" stroke-width=".8"/>
+
+          <g id="vertRuler">
+            <rect x="668" y="200" width="28" height="300" rx="3" fill="url(#rulerGrad)" stroke="#14262f" stroke-width="1"/>
+            <g id="vertTicks"></g>
+            <line x1="631" y1="320" x2="668" y2="320" stroke="#5fd7f5" stroke-width="1" stroke-dasharray="3 4" opacity=".55"/>
+            <path d="M 668 315 L 668 325 L 676 320 Z" fill="#a9edff"/>
+          </g>
+
+          <g id="tray">
+            <rect x="40" y="150" width="180" height="8" rx="3" fill="url(#basePlate)" stroke="#0a141b"/>
+            <rect x="46" y="151.5" width="168" height="2" rx="1" fill="#ffffff" opacity=".16"/>
+          </g>
+
+          <line id="threadLine" x1="0" y1="0" x2="0" y2="0" stroke="#dbe8ee" stroke-width="1.6" stroke-linecap="round" pointer-events="none"/>
+
+          <g id="blockG" tabindex="0" role="button" aria-label="Дерев'яний брусок на похилій дошці — клацніть, щоб тягнути вгору або опустити">
+            <g class="blkbody">
+              <rect x="-75" y="-34" width="150" height="34" rx="3" fill="url(#woodBlock)" stroke="#3a2410" stroke-width="1.3"/>
+              <rect x="-68" y="-31" width="136" height="3.5" rx="1.75" fill="#ffffff" opacity=".16"/>
+              <path d="M -68 -20 H 68" stroke="#5d3a1c" stroke-width="1" opacity=".22"/>
+              <path d="M -68 -10 H 40" stroke="#5d3a1c" stroke-width="1" opacity=".16"/>
+              <text x="-68" y="-3" font-family="Inter,sans-serif" font-size="9" font-weight="650" fill="#3a2410" opacity=".65">брусок · 1 Н</text>
+            </g>
+            <g id="blockWeights"></g>
+            <circle cx="75" cy="-18" r="4" fill="none" stroke="#9fb4c0" stroke-width="2"/>
+          </g>
+
+          <g id="dynG" class="dynact" tabindex="0" role="button" aria-label="Динамометр — клацніть, щоб тягнути брусок угору або відпустити">
+            <rect class="caseBody" x="0" y="-18" width="150" height="36" rx="8" fill="url(#dynGrad)" stroke="#0a141b" stroke-width="1.3"/>
+            <rect x="4" y="-16" width="142" height="3" rx="1.5" fill="#ffffff" opacity=".14"/>
+            <g id="dynScale"></g>
+            <path id="dynSpring" d="" fill="none" stroke="#aebfca" stroke-width="1.6" stroke-linejoin="round"/>
+            <rect id="dynPointer" x="16" y="-13" width="3" height="21" rx="1.5" fill="#ff9d5c"/>
+            <rect x="-3" y="-7" width="6" height="14" rx="2" fill="#22303a" stroke="#0a141b" stroke-width=".8"/>
+            <rect x="150" y="-3" width="8" height="6" fill="#5d737f"/>
+            <circle cx="166" cy="0" r="8" fill="none" stroke="#9fb4c0" stroke-width="3"/>
+          </g>
+
+          <g id="flyG" pointer-events="none"></g>
+          <g id="trayWeights"></g>
+
+          <text x="130" y="98" text-anchor="middle" font-family="Inter,sans-serif" font-size="9.5" letter-spacing="1.6" fill="#69828f">ТЯГАРЦІ · 1 Н</text>
+          <text x="600" y="548" text-anchor="middle" font-family="Inter,sans-serif" font-size="9.5" letter-spacing="1.6" fill="#69828f">ШТАТИВ</text>
+        </svg>
+      </div>
+
+      <div class="stage-foot">
+        <span><b>Порада:</b> клацайте по тягарцях, щоб класти їх на брусок і знімати. Брусок угору тягне клацок по ньому або по динамометру.</span>
+      </div>
+    </section>
+
+    <aside class="panel">
+
+      <section class="card pad">
+        <div class="card-head">
+          <h2>Хід роботи</h2>
+          <span class="precision">4 досліди</span>
+        </div>
+        <ol class="steps" id="steps">
+          <li data-step="1" class="active"><span class="n">1</span><div><b>Виміряйте l і h</b><span class="s">Довжина дошки — уздовж неї, висота — за вертикальною лінійкою.</span></div></li>
+          <li data-step="2"><span class="n">2</span><div><b>Покладіть тягарці на брусок</b><span class="s">Кожен тягарець додає 1 Н до ваги тіла.</span></div></li>
+          <li data-step="3"><span class="n">3</span><div><b>Рівномірно тягніть угору</b><span class="s">Клацніть по бруску або динамометру й зчитайте F.</span></div></li>
+          <li data-step="4"><span class="n">4</span><div><b>Обчисліть роботи й ККД</b><span class="s">η = (P·h)/(F·l). Повторіть із 1–3 тягарцями.</span></div></li>
+        </ol>
+      </section>
+
+      <section class="card pad">
+        <div class="card-head">
+          <h2>Вимірювання</h2>
+        </div>
+
+        <div class="readout"><span>Вага тіла з тягарцями P</span><b id="pOut">1 Н</b></div>
+
+        <label class="answer-label" for="fInput">Сила тяги F за динамометром</label>
+        <div class="answer-row">
+          <div class="answer-box locked" id="fBox">
+            <input id="fInput" type="text" inputmode="decimal" autocomplete="off" placeholder="—" disabled aria-label="Введіть силу тяги за показом динамометра в ньютонах">
+            <span class="unit">Н</span>
+          </div>
+          <button class="btn" id="fBtn" type="button" disabled>ОК</button>
+        </div>
+
+        <div class="hidden" id="etaBlock">
+          <label class="answer-label" for="etaInput">Коефіцієнт корисної дії η</label>
+          <div class="answer-row">
+            <div class="answer-box" id="etaBox">
+              <input id="etaInput" type="text" inputmode="decimal" autocomplete="off" placeholder="—" aria-label="Введіть ККД похилої площини у відсотках">
+              <span class="unit">%</span>
+            </div>
+          </div>
+          <button class="btn primary wide" id="etaBtn" type="button">Перевірити ККД</button>
+        </div>
+
+        <div class="feedback" id="feedback" aria-live="polite">Покладіть за потреби тягарці на брусок, потім клацніть по бруску, щоб потягнути його вгору.</div>
+
+        <div class="meta-row">
+          <span>η = (P·h) / (F·l)</span>
+          <button class="link" id="hintBtn" type="button">Підказка</button>
+        </div>
+      </section>
+
+      <details class="card rules">
+        <summary><span>Як визначити ККД похилої площини</span><span class="chev"></span></summary>
+        <div class="rules-body">
+          <ol>
+            <li>Виміряйте довжину похилої площини <b>l</b> (лінійка на дошці) і її висоту <b>h</b> (вертикальна лінійка біля стійки).</li>
+            <li>Зважте брусок із тягарцями: вага <b>P</b> — це 1 Н бруска плюс по 1 Н на кожен тягарець.</li>
+            <li>Рівномірно тягніть брусок угору площиною і зчитайте з динамометра силу тяги <b>F</b>.</li>
+            <li>Повна робота: <b>A<sub>повна</sub> = F·l</b>; корисна робота: <b>A<sub>кор</sub> = P·h</b>.</li>
+            <li>ККД: <b>η = (P·h)/(F·l) · 100%</b>. Повторіть із одним, двома й трьома тягарцями — η майже не залежить від ваги.</li>
+          </ol>
+          <div class="formula">
+            <span>η = P·h / (F·l)</span><span>h = 20 см · l = 60 см</span><span>1 тягарець = 1 Н</span>
+          </div>
+        </div>
+      </details>
+
+      <p class="footer-note">Частина роботи витрачається проти тертя, тому ККД завжди менший від 100 %.</p>
+    </aside>
+  </main>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  const $ = id => document.getElementById(id);
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const easeInOut = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+  const easeOut = t => 1 - Math.pow(1 - t, 3);
+
+  const BOARD = { x0: 180, y0: 484, x1: 631, y1: 320 };
+  const BLEN = Math.hypot(BOARD.x1 - BOARD.x0, BOARD.y1 - BOARD.y0);
+  const UNIT = { x: (BOARD.x1 - BOARD.x0) / BLEN, y: (BOARD.y1 - BOARD.y0) / BLEN };
+  const PX_PER_CM = BLEN / 60;
+  const H_CM = 20, L_CM = 60, SIN = 1 / 3, COS = Math.sqrt(1 - 1 / 9), MU = 0.28;
+  const START_S = 12, TOP_S = 36;
+  const POOL = 3;
+
+  const state = {
+    nW: 0,                  // тягарців на бруску
+    poolUsed: [false, false, false],
+    loc: "bench",           // bench | board
+    phase: "idle",          // idle | busy | holding | done
+    stage: "F",             // F | eta
+    animating: false,
+    s: START_S,
+    extN: 0,
+    tries: { F: 0, eta: 0 },
+    doneLoads: {}
+  };
+  let raf = 0, token = 0;
+
+  const fmt = (n, d = 2) => n.toFixed(d).replace(".", ",");
+  const fmtTrim = n => String(Math.round(n * 10) / 10).replace(".", ",");
+  function num(raw){
+    const s = String(raw).trim().replace(/\s+/g, "").replace(",", ".");
+    if (!s) return NaN;
+    const v = Number(s);
+    return Number.isFinite(v) && v > 0 ? v : NaN;
+  }
+  const weightP = () => 1 + state.nW;
+  const forceTrue = () => weightP() * (SIN + MU * COS);
+  const ETA_TRUE = SIN / (SIN + MU * COS) * 100;
+  const blockPos = s => ({ x: BOARD.x0 + UNIT.x * s * PX_PER_CM, y: BOARD.y0 + UNIT.y * s * PX_PER_CM });
+  const rotM20 = (x, y) => ({ x: x * 0.9397 + y * 0.342, y: -x * 0.342 + y * 0.9397 });
+
+  /* ---------- побудова шкал ---------- */
+
+  function buildBoardTicks(){
+    let out = "";
+    const nx = 0.342, ny = 0.940;
+    for (let cm = 0; cm <= 60; cm++){
+      const t = cm / 60;
+      const px = BOARD.x0 + (BOARD.x1 - BOARD.x0) * t;
+      const py = BOARD.y0 + (BOARD.y1 - BOARD.y0) * t;
+      const len = cm % 10 === 0 ? 8 : cm % 5 === 0 ? 6 : 4;
+      const bx = px + nx * 22, by = py + ny * 22;
+      out += `<line x1="${bx.toFixed(1)}" y1="${by.toFixed(1)}" x2="${(bx - nx * len).toFixed(1)}" y2="${(by - ny * len).toFixed(1)}" stroke="#16303d" stroke-width="${cm % 10 === 0 ? 1.1 : .7}" opacity="${cm % 10 === 0 ? .85 : .55}"/>`;
+      if (cm % 10 === 0 && cm > 0){
+        const lx = px + nx * 8, ly = py + ny * 8;
+        out += `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" transform="rotate(-20 ${lx.toFixed(1)} ${ly.toFixed(1)})" font-family="Inter,sans-serif" font-size="9.5" font-weight="650" fill="#2e1c0c" opacity=".8">${cm}</text>`;
+      }
+    }
+    $("boardTicks").innerHTML = out;
+  }
+
+  function buildVertTicks(){
+    let out = "";
+    for (let cm = 0; cm <= 33; cm++){
+      const y = 500 - cm * 9;
+      if (y < 202) break;
+      const len = cm % 10 === 0 ? 12 : cm % 5 === 0 ? 9 : 5.5;
+      out += `<line x1="668" y1="${y}" x2="${668 + len}" y2="${y}" stroke="#16303d" stroke-width="${cm % 10 === 0 ? 1.2 : .8}" opacity="${cm % 10 === 0 ? .95 : .6}"/>`;
+      if (cm % 5 === 0){
+        out += `<text x="702" y="${y + 3.5}" font-family="Inter,sans-serif" font-size="9.5" font-weight="650" fill="#dcecf4" stroke="#04141c" stroke-width=".8" paint-order="stroke">${cm}</text>`;
+      }
+    }
+    $("vertTicks").innerHTML = out;
+  }
+
+  function buildDynScale(){
+    let out = `<rect x="14" y="-14" width="124" height="18" rx="2" fill="#e8f1f4" stroke="#14262f" stroke-width="1"/>`;
+    for (let i = 0; i <= 30; i++){
+      const x = 18 + i * 3;
+      const len = i % 10 === 0 ? 9 : i % 5 === 0 ? 6 : 3.5;
+      out += `<line x1="${x}" y1="-14" x2="${x}" y2="${-14 + len}" stroke="#16303d" stroke-width="${i % 10 === 0 ? 1.1 : .7}" opacity="${i % 10 === 0 ? .95 : .6}"/>`;
+      if (i % 10 === 0){
+        out += `<text x="${x}" y="2.5" text-anchor="middle" font-family="Inter,sans-serif" font-size="8.5" font-weight="650" fill="#16303d">${i / 10}</text>`;
+      }
+    }
+    out += `<text x="133" y="2.5" text-anchor="middle" font-family="Inter,sans-serif" font-size="8.5" font-weight="700" fill="#5d7784">Н</text>`;
+    $("dynScale").innerHTML = out;
+  }
+
+  function weightInner(){
+    return `<g class="bod">
+      <circle cx="0" cy="5" r="4.5" fill="none" stroke="#9fb4c0" stroke-width="2"/>
+      <rect x="-2.5" y="8" width="5" height="5" fill="#5d737f"/>
+      <rect x="-17" y="12" width="34" height="24" rx="5" fill="url(#steelGrad)" stroke="#0a141b" stroke-width="1.2"/>
+      <rect x="-13" y="15" width="26" height="3" rx="1.5" fill="#ffffff" opacity=".16"/>
+      <text x="0" y="29.5" text-anchor="middle" font-family="Inter,sans-serif" font-size="9.5" font-weight="700" fill="#eaf6fb" stroke="#0a141b" stroke-width=".9" paint-order="stroke">1 Н</text>
+      <rect x="-3" y="36" width="6" height="6" rx="2" fill="#22303a" stroke="#0a141b" stroke-width=".8"/>
+    </g>`;
+  }
+
+  /* ---------- рендер сцени ---------- */
+
+  function renderTray(){
+    let out = "";
+    for (let i = 0; i < POOL; i++){
+      if (state.poolUsed[i]) continue;
+      const x = 80 + i * 44;
+      out += `<g class="trayw" id="tw${i}" data-idx="${i}" tabindex="0" role="button" aria-label="Тягарець 1 Н на столі" transform="translate(${x} 108)">${weightInner()}</g>`;
+    }
+    $("trayWeights").innerHTML = out;
+  }
+
+  function renderBlockWeights(){
+    let out = "";
+    for (let b = 0; b < state.nW; b++){
+      out += `<g class="bw" data-b="${b}" transform="translate(${(b - 1) * 50} -76)">${weightInner()}</g>`;
+    }
+    $("blockWeights").innerHTML = out;
+  }
+
+  function dynSpringD(px){
+    let d = `M 6 8 L 12 8`;
+    let x = 12, dir = 1;
+    while (x < px - 8){
+      const nx = x + 6;
+      d += ` L ${nx} ${dir > 0 ? 3 : 13}`;
+      x = nx; dir *= -1;
+    }
+    d += ` L ${px - 2} 8`;
+    return d;
+  }
+
+  function renderDyn(){
+    const pos = blockPos(state.s);
+    const att = rotM20(75, -18);
+    const ax = pos.x + att.x, ay = pos.y + att.y;
+    const extPx = state.extN * 30;
+    const dlx = ax + UNIT.x * (24 + extPx);
+    const dly = ay + UNIT.y * (24 + extPx);
+    $("dynG").setAttribute("transform", `translate(${dlx.toFixed(1)} ${dly.toFixed(1)}) rotate(-20)`);
+    const px = 18 + extPx;
+    $("dynPointer").setAttribute("x", (px - 1.5).toFixed(1));
+    $("dynSpring").setAttribute("d", dynSpringD(px));
+    const th = $("threadLine");
+    const showThread = state.loc === "board" || state.animating;
+    th.style.display = showThread ? "block" : "none";
+    th.setAttribute("x1", ax.toFixed(1)); th.setAttribute("y1", ay.toFixed(1));
+    th.setAttribute("x2", dlx.toFixed(1)); th.setAttribute("y2", dly.toFixed(1));
+  }
+
+  function renderBlock(){
+    const pos = blockPos(state.s);
+    $("blockG").setAttribute("transform", `translate(${pos.x.toFixed(1)} ${pos.y.toFixed(1)}) rotate(-20)`);
+    renderDyn();
+  }
+
+  /* ---------- анімація ---------- */
+
+  function cancelAnim(){
+    token++;
+    if (raf) cancelAnimationFrame(raf);
+    raf = 0;
+  }
+
+  function runFrames(dur, step, done){
+    cancelAnim();
+    const tk = token;
+    const t0 = performance.now();
+    function frame(now){
+      if (tk !== token) return;
+      const raw = (now - t0) / dur;
+      const p = Number.isFinite(raw) ? clamp(raw, 0, 1) : 0;
+      step(p);
+      if (p < 1) raf = requestAnimationFrame(frame);
+      else { raf = 0; if (done) done(); }
+    }
+    raf = requestAnimationFrame(frame);
+  }
+
+  function flyWeight(from, to, done){
+    const fly = $("flyG");
+    fly.innerHTML = `<g transform="translate(${from.x} ${from.y})">${weightInner()}</g>`;
+    const g = fly.firstElementChild;
+    runFrames(520, p => {
+      const e = easeInOut(p);
+      const x = from.x + (to.x - from.x) * e;
+      const y = from.y + (to.y - from.y) * e - Math.sin(Math.PI * e) * 55;
+      g.setAttribute("transform", `translate(${x.toFixed(1)} ${y.toFixed(1)})`);
+    }, () => {
+      fly.innerHTML = "";
+      if (done) done();
+    });
+  }
+
+  function blockSlotWorld(b){
+    const pos = blockPos(state.s);
+    const loc = rotM20((b - 1) * 50, -76);
+    return { x: pos.x + loc.x, y: pos.y + loc.y };
+  }
+
+  /* ---------- переходи ---------- */
+
+  function flyWeight(from, to, rotFrom, rotTo, done){
+    const fly = $("flyG");
+    fly.innerHTML = `<g>${weightInner()}</g>`;
+    const g = fly.firstElementChild;
+    runFrames(540, p => {
+      const e = easeInOut(p);
+      const x = from.x + (to.x - from.x) * e;
+      const y = from.y + (to.y - from.y) * e - Math.sin(Math.PI * e) * 55;
+      const rot = rotFrom + (rotTo - rotFrom) * e;
+      g.setAttribute("transform", `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${rot.toFixed(1)})`);
+    }, () => {
+      fly.innerHTML = "";
+      if (done) done();
+    });
+  }
+
+  function addWeight(idx){
+    if (state.animating || state.phase !== "idle") return;
+    const from = { x: 80 + idx * 44, y: 108 };
+    const to = blockSlotWorld(state.nW);
+    state.animating = true;
+    state.poolUsed[idx] = true;
+    renderTray();
+    updateUI();
+    flyWeight(from, to, 0, -20, () => {
+      state.nW++;
+      renderBlockWeights();
+      state.animating = false;
+      updateUI();
+      setFeedback("", `Тягарець на бруску. Вага тіла P = ${weightP()} Н. Клацніть по бруску або динамометру, щоб тягнути вгору.`);
+    });
+  }
+
+  function removeTopWeight(){
+    if (state.animating || state.phase !== "idle" || state.nW === 0) return;
+    const b = state.nW - 1;
+    const from = blockSlotWorld(b);
+    const fi = state.poolUsed.indexOf(true);
+    const to = { x: 80 + fi * 44, y: 108 };
+    state.nW--;
+    renderBlockWeights();
+    state.animating = true;
+    updateUI();
+    flyWeight(from, to, -20, 0, () => {
+      if (fi >= 0) state.poolUsed[fi] = false;
+      renderTray();
+      state.animating = false;
+      updateUI();
+      setFeedback("", `Тягарець знято. Вага тіла P = ${weightP()} Н.`);
+    });
+  }
+
+  function startPull(){
+    if (state.phase !== "idle" || state.animating) return;
+    state.loc = "board";
+    state.phase = "busy";
+    state.animating = true;
+    state.busyStep = 3;
+    state.busyText = "Тягнемо брусок угору площиною…";
+    updateUI();
+    setFeedback("", state.busyText);
+    const Ft = forceTrue();
+    runFrames(1600, p => {
+      if (p < 0.4){
+        state.extN = Ft * easeOut(p / 0.4);
+        state.s = START_S;
+      } else {
+        const q = (p - 0.4) / 0.6;
+        state.s = START_S + (TOP_S - START_S) * easeInOut(q);
+        state.extN = Ft;
+      }
+      renderBlock();
+    }, () => {
+      state.animating = false;
+      state.phase = "holding";
+      state.stage = "F";
+      state.tries = { F: 0, eta: 0 };
+      renderBlock();
+      updateUI();
+      setFeedback("", `Брусок рухається рівномірно. Сила тяги F — за шкалою динамометра; вага тіла P = ${weightP()} Н.`);
+      $("fInput").focus();
+    });
+  }
+
+  function release(keepFb){
+    if (state.phase !== "holding" || state.animating) return;
+    state.phase = "busy";
+    state.animating = true;
+    if (!keepFb){
+      state.busyText = "Відпускаємо брусок…";
+      updateUI();
+      setFeedback("", state.busyText);
+    }
+    const fromS = state.s, fromE = state.extN;
+    runFrames(800, p => {
+      const e = easeInOut(p);
+      state.s = fromS + (START_S - fromS) * e;
+      state.extN = fromE * (1 - easeOut(p));
+      renderBlock();
+    }, () => {
+      state.s = START_S;
+      state.extN = 0;
+      state.loc = "bench";
+      state.animating = false;
+      state.phase = "idle";
+      state.stage = "F";
+      clearInputs();
+      renderBlock();
+      updateUI();
+      if (!keepFb) setFeedback("", "Брусок унизу. Можна змінити кількість тягарців і тягнути знову.");
+    });
+  }
+
+  function pullToggle(){
+    if (state.animating) return;
+    if (state.phase === "idle") startPull();
+    else if (state.phase === "holding") release(false);
+  }
+
+  /* ---------- інтерфейс ---------- */
+
+  function setFeedback(kind, text){
+    const el = $("feedback");
+    el.className = "feedback" + (kind ? " " + kind : "");
+    el.textContent = text;
+  }
+
+  function clearInputs(){
+    $("fInput").value = "";
+    $("etaInput").value = "";
+    state.tries = { F: 0, eta: 0 };
+  }
+
+  function updateUI(){
+    const ph = state.phase;
+    const busy = state.animating || ph === "busy";
+    const allDone = Object.keys(state.doneLoads).length >= 4;
+
+    let activeStep;
+    if (allDone) activeStep = 5;
+    else if (ph === "busy") activeStep = state.busyStep || 3;
+    else if (ph === "holding") activeStep = state.stage === "eta" ? 4 : 3;
+    else activeStep = 2;
+
+    document.querySelectorAll(".steps li").forEach(li => {
+      const s = Number(li.dataset.step);
+      li.classList.toggle("active", s === activeStep && !allDone);
+      li.classList.toggle("done", s < activeStep || allDone);
+    });
+
+    let kind, text;
+    if (allDone){ kind = "correct"; text = "Готово"; }
+    else if (ph === "busy"){ kind = "busy"; text = state.busyText || "Зачекайте…"; }
+    else if (ph === "holding"){ kind = "measure"; text = state.stage === "eta" ? "Обчисліть ККД" : "Зчитайте силу тяги"; }
+    else { kind = "ready"; text = "Покладіть тягарці або тягніть"; }
+    $("statusChip").className = "status " + kind;
+    $("statusText").textContent = text;
+
+    $("doneCount").textContent = String(Object.keys(state.doneLoads).length);
+    $("pOut").textContent = weightP() + " Н";
+
+    const fOn = ph === "holding" && state.stage === "F";
+    $("fInput").disabled = !fOn;
+    $("fBtn").disabled = !fOn;
+    $("fBox").classList.toggle("locked", !fOn);
+
+    $("etaBlock").classList.toggle("hidden", state.stage !== "eta");
+    const etaOn = ph === "holding" && state.stage === "eta";
+    $("etaInput").disabled = !etaOn;
+    $("etaBtn").disabled = !etaOn;
+    $("etaBox").classList.toggle("locked", !etaOn);
+
+    const canTray = ph === "idle" && !busy;
+    document.querySelectorAll(".trayw").forEach(g => g.classList.toggle("act", canTray));
+    document.querySelectorAll(".trayw").forEach(g => g.classList.toggle("disabled", !canTray));
+    document.querySelectorAll(".bw").forEach(g => g.classList.toggle("act", canTray));
+    $("blockG").classList.toggle("act", ph === "idle" || ph === "holding");
+    $("dynG").classList.toggle("dynact", ph === "idle" || ph === "holding");
+  }
+
+  function checkF(){
+    if (state.phase !== "holding" || state.stage !== "F" || state.animating) return;
+    const v = num($("fInput").value);
+    if (!Number.isFinite(v)){
+      setFeedback("error", "Введіть силу тяги в ньютонах за шкалою динамометра.");
+      $("fInput").focus();
+      return;
+    }
+    state.tries.F++;
+    const Ft = forceTrue();
+    if (Math.abs(v - Ft) <= 0.12){
+      state.stage = "eta";
+      updateUI();
+      setFeedback("success", `Сила тяги F = ${fmt(Ft)} Н — правильно. Тепер ККД: η = (P·h)/(F·l)·100% (P = ${weightP()} Н, h = 20 см, l = 60 см).`);
+      $("etaInput").focus();
+    } else {
+      let msg = "Неправильно. F показує динамометр, коли брусок рівномірно підіймають угору, — подивіться на його покажчик.";
+      if (state.tries.F >= 2) msg += ` Підказка: зараз пружина динамометра показує ${fmt(Ft)} Н.`;
+      setFeedback("error", msg);
+      $("fInput").select();
+    }
+  }
+
+  function checkEta(){
+    if (state.phase !== "holding" || state.stage !== "eta" || state.animating) return;
+    const v = num($("etaInput").value);
+    if (!Number.isFinite(v)){
+      setFeedback("error", "Введіть ККД у відсотках — число.");
+      $("etaInput").focus();
+      return;
+    }
+    state.tries.eta++;
+    if (Math.abs(v - ETA_TRUE) <= 6){
+      const Ft = forceTrue(), P = weightP();
+      const key = String(state.nW);
+      const isNew = !state.doneLoads[key];
+      if (isNew) state.doneLoads[key] = true;
+      const count = Object.keys(state.doneLoads).length;
+      const allDone = count >= 4;
+      updateUI();
+      setFeedback("success", allDone
+        ? `Правильно! Aповна = ${fmt(Ft * 0.6)} Дж, Aкор = ${fmt(P * 0.2)} Дж, η ≈ 56 %. Усі чотири досліди виконано: ККД не залежить від ваги тіла, але завжди менший від 100 %.`
+        : `Правильно! Aповна = ${fmt(Ft * 0.6)} Дж, Aкор = ${fmt(P * 0.2)} Дж, η ≈ 56 %. ${isNew ? "Змініть кількість тягарців і повторіть дослід." : "Цю кількість тягарців уже досліджено — візьміть іншу."}`);
+      setTimeout(() => { if (state.phase === "holding") release(true); }, 900);
+    } else {
+      let msg = "Неправильно. η = (P·h)/(F·l)·100%: корисна робота — підняття тіла на висоту h, повна — сила тяги на довжину l.";
+      if (state.tries.eta >= 2) msg += ` Підказка: η ≈ ${fmtTrim(ETA_TRUE)} %.`;
+      setFeedback("error", msg);
+      $("etaInput").select();
+    }
+  }
+
+  function showHint(){
+    const ph = state.phase;
+    if (Object.keys(state.doneLoads).length >= 4) setFeedback("", "Усі досліди виконано. Натисніть «Скинути», щоб повторити роботу.");
+    else if (state.animating || ph === "busy") setFeedback("", "Зачекайте, брусок рухається.");
+    else if (ph === "holding" && state.stage === "F") setFeedback("", "Сила тяги F — показ динамометра під час рівномірного підіймання. Вага тіла P = 1 Н (брусок) + тягарці по 1 Н.");
+    else if (ph === "holding") setFeedback("", "η = (P·h)/(F·l)·100%. Довжину l міряйте за лінійкою на дошці, висоту h — за вертикальною лінійкою біля стійки.");
+    else setFeedback("", "Клацайте по тягарцях, щоб класти їх на брусок і знімати. Потім клацніть по бруску або динамометру, щоб тягнути вгору.");
+  }
+
+  function resetAll(){
+    cancelAnim();
+    state.nW = 0;
+    state.poolUsed = [false, false, false];
+    state.loc = "bench";
+    state.phase = "idle";
+    state.stage = "F";
+    state.animating = false;
+    state.s = START_S;
+    state.extN = 0;
+    state.doneLoads = {};
+    $("flyG").innerHTML = "";
+    clearInputs();
+    renderTray();
+    renderBlockWeights();
+    renderBlock();
+    updateUI();
+    setFeedback("", "Покладіть за потреби тягарці на брусок, потім клацніть по бруску, щоб потягнути його вгору.");
+  }
+
+  /* ---------- події ---------- */
+
+  $("trayWeights").addEventListener("click", e => {
+    const g = e.target.closest ? e.target.closest(".trayw") : null;
+    if (g) addWeight(Number(g.dataset.idx));
+  });
+  $("blockG").addEventListener("click", e => {
+    const bw = e.target.closest ? e.target.closest(".bw") : null;
+    if (bw){ removeTopWeight(); return; }
+    pullToggle();
+  });
+  $("blockG").addEventListener("keydown", e => {
+    if (e.key === "Enter" || e.key === " "){ e.preventDefault(); pullToggle(); }
+  });
+  $("dynG").addEventListener("click", pullToggle);
+  $("dynG").addEventListener("keydown", e => {
+    if (e.key === "Enter" || e.key === " "){ e.preventDefault(); pullToggle(); }
+  });
+
+  $("fBtn").addEventListener("click", checkF);
+  $("etaBtn").addEventListener("click", checkEta);
+  $("hintBtn").addEventListener("click", showHint);
+  $("resetBtn").addEventListener("click", resetAll);
+
+  $("fInput").addEventListener("keydown", e => {
+    if (e.key === "Enter"){ e.preventDefault(); checkF(); }
+  });
+  $("etaInput").addEventListener("keydown", e => {
+    if (e.key === "Enter"){ e.preventDefault(); checkEta(); }
+  });
+  document.querySelectorAll("input[type=text]").forEach(inp => {
+    inp.addEventListener("input", e => {
+      const clean = e.target.value.replace(/[^\d.,]/g, "").replace(/([.,].*)[.,]/g, "$1");
+      if (clean !== e.target.value) e.target.value = clean;
+    });
+  });
+
+  /* ---------- старт ---------- */
+
+  buildBoardTicks();
+  buildVertTicks();
+  buildDynScale();
+  renderTray();
+  renderBlockWeights();
+  renderBlock();
+  updateUI();
+  setFeedback("", "Покладіть за потреби тягарці на брусок, потім клацніть по бруску, щоб потягнути його вгору.");
+})();
+</script>
+</body>
+</html>

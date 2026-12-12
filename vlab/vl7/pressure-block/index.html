@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Вимірювання тиску твердого тіла на опору — онлайн-симулятор</title>
+<style>
+  :root{
+    --bg0:#061016; --bg1:#0a1820;
+    --brd:rgba(255,255,255,.09);
+    --text:#e9f2f6; --muted:#92a8b4;
+    --cyan:#5fd7f5; --cyan2:#a9edff;
+    --green:#7fe3b0; --red:#ff9187; --amber:#ffc776;
+    --shadow:0 24px 60px rgba(0,0,0,.5);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    min-height:100vh; color:var(--text);
+    font-family:"Inter","Segoe UI",Roboto,system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+    background:
+      radial-gradient(1100px 620px at 14% -14%, #173441 0%, transparent 60%),
+      radial-gradient(950px 620px at 104% 2%, #102a38 0%, transparent 58%),
+      linear-gradient(180deg,var(--bg1),var(--bg0) 62%);
+    background-attachment:fixed;
+  }
+  .wrap{max-width:1240px;margin:0 auto;padding:28px 22px 44px}
+  header.top{display:flex;align-items:flex-start;justify-content:space-between;gap:22px;margin-bottom:20px}
+  .eyebrow{display:flex;align-items:center;gap:9px;font-size:10.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--cyan);font-weight:650}
+  .eyebrow::before{content:"";width:24px;height:1px;background:linear-gradient(90deg,transparent,var(--cyan))}
+  h1{font-size:clamp(23px,2.6vw,34px);line-height:1.12;letter-spacing:-.02em;margin:9px 0 8px;font-weight:760}
+  h1 em{font-style:normal;color:var(--cyan2)}
+  .sub{margin:0;max-width:690px;font-size:13.5px;line-height:1.6;color:var(--muted)}
+  .top-actions{display:flex;align-items:center;gap:9px;flex-shrink:0;padding-top:6px;flex-wrap:wrap;justify-content:flex-end}
+  .btn{
+    appearance:none;border:1px solid var(--brd);border-radius:12px;background:rgba(255,255,255,.06);
+    color:var(--text);font:inherit;font-size:12.5px;font-weight:650;padding:10px 15px;cursor:pointer;
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;
+    transition:transform .15s ease,background .15s ease,border-color .15s ease,box-shadow .15s ease,opacity .15s ease;
+  }
+  .btn:hover{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.18);transform:translateY(-1px)}
+  .btn:active{transform:translateY(0) scale(.985)}
+  .btn:disabled{opacity:.38;cursor:not-allowed;transform:none;box-shadow:none}
+  .btn.primary{
+    background:linear-gradient(180deg,#8ae6fb,#3fc3e6);color:#04242e;border-color:rgba(255,255,255,.35);
+    box-shadow:0 10px 26px rgba(55,190,225,.24),inset 0 1px 0 rgba(255,255,255,.7);
+  }
+  .btn.primary:hover{background:linear-gradient(180deg,#a4efff,#50cdec);box-shadow:0 12px 30px rgba(55,190,225,.32),inset 0 1px 0 rgba(255,255,255,.75)}
+  .btn .ico{width:15px;height:15px;flex:0 0 auto}
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) 372px;gap:18px;align-items:start}
+  .stage{
+    position:relative;border:1px solid var(--brd);border-radius:22px;padding:14px;
+    background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.02));
+    box-shadow:var(--shadow);overflow:hidden;
+  }
+  .stage-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:2px 4px 12px}
+  .status{display:inline-flex;align-items:center;gap:9px;font-size:11.5px;font-weight:600;color:var(--muted)}
+  .status .dot{width:8px;height:8px;border-radius:50%;background:#7f95a3;box-shadow:0 0 0 4px rgba(127,149,163,.1);transition:all .25s ease}
+  .status.ready .dot{background:var(--cyan);box-shadow:0 0 0 4px rgba(95,215,245,.12),0 0 12px rgba(95,215,245,.5)}
+  .status.busy .dot{background:var(--amber);box-shadow:0 0 0 4px rgba(255,199,118,.12),0 0 12px rgba(255,199,118,.55);animation:blink 1s ease infinite}
+  .status.measure .dot{background:var(--cyan2);box-shadow:0 0 0 4px rgba(169,237,255,.12),0 0 12px rgba(169,237,255,.6)}
+  .status.correct .dot{background:var(--green);box-shadow:0 0 0 4px rgba(127,227,176,.14),0 0 14px rgba(127,227,176,.7)}
+  @keyframes blink{0%,100%{opacity:1}50%{opacity:.45}}
+  .stage-note{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#6f8794;white-space:nowrap}
+  .scene-wrap{border-radius:16px;overflow:hidden;background:radial-gradient(720px 520px at 48% 36%,#12303e 0%,#0a1b24 58%,#071219 100%);border:1px solid rgba(255,255,255,.05)}
+  .scene{display:block;width:100%;height:auto;user-select:none}
+  .stage-foot{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 5px 2px;font-size:11.5px;color:#718895}
+  .stage-foot b{color:#a9c2ce;font-weight:650}
+  .panel{display:flex;flex-direction:column;gap:14px}
+  .card{border:1px solid var(--brd);border-radius:18px;background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.022));box-shadow:0 16px 34px rgba(0,0,0,.28)}
+  .pad{padding:16px}
+  .card h2{margin:0;font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);font-weight:650}
+  .card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+  .precision{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:#758d9a;text-align:right}
+  .steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}
+  .steps li{display:flex;gap:10px;align-items:flex-start;padding:8px 9px;border-radius:10px;border:1px solid transparent;transition:background .2s ease,border-color .2s ease}
+  .steps .n{
+    flex:0 0 auto;width:21px;height:21px;border-radius:50%;display:grid;place-items:center;
+    font-size:11px;font-weight:700;color:#8ba1ad;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);
+    font-variant-numeric:tabular-nums;transition:all .2s ease;
+  }
+  .steps b{display:block;font-size:12px;color:#cfe2ea;font-weight:650;line-height:1.3}
+  .steps .s{display:block;font-size:11px;color:#7d95a2;line-height:1.45;margin-top:2px}
+  .steps li.active{background:rgba(95,215,245,.075);border-color:rgba(95,215,245,.26)}
+  .steps li.active .n{background:linear-gradient(180deg,#8ae6fb,#3fc3e6);color:#05242e;border-color:rgba(255,255,255,.35);box-shadow:0 4px 12px rgba(63,195,230,.35)}
+  .steps li.active b{color:#eafbff}
+  .steps li.done .n{background:rgba(127,227,176,.16);color:#9ff0c8;border-color:rgba(127,227,176,.35)}
+  .steps li.done .s{color:#6d8794}
+  .given{
+    border:1px dashed rgba(95,215,245,.3);background:rgba(95,215,245,.06);border-radius:10px;
+    padding:8px 11px;font-size:11.5px;color:#9db2bd;margin-bottom:11px;line-height:1.5;
+  }
+  .given b{color:#eafbff;font-variant-numeric:tabular-nums}
+  .readout{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid rgba(255,255,255,.07);background:rgba(255,255,255,.035);border-radius:11px;padding:9px 12px;margin-bottom:8px}
+  .readout:last-of-type{margin-bottom:13px}
+  .readout span{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:#7f95a2}
+  .readout b{font-size:18px;font-variant-numeric:tabular-nums;color:#eafbff;font-weight:700}
+  .answer-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:11px}
+  .answer-label{display:block;font-size:9.5px;letter-spacing:.11em;text-transform:uppercase;color:#7f95a2;margin-bottom:7px}
+  .answer-box{
+    display:flex;align-items:center;gap:6px;border:1px solid rgba(95,215,245,.22);
+    background:rgba(4,26,34,.55);border-radius:11px;padding:2px 11px;
+    transition:border-color .2s ease,box-shadow .2s ease,opacity .2s ease;
+  }
+  .answer-box:focus-within{border-color:rgba(95,215,245,.7);box-shadow:0 0 0 3px rgba(95,215,245,.12)}
+  .answer-box.locked{opacity:.45}
+  .answer-box input{
+    width:100%;min-width:0;border:0;background:transparent;color:#eafbff;font:inherit;
+    font-size:19px;font-weight:700;padding:7px 0;outline:none;font-variant-numeric:tabular-nums;
+  }
+  .answer-box input::placeholder{color:#4f6d7a}
+  .answer-box input:disabled{color:#8fb3c1}
+  .answer-box .unit{font-size:10.5px;font-weight:650;color:#7f9fac;white-space:nowrap}
+  .feedback{border-radius:10px;padding:9px 11px;font-size:11.5px;line-height:1.5;color:#9db2bd;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.06)}
+  .feedback.error{color:#ffb7b1;background:rgba(255,90,80,.09);border-color:rgba(255,120,110,.25)}
+  .feedback.success{color:#baf3d8;background:rgba(70,210,140,.1);border-color:rgba(110,230,170,.28)}
+  .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:11px}
+  .actions .btn{flex:1}
+  .meta-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:11px;font-size:11px;color:#7e95a1}
+  .link{appearance:none;border:0;background:none;color:var(--cyan);font:inherit;font-size:11.5px;font-weight:600;padding:4px 0;cursor:pointer}
+  .link:hover{color:var(--cyan2);text-decoration:underline}
+  .hidden{display:none!important}
+  details.rules{padding:0;overflow:hidden}
+  details.rules summary{list-style:none;cursor:pointer;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:650}
+  details.rules summary::-webkit-details-marker{display:none}
+  .chev{width:8px;height:8px;border-right:1.6px solid #8fa6b2;border-bottom:1.6px solid #8fa6b2;transform:rotate(45deg);transition:transform .2s ease;margin-right:3px}
+  details[open] .chev{transform:rotate(-135deg)}
+  .rules-body{padding:0 16px 15px;font-size:12px;line-height:1.6;color:#a9bcc6}
+  .rules-body ol{margin:0;padding-left:18px}
+  .rules-body li{margin:0 0 7px}
+  .rules-body b{color:#e3f3f9;font-weight:650}
+  .formula{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .formula span{border:1px solid rgba(95,215,245,.22);background:rgba(95,215,245,.07);border-radius:8px;padding:4px 9px;font-size:11.5px;color:#bfe9f6;font-weight:600}
+  .footer-note{font-size:10.5px;line-height:1.55;color:#5f7682;margin:0;padding:0 4px}
+  ::selection{background:rgba(95,215,245,.28)}
+  #scene .weight{cursor:pointer}
+  #scene .weight.act .wbody{animation:objGlow 2.2s ease-in-out infinite}
+  #scene .weight.disabled{cursor:default}
+  #scene #blockG.act{cursor:pointer}
+  #scene #blockG.act .blkFront{animation:objGlow 2.2s ease-in-out infinite}
+  #blkShadow{animation:contactPulse 2.4s ease-in-out infinite}
+  @keyframes contactPulse{0%,100%{opacity:.3}50%{opacity:.55}}
+  @keyframes objGlow{
+    0%,100%{filter:drop-shadow(0 0 1px rgba(95,215,245,.3))}
+    50%{filter:drop-shadow(0 0 9px rgba(95,215,245,.8))}
+  }
+  @media (max-width:1080px){
+    .layout{grid-template-columns:1fr}
+    .panel{display:grid;grid-template-columns:1fr 1fr;align-items:start}
+    .panel .rules,.panel .footer-note{grid-column:1/-1}
+  }
+  @media (max-width:720px){
+    .wrap{padding:18px 14px 30px}
+    header.top{flex-direction:column;gap:12px}
+    .top-actions{width:100%;justify-content:flex-start}
+    .stage{padding:10px;border-radius:18px}
+    .stage-note{display:none}
+    .stage-foot{flex-direction:column;align-items:flex-start;gap:4px}
+    .panel{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div>
+      <div class="eyebrow">Лабораторна робота · тиск твердого тіла</div>
+      <h1>Вимірювання тиску <em>твердого тіла на опору</em></h1>
+      <p class="sub">Перевертайте дерев'яний брусок різними гранями на стіл, кладіть на нього важки та обчислюйте тиск p = F/S. Порівняйте тиск на найбільшій і найменшій гранях за однакової сили.</p>
+    </div>
+    <div class="top-actions">
+      <button class="btn" id="resetBtn" type="button">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 12a9 9 0 1 0 2.6-6.4"/><path d="M3 3v6h6"/>
+        </svg>
+        Скинути
+      </button>
+    </div>
+  </header>
+
+  <main class="layout">
+
+    <section class="stage">
+      <div class="stage-bar">
+        <div class="status ready" id="statusChip"><span class="dot"></span><span id="statusText">Переверніть брусок або кладіть важки</span></div>
+        <span class="stage-note">брусок · важки · стіл</span>
+      </div>
+
+      <div class="scene-wrap">
+        <svg class="scene" id="scene" viewBox="0 0 780 560" role="img" aria-label="Дерев'яний брусок на столі та три важки по одному ньютону на столі">
+
+          <defs>
+            <radialGradient id="spotBg" cx="50%" cy="36%" r="66%">
+              <stop offset="0" stop-color="#173a49"/>
+              <stop offset=".56" stop-color="#0c2029"/>
+              <stop offset="1" stop-color="#071219"/>
+            </radialGradient>
+            <linearGradient id="benchTop" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#38505c"/>
+              <stop offset=".5" stop-color="#223541"/>
+              <stop offset="1" stop-color="#15252e"/>
+            </linearGradient>
+            <linearGradient id="basePlate" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#4a626f"/>
+              <stop offset=".45" stop-color="#2b3f4a"/>
+              <stop offset="1" stop-color="#122029"/>
+            </linearGradient>
+            <linearGradient id="woodGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#b08254"/>
+              <stop offset=".35" stop-color="#96683d"/>
+              <stop offset="1" stop-color="#6e4a2c"/>
+            </linearGradient>
+            <linearGradient id="woodBlock" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#c9a26e"/>
+              <stop offset=".4" stop-color="#a97c4c"/>
+              <stop offset="1" stop-color="#7c5636"/>
+            </linearGradient>
+            <linearGradient id="woodTop" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#dcbd8f"/>
+              <stop offset="1" stop-color="#b08254"/>
+            </linearGradient>
+            <linearGradient id="woodSide" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#8a6238"/>
+              <stop offset="1" stop-color="#5d3f22"/>
+            </linearGradient>
+            <linearGradient id="steelGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#93a7b4"/>
+              <stop offset=".35" stop-color="#5a6d7a"/>
+              <stop offset=".75" stop-color="#33424d"/>
+              <stop offset="1" stop-color="#1d2933"/>
+            </linearGradient>
+            <radialGradient id="brassGrad" cx="36%" cy="30%" r="78%">
+              <stop offset="0" stop-color="#f2ddae"/>
+              <stop offset=".5" stop-color="#c9a86a"/>
+              <stop offset="1" stop-color="#8a6f3e"/>
+            </radialGradient>
+            <filter id="softBlur" x="-70%" y="-70%" width="240%" height="240%">
+              <feGaussianBlur stdDeviation="2.4"/>
+            </filter>
+          </defs>
+
+          <rect width="780" height="560" fill="url(#spotBg)"/>
+          <ellipse cx="390" cy="300" rx="340" ry="215" fill="#0d2833" opacity=".5"/>
+          <g opacity=".14" stroke="#8fdcf1" stroke-width=".7">
+            <path d="M 40 150 H 186"/><path d="M 40 178 H 154"/>
+            <path d="M 610 132 H 742"/><path d="M 640 160 H 748"/>
+          </g>
+
+          <g id="table">
+            <ellipse cx="430" cy="543" rx="300" ry="8" fill="#04090c" opacity=".4" filter="url(#softBlur)"/>
+            <polygon points="168,490 192,490 188,540 164,540" fill="#4a2f18" stroke="#2e1c0c" stroke-width="1"/>
+            <polygon points="614,490 638,490 642,540 618,540" fill="#4a2f18" stroke="#2e1c0c" stroke-width="1"/>
+            <rect x="188" y="516" width="426" height="9" fill="#3a2410" opacity=".85"/>
+            <polygon points="150,470 660,470 660,492 150,492" fill="url(#woodSide)" stroke="#2e1c0c" stroke-width="1"/>
+            <polygon points="150,470 660,470 730,418 220,418" fill="url(#woodTop)" stroke="#3a2410" stroke-width="1.2"/>
+            <g stroke="#8a6238" stroke-width="1" opacity=".35">
+              <path d="M 173 453 H 683"/><path d="M 197 435 H 707"/>
+            </g>
+            <path d="M 240 461 H 600" stroke="#8a6238" stroke-width="1" opacity=".16"/>
+          </g>
+
+          <g id="tray">
+            <polygon points="168,446 322,446 336,434 182,434" fill="url(#basePlate)" stroke="#0a141b" stroke-width="1"/>
+            <path d="M 172 445 H 318" stroke="#ffffff" stroke-width="1.4" opacity=".18"/>
+          </g>
+
+          <g id="trayWeights"></g>
+
+          <polygon id="blkShadow" points="" fill="#5fd7f5" opacity=".3" stroke="#a9edff" stroke-width="2" stroke-dasharray="6 4"/>
+
+          <g id="blockG" tabindex="0" role="button" aria-label="Дерев'яний брусок — клацніть, щоб перевернути його на іншу грань">
+            <g id="blkRest">
+              <polygon id="blkSide" points="" fill="url(#woodSide)" stroke="#3a2410" stroke-width="1.2" stroke-linejoin="round"/>
+              <polygon id="blkTop" points="" fill="url(#woodTop)" stroke="#3a2410" stroke-width="1.2" stroke-linejoin="round"/>
+              <rect id="blkFront" class="blkFront" x="370" y="422" width="120" height="48" rx="3" fill="url(#woodBlock)" stroke="#3a2410" stroke-width="1.3"/>
+              <line id="grain1" x1="376" y1="452" x2="484" y2="452" stroke="#5d3a1c" stroke-width="1" opacity=".22"/>
+              <line id="grain2" x1="376" y1="440" x2="470" y2="440" stroke="#5d3a1c" stroke-width="1" opacity=".16"/>
+              <text id="blkLabel" x="430" y="464" text-anchor="middle" font-family="Inter,sans-serif" font-size="9.5" font-weight="650" fill="#3a2410" opacity=".62">брусок · 1 Н</text>
+              <g id="dims" stroke="#3a2410" stroke-width="1.1" opacity=".85" pointer-events="none">
+                <line id="dimW"/><line id="dimWt1"/><line id="dimWt2"/>
+                <line id="dimH"/><line id="dimHt1"/><line id="dimHt2"/>
+                <line id="dimD"/><line id="dimDt1"/><line id="dimDt2"/>
+              </g>
+              <g font-family="Inter,sans-serif" font-size="9.5" font-weight="700" fill="#3a2410" opacity=".88" pointer-events="none">
+                <text id="dimWt" text-anchor="middle">10 см</text>
+                <text id="dimHt" text-anchor="middle">4 см</text>
+                <text id="dimDt" text-anchor="middle">5 см</text>
+              </g>
+            </g>
+            <g id="flipG" style="display:none" pointer-events="none">
+              <polygon data-fi="0" fill="#ad8150" stroke="#3a2410" stroke-width="1.2" stroke-linejoin="round"/>
+              <polygon data-fi="1" fill="#77522f" stroke="#3a2410" stroke-width="1.2" stroke-linejoin="round"/>
+              <polygon data-fi="2" fill="#cba876" stroke="#3a2410" stroke-width="1.2" stroke-linejoin="round"/>
+              <polygon data-fi="3" fill="#9a744a" stroke="#3a2410" stroke-width="1.2" stroke-linejoin="round"/>
+              <polygon data-fi="4" fill="#6e4a2c" stroke="#3a2410" stroke-width="1.2" stroke-linejoin="round"/>
+              <polygon data-fi="5" fill="#7c5636" stroke="#3a2410" stroke-width="1.2" stroke-linejoin="round"/>
+            </g>
+            <g id="blockWeights"></g>
+          </g>
+
+          <text x="245" y="554" text-anchor="middle" font-family="Inter,sans-serif" font-size="9.5" letter-spacing="1.6" fill="#69828f">ВАЖКИ · 1 Н</text>
+        </svg>
+      </div>
+
+      <div class="stage-foot">
+        <span><b>Порада:</b> клацок по бруску перевертає його на наступну грань. Клацайте по важках, щоб класти їх на брусок і знімати.</span>
+      </div>
+    </section>
+
+    <aside class="panel">
+
+      <section class="card pad">
+        <div class="card-head">
+          <h2>Хід роботи</h2>
+          <span class="precision">4 кроки</span>
+        </div>
+        <ol class="steps" id="steps">
+          <li data-step="1" class="active"><span class="n">1</span><div><b>Оберіть грань бруска</b><span class="s">Клацайте по бруску, щоб перевертати його.</span></div></li>
+          <li data-step="2"><span class="n">2</span><div><b>Покладіть важки</b><span class="s">За потреби: кожен важок додає 1 Н до сили.</span></div></li>
+          <li data-step="3"><span class="n">3</span><div><b>Визначте площу грані S</b><span class="s">Добуток сторін грані, що лежить на столі.</span></div></li>
+          <li data-step="4"><span class="n">4</span><div><b>Обчисліть тиск p = F / S</b><span class="s">Площу переведіть із см² у м².</span></div></li>
+        </ol>
+      </section>
+
+      <section class="card pad">
+        <div class="card-head">
+          <h2>Вимірювання</h2>
+        </div>
+
+        <div class="given">Розміри бруска: <b>a = 10 см</b> · <b>b = 5 см</b> · <b>c = 4 см</b> · вага бруска <b>1 Н</b></div>
+
+        <div class="readout"><span>Сила тиску F</span><b id="fOut">1 Н</b></div>
+        <div class="readout"><span>Важків на бруску</span><b id="countOut">0</b></div>
+
+        <div class="answer-grid">
+          <div>
+            <label class="answer-label" for="sInput">Площа S</label>
+            <div class="answer-box" id="sBox">
+              <input id="sInput" type="text" inputmode="decimal" autocomplete="off" placeholder="—" aria-label="Введіть площу грані бруска в квадратних сантиметрах">
+              <span class="unit">см²</span>
+            </div>
+          </div>
+          <div>
+            <label class="answer-label" for="pInput">Тиск p</label>
+            <div class="answer-box" id="pBox">
+              <input id="pInput" type="text" inputmode="decimal" autocomplete="off" placeholder="—" aria-label="Введіть тиск бруска на опору в паскалях">
+              <span class="unit">Па</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="feedback" id="feedback" aria-live="polite">Брусок лежить на найбільшій грані. Клацніть по ньому, щоб перевернути, або відразу обчисліть тиск.</div>
+
+        <div class="actions">
+          <button class="btn primary" id="checkBtn" type="button">Перевірити</button>
+          <button class="btn hidden" id="newBtn" type="button">Ще вимірювання</button>
+        </div>
+
+        <div class="meta-row">
+          <span>p = F / S</span>
+          <button class="link" id="hintBtn" type="button">Підказка</button>
+        </div>
+      </section>
+
+      <details class="card rules">
+        <summary><span>Як визначити тиск бруска</span><span class="chev"></span></summary>
+        <div class="rules-body">
+          <ol>
+            <li>Клацніть по бруску, щоб перевернути його на потрібну грань (щоб перевернути з важками — спочатку зніміть їх).</li>
+            <li>Покладіть на брусок важки (кожен <b>1 Н</b>) або лишіть без них: сила тиску <b>F</b> дорівнює вазі бруска з важками.</li>
+            <li>Виміряйте сторони грані, що дотикається до столу, і обчисліть її площу <b>S</b>.</li>
+            <li>Обчисліть тиск <b>p = F / S</b>, перевівши площу в м² (см² поділіть на 10000).</li>
+            <li>Повторіть для інших граней: за однакової сили тиск більший на меншій площі.</li>
+          </ol>
+          <div class="formula">
+            <span>p = F / S</span><span>S = a · b</span><span>1 см² = 0,0001 м²</span>
+          </div>
+        </div>
+      </details>
+
+      <p class="footer-note">Навчальний симулятор: брусок 10×5×4 см вагою 1 Н і три важки по 1 Н. На найменшій грані (20 см²) тиск у 2,5 раза більший, ніж на найбільшій (50 см²), за однакової сили.</p>
+    </aside>
+  </main>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  const $ = id => document.getElementById(id);
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const easeInOut = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+
+  const BOARD_TOP = 470;   // передній край стільниці
+  const CENTER_X = 430;
+  const KEYS = ["w1", "w2", "w3"];
+  const TRAY_X = [205, 255, 305];
+  const TRAY_TOP = 411;
+  const W_H = 35;
+
+  // грані бруска 10x5x4 см: лицьова (ширина x висота, пкс), глибина (dx,dy), площа см²
+  const ORIENTS = [
+    { w: 150, h: 60,  dx: 41, dy: 34, S: 50, dims: [10, 5, 4] },   // найбільша грань 10x5
+    { w: 150, h: 75,  dx: 33, dy: 27, S: 40, dims: [10, 4, 5] },   // бічна грань 10x4
+    { w: 75,  h: 150, dx: 33, dy: 27, S: 20, dims: [5, 4, 10] }    // найменша грань 5x4
+  ];
+
+  const state = {
+    orient: 0,
+    stack: [],
+    pos: {},
+    phase: "idle",      // idle | busy | done
+    animating: false,
+    busyText: "",
+    tries: 0,
+    everFlipped: false
+  };
+  let raf = 0, token = 0;
+
+  const fmt = (n, d = 2) => n.toFixed(d).replace(".", ",");
+  function num(raw){
+    const s = String(raw).trim().replace(/\s+/g, "").replace(",", ".");
+    if (!s) return NaN;
+    const v = Number(s);
+    return Number.isFinite(v) && v > 0 ? v : NaN;
+  }
+  const forceF = () => 1 + state.stack.length;
+  const trueP = () => forceF() * 10000 / ORIENTS[state.orient].S;
+
+  /* ---------- побудова сцени ---------- */
+
+  function renderBlock(o, lift){
+    const bottom = BOARD_TOP - (lift || 0);
+    const x0 = CENTER_X - o.w / 2;
+    const yTop = bottom - o.h;
+    const front = $("blkFront");
+    front.setAttribute("x", x0.toFixed(1));
+    front.setAttribute("y", yTop.toFixed(1));
+    front.setAttribute("width", o.w.toFixed(1));
+    front.setAttribute("height", o.h.toFixed(1));
+    $("blkTop").setAttribute("points",
+      `${x0},${yTop} ${x0 + o.w},${yTop} ${(x0 + o.w + o.dx).toFixed(1)},${(yTop - o.dy).toFixed(1)} ${(x0 + o.dx).toFixed(1)},${(yTop - o.dy).toFixed(1)}`);
+    $("blkSide").setAttribute("points",
+      `${x0 + o.w},${yTop} ${(x0 + o.w + o.dx).toFixed(1)},${(yTop - o.dy).toFixed(1)} ${(x0 + o.w + o.dx).toFixed(1)},${(bottom - o.dy).toFixed(1)} ${(x0 + o.w).toFixed(1)},${bottom.toFixed(1)}`);
+    const g1 = $("grain1"), g2 = $("grain2");
+    g1.setAttribute("x1", (x0 + 6).toFixed(1));
+    g1.setAttribute("x2", (x0 + o.w - 6).toFixed(1));
+    g1.setAttribute("y1", (bottom - o.h * 0.38).toFixed(1));
+    g1.setAttribute("y2", (bottom - o.h * 0.38).toFixed(1));
+    g2.setAttribute("x1", (x0 + 6).toFixed(1));
+    g2.setAttribute("x2", (x0 + o.w * 0.72).toFixed(1));
+    g2.setAttribute("y1", (bottom - o.h * 0.62).toFixed(1));
+    g2.setAttribute("y2", (bottom - o.h * 0.62).toFixed(1));
+    const lab = $("blkLabel");
+    lab.setAttribute("y", (yTop + 13).toFixed(1));
+    lab.textContent = o.w < 80 ? "1 Н" : "брусок · 1 Н";
+
+    // розміри на гранях бруска
+    const d = o.dims;
+    const setLine = (id, x1, y1, x2, y2) => {
+      const el = $(id);
+      el.setAttribute("x1", x1.toFixed(1)); el.setAttribute("y1", y1.toFixed(1));
+      el.setAttribute("x2", x2.toFixed(1)); el.setAttribute("y2", y2.toFixed(1));
+    };
+    const wy = bottom - 9;
+    setLine("dimW", x0 + 4, wy, x0 + o.w - 4, wy);
+    setLine("dimWt1", x0 + 4, wy - 4, x0 + 4, wy + 4);
+    setLine("dimWt2", x0 + o.w - 4, wy - 4, x0 + o.w - 4, wy + 4);
+    const tw = $("dimWt");
+    tw.setAttribute("x", CENTER_X.toFixed(1));
+    tw.setAttribute("y", (wy - 3).toFixed(1));
+    tw.textContent = d[0] + " см";
+    const hx = x0 + o.w - 11;
+    setLine("dimH", hx, yTop + 5, hx, bottom - 5);
+    setLine("dimHt1", hx - 4, yTop + 5, hx + 4, yTop + 5);
+    setLine("dimHt2", hx - 4, bottom - 5, hx + 4, bottom - 5);
+    const th = $("dimHt");
+    const hmid = yTop + o.h / 2;
+    th.setAttribute("x", (hx - 5).toFixed(1));
+    th.setAttribute("y", hmid.toFixed(1));
+    th.setAttribute("transform", `rotate(-90 ${(hx - 5).toFixed(1)} ${hmid.toFixed(1)})`);
+    th.textContent = d[2] + " см";
+    const pf = [x0 + o.w / 2, yTop];
+    const pb = [x0 + o.w / 2 + o.dx, yTop - o.dy];
+    setLine("dimD", pf[0], pf[1], pb[0], pb[1]);
+    const dl = Math.hypot(o.dx, o.dy) || 1;
+    const nx = -o.dy / dl * 5, ny = o.dx / dl * 5;
+    setLine("dimDt1", pf[0] - nx, pf[1] - ny, pf[0] + nx, pf[1] + ny);
+    setLine("dimDt2", pb[0] - nx, pb[1] - ny, pb[0] + nx, pb[1] + ny);
+    const td = $("dimDt");
+    const mx = (pf[0] + pb[0]) / 2 - 4, my = (pf[1] + pb[1]) / 2 - 6;
+    td.setAttribute("x", mx.toFixed(1));
+    td.setAttribute("y", my.toFixed(1));
+    td.setAttribute("transform", `rotate(${(-Math.atan2(o.dy, o.dx) * 180 / Math.PI).toFixed(1)} ${mx.toFixed(1)} ${my.toFixed(1)})`);
+    td.textContent = d[1] + " см";
+    const fp = [[x0, bottom], [x0 + o.w, bottom], [x0 + o.w + o.dx, bottom - o.dy], [x0 + o.dx, bottom - o.dy]];
+    const ccx = fp.reduce((a, q) => a + q[0], 0) / 4;
+    const ccy = fp.reduce((a, q) => a + q[1], 0) / 4;
+    $("blkShadow").setAttribute("points", fp.map(q => {
+      const vx = q[0] - ccx, vy = q[1] - ccy;
+      const len = Math.hypot(vx, vy) || 1;
+      return (q[0] + vx / len * 13).toFixed(1) + "," + (q[1] + vy / len * 13).toFixed(1);
+    }).join(" "));
+  }
+
+  function weightMarkup(key){
+    return `
+      <g class="weight" id="w-${key}" data-key="${key}" tabindex="0" role="button" aria-label="Важок 1 Н — клацніть, щоб покласти на брусок або зняти">
+        <g class="wbody">
+          <ellipse cx="0" cy="29" rx="20" ry="6" fill="#223140" stroke="#0a141b" stroke-width="1.1"/>
+          <rect x="-20" y="11" width="40" height="18" fill="url(#steelGrad)"/>
+          <ellipse cx="0" cy="11" rx="20" ry="6" fill="#aebfca" stroke="#0a141b" stroke-width="1.1"/>
+          <rect x="-16" y="14" width="7" height="17" rx="3.5" fill="#ffffff" opacity=".18"/>
+          <text x="0" y="27" text-anchor="middle" font-family="Inter,sans-serif" font-size="10" font-weight="700" fill="#eaf6fb" stroke="#0a141b" stroke-width="1" paint-order="stroke">1 Н</text>
+          <rect x="-2.6" y="5" width="5.2" height="6" fill="#8a6f3e"/>
+          <circle cx="0" cy="4.5" r="4.6" fill="url(#brassGrad)" stroke="#5d4720" stroke-width=".8"/>
+        </g>
+      </g>`;
+  }
+
+  function renderWeights(){
+    $("trayWeights").innerHTML = KEYS.map(weightMarkup).join("");
+    document.querySelectorAll(".weight").forEach(g => {
+      g.addEventListener("click", e => {
+        e.stopPropagation();
+        toggleWeight(g.dataset.key);
+      });
+      g.addEventListener("keydown", e => {
+        if (e.key === "Enter" || e.key === " "){
+          e.preventDefault();
+          e.stopPropagation();
+          toggleWeight(g.dataset.key);
+        }
+      });
+    });
+  }
+
+  function placeWeight(key, x, y){
+    const g = $("w-" + key);
+    if (g) g.setAttribute("transform", `translate(${x.toFixed(2)} ${y.toFixed(2)})`);
+  }
+
+  const trayTarget = i => ({ x: TRAY_X[i], y: TRAY_TOP });
+  function blockTarget(idx){
+    const o = ORIENTS[state.orient];
+    const topY = BOARD_TOP - o.h;
+    if (state.orient === 2){
+      const x0 = CENTER_X - o.w / 2;
+      const t = 0.25 + idx * 0.25;
+      return { x: x0 + (o.w + o.dx) * t, y: topY - o.dy * t - W_H };
+    }
+    return { x: CENTER_X + (idx - 1) * 42, y: topY - W_H };
+  }
+  function targetMap(){
+    const t = {};
+    KEYS.forEach((k, i) => {
+      const si = state.stack.indexOf(k);
+      t[k] = si >= 0 ? blockTarget(si) : trayTarget(i);
+    });
+    return t;
+  }
+
+  /* ---------- анімація ---------- */
+
+  function cancelAnim(){
+    token++;
+    if (raf) cancelAnimationFrame(raf);
+    raf = 0;
+  }
+
+  function runFrames(dur, step, done){
+    cancelAnim();
+    const tk = token;
+    const t0 = performance.now();
+    function frame(now){
+      if (tk !== token) return;
+      const p = Math.min(1, (now - t0) / dur);
+      step(p);
+      if (p < 1) raf = requestAnimationFrame(frame);
+      else { raf = 0; if (done) done(); }
+    }
+    raf = requestAnimationFrame(frame);
+  }
+
+  /* ---------- інтерфейс ---------- */
+
+  function setFeedback(kind, text){
+    const el = $("feedback");
+    el.className = "feedback" + (kind ? " " + kind : "");
+    el.textContent = text;
+  }
+
+  function clearAnswers(){
+    $("sInput").value = "";
+    $("pInput").value = "";
+    state.tries = 0;
+  }
+
+  function updateUI(){
+    const n = state.stack.length;
+    const busy = state.animating || state.phase === "busy";
+    const done = state.phase === "done";
+
+    let active;
+    if (done) active = 4;
+    else if (busy) active = state.busyText.indexOf("Перевертаємо") === 0 ? 1 : 2;
+    else if (!state.everFlipped && n === 0) active = 1;
+    else if (n === 0 && state.everFlipped) active = 2;
+    else active = 3;
+
+    document.querySelectorAll(".steps li").forEach(li => {
+      const s = Number(li.dataset.step);
+      li.classList.toggle("active", s === active && !done);
+      li.classList.toggle("done", s < active || done);
+    });
+
+    let kind, text;
+    if (done){ kind = "correct"; text = "Готово"; }
+    else if (busy){ kind = "busy"; text = state.busyText || "Зачекайте…"; }
+    else { kind = "ready"; text = (!state.everFlipped && n === 0) ? "Переверніть брусок або кладіть важки" : "Визначте площу грані"; }
+    $("statusChip").className = "status " + kind;
+    $("statusText").textContent = text;
+
+    $("fOut").textContent = forceF() + " Н";
+    $("countOut").textContent = String(n);
+
+    const locked = busy || done;
+    $("sInput").disabled = locked;
+    $("pInput").disabled = locked;
+    $("sBox").classList.toggle("locked", locked);
+    $("pBox").classList.toggle("locked", locked);
+    $("checkBtn").disabled = locked;
+    $("checkBtn").classList.toggle("hidden", done);
+    $("newBtn").classList.toggle("hidden", !done);
+
+    const canWeights = !busy && !done;
+    document.querySelectorAll(".weight").forEach(g => {
+      g.classList.toggle("act", canWeights);
+      g.classList.toggle("disabled", !canWeights);
+    });
+    $("blockG").classList.toggle("act", canWeights);
+  }
+
+  /* ---------- сценарій ---------- */
+
+  function toggleWeight(key){
+    if (state.animating || state.phase !== "idle") return;
+    const idx = state.stack.indexOf(key);
+    const attaching = idx < 0;
+    let moved;
+    if (attaching){
+      state.stack.push(key);
+      moved = [key];
+      $("blockWeights").appendChild($("w-" + key));
+    } else {
+      moved = state.stack.slice(idx);
+      state.stack = state.stack.slice(0, idx);
+      moved.forEach(k => $("trayWeights").appendChild($("w-" + k)));
+    }
+    state.stack.slice().reverse().forEach(k => $("blockWeights").appendChild($("w-" + k)));
+    clearAnswers();
+    state.animating = true;
+    state.phase = "busy";
+    state.busyText = attaching ? "Кладемо важок на брусок…" : "Знімаємо важок з бруска…";
+    updateUI();
+    setFeedback("", state.busyText);
+
+    const from = {};
+    KEYS.forEach(k => { from[k] = { x: state.pos[k].x, y: state.pos[k].y }; });
+    const to = targetMap();
+
+    runFrames(650, p0 => {
+      const e = easeInOut(p0);
+      KEYS.forEach(k => {
+        const f = from[k], t = to[k];
+        let x = f.x + (t.x - f.x) * e;
+        let y = f.y + (t.y - f.y) * e;
+        if (moved.indexOf(k) >= 0) y -= Math.sin(Math.PI * e) * 30;
+        state.pos[k] = { x: x, y: y };
+        placeWeight(k, x, y);
+      });
+    }, () => {
+      KEYS.forEach(k => {
+        state.pos[k] = { x: to[k].x, y: to[k].y };
+        placeWeight(k, to[k].x, to[k].y);
+      });
+      state.animating = false;
+      state.phase = "idle";
+      updateUI();
+      setFeedback("", state.stack.length > 0 || attaching
+        ? `Сила тиску F = ${forceF()} Н. Тепер визначте площу грані під бруском і обчисліть тиск.`
+        : "Важки знято. Можна перевернути брусок на іншу грань.");
+    });
+  }
+
+  /* ---------- реалістичне перекидання: обертання куба навколо ребра ---------- */
+
+  function cuboidCorners(dims){
+    const X = dims[0], Y = dims[1], Z = dims[2];
+    return [[0,0,0],[X,0,0],[X,Y,0],[0,Y,0],[0,0,Z],[X,0,Z],[X,Y,Z],[0,Y,Z]];
+  }
+  const FACE_DEFS = [
+    { idx: [0,1,5,4] },   // фізична лицьова
+    { idx: [1,2,6,5] },   // права
+    { idx: [4,5,6,7] },   // верхня
+    { idx: [2,3,7,6] },   // задня
+    { idx: [0,3,7,4] },   // ліва
+    { idx: [0,1,2,3] }    // нижня
+  ];
+  let flipPolys = null;
+
+  function rotAbout(corners, axis, pivot, deg){
+    const a = deg * Math.PI / 180, cs = Math.cos(a), sn = Math.sin(a);
+    return corners.map(p => {
+      if (axis === "x"){
+        const y = p[1] - pivot[0], z = p[2] - pivot[1];
+        return [p[0], pivot[0] + y * cs - z * sn, pivot[1] + y * sn + z * cs];
+      }
+      if (axis === "y"){
+        const x = p[0] - pivot[0], z = p[2] - pivot[1];
+        return [pivot[0] + x * cs + z * sn, p[1], pivot[1] - x * sn + z * cs];
+      }
+      const x = p[0] - pivot[0], y = p[1] - pivot[1];
+      return [pivot[0] + x * cs - y * sn, pivot[1] + x * sn + y * cs, p[2]];
+    });
+  }
+
+  function bboxOf(corners){
+    const mn = [1e9, 1e9, 1e9], mx = [-1e9, -1e9, -1e9];
+    corners.forEach(p => {
+      for (let i = 0; i < 3; i++){
+        if (p[i] < mn[i]) mn[i] = p[i];
+        if (p[i] > mx[i]) mx[i] = p[i];
+      }
+    });
+    return { mn: mn, mx: mx };
+  }
+
+  function drawFlip(corners, t, anchorX){
+    if (!flipPolys){
+      flipPolys = Array.from($("flipG").querySelectorAll("polygon"))
+        .sort((a, b) => Number(a.dataset.fi) - Number(b.dataset.fi));
+    }
+    const moved = corners.map(p => [p[0] + t[0], p[1] + t[1], p[2] + t[2]]);
+    const proj = moved.map(p =>
+      (anchorX + (p[0] + 0.55 * p[1]) * 15).toFixed(1) + "," +
+      (470 - (p[2] + 0.45 * p[1]) * 15).toFixed(1));
+    const host = $("flipG");
+    FACE_DEFS.map((f, fi) => {
+      const c = [0, 0, 0];
+      f.idx.forEach(ix => { c[0] += moved[ix][0]; c[1] += moved[ix][1]; c[2] += moved[ix][2]; });
+      return { fi: fi, key: -c[1] + 0.8 * c[2] + 0.15 * c[0], pts: f.idx.map(ix => proj[ix]).join(" ") };
+    }).sort((a, b) => a.key - b.key).forEach(fr => {
+      const el = flipPolys[fr.fi];
+      el.setAttribute("points", fr.pts);
+      host.appendChild(el);
+    });
+  }
+
+  function flipBlock(){
+    if (state.animating || state.phase !== "idle") return;
+    if (state.stack.length > 0){
+      setFeedback("", "Щоб перевернути брусок, спочатку зніміть важки з нього.");
+      return;
+    }
+    const fromIdx = state.orient;
+    const toIdx = (fromIdx + 1) % 3;
+    const fromDims = ORIENTS[fromIdx].dims;
+    const toDims = ORIENTS[toIdx].dims;
+
+    let plan;
+    if (fromIdx === 0) plan = [{ axis: "x", dir: 1 }];                    // нахил на себе
+    else if (fromIdx === 1) plan = [{ axis: "y", dir: 1 }];               // нахил праворуч
+    else plan = [{ axis: "x", dir: -1 }, { axis: "z", dir: 1 }];          // від себе + доворот
+
+    let cur = cuboidCorners(fromDims);
+    const segs = plan.map(sg => {
+      const bb = bboxOf(cur);
+      let pivot;
+      if (sg.axis === "x") pivot = [sg.dir > 0 ? bb.mn[1] : bb.mx[1], 0];
+      else if (sg.axis === "y") pivot = [bb.mx[0], 0];
+      else pivot = [(bb.mn[0] + bb.mx[0]) / 2, (bb.mn[1] + bb.mx[1]) / 2];
+      const seg = { axis: sg.axis, dir: sg.dir, pivot: pivot, start: cur.map(q => q.slice()) };
+      cur = rotAbout(cur, sg.axis, pivot, 90 * sg.dir);
+      return seg;
+    });
+    const bbEnd = bboxOf(cur);
+    const tEnd = [-bbEnd.mn[0], -bbEnd.mn[1], -bbEnd.mn[2]];
+    const anchorFrom = CENTER_X - fromDims[0] * 7.5;
+    const anchorTo = CENTER_X - toDims[0] * 7.5;
+    const totalDur = segs.length === 1 ? 720 : 1200;
+
+    state.animating = true;
+    state.phase = "busy";
+    state.busyText = "Перевертаємо брусок…";
+    clearAnswers();
+    updateUI();
+    setFeedback("", state.busyText);
+    $("blkRest").style.display = "none";
+    $("blkShadow").style.opacity = "0";
+    $("flipG").style.display = "block";
+
+    runFrames(totalDur, p => {
+      const segFloat = (p * segs.length) || 0;
+      const si = clamp(Math.floor(segFloat), 0, segs.length - 1);
+      const q = clamp(segFloat - si, 0, 1);
+      const seg = segs[si];
+      const corners = rotAbout(seg.start, seg.axis, seg.pivot, 90 * seg.dir * easeInOut(q));
+      const eo = easeInOut(p);
+      drawFlip(corners, [tEnd[0] * eo, tEnd[1] * eo, tEnd[2] * eo],
+        anchorFrom + (anchorTo - anchorFrom) * eo);
+    }, () => {
+      state.orient = toIdx;
+      state.everFlipped = true;
+      state.animating = false;
+      state.phase = "idle";
+      $("flipG").style.display = "none";
+      $("blkRest").style.display = "";
+      $("blkShadow").style.opacity = "";
+      renderBlock(ORIENTS[toIdx], 0);
+      updateUI();
+      setFeedback("", "Брусок лежить на новій грані. Визначте площу цієї грані за розмірами бруска.");
+    });
+  }
+
+
+  function checkAnswers(){
+    if (state.animating || state.phase !== "idle") return;
+    const S = num($("sInput").value);
+    const p = num($("pInput").value);
+    if (!Number.isFinite(S) || !Number.isFinite(p)){
+      setFeedback("error", "Введіть обидва значення: площу S у см² і тиск p у паскалях.");
+      (!Number.isFinite(S) ? $("sInput") : $("pInput")).focus();
+      return;
+    }
+
+    state.tries++;
+    const tS = ORIENTS[state.orient].S;
+    const tP = trueP();
+    const okS = Math.abs(S - tS) <= 1.5;
+    const okP = Math.abs(p - tP) <= 30;
+
+    if (okS && okP){
+      state.phase = "done";
+      updateUI();
+      setFeedback("success", `Правильно! Площа грані S = ${tS} см² = ${fmt(tS / 10000, 4)} м², сила F = ${forceF()} Н, тиск p = F / S = ${fmt(tP, 0)} Па. Переверніть брусок або змініть кількість важків і порівняйте.`);
+      return;
+    }
+
+    const parts = [];
+    if (!okS) parts.push("площа — добуток сторін саме тієї грані, що лежить на столі");
+    if (!okP) parts.push("p = F / S, причому площу треба брати в м²: см² поділіть на 10000");
+    let msg = "Перевірте: " + parts.join("; ") + ".";
+    if (state.tries >= 2) msg += ` Зараз сила F = ${forceF()} Н, а грань під бруском має площу ${tS} см².`;
+    setFeedback("error", msg);
+  }
+
+  function newTrial(){
+    if (state.phase !== "done") return;
+    state.phase = "idle";
+    clearAnswers();
+    updateUI();
+    setFeedback("", "Ще одне вимірювання: визначте площу грані під бруском і обчисліть тиск.");
+    $("sInput").focus();
+  }
+
+  function resetAll(){
+    cancelAnim();
+    state.stack = [];
+    state.orient = 0;
+    state.everFlipped = false;
+    state.animating = false;
+    state.phase = "idle";
+    clearAnswers();
+    KEYS.forEach((k, i) => {
+      $("trayWeights").appendChild($("w-" + k));
+      const t = trayTarget(i);
+      state.pos[k] = { x: t.x, y: t.y };
+      placeWeight(k, t.x, t.y);
+    });
+    $("flipG").style.display = "none";
+    $("blkRest").style.display = "";
+    $("blkShadow").style.opacity = "";
+    renderBlock(ORIENTS[0], 0);
+    updateUI();
+    setFeedback("", "Брусок лежить на найбільшій грані. Клацніть по ньому, щоб перевернути, або відразу обчисліть тиск.");
+  }
+
+  function showHint(){
+    if (state.phase === "done"){
+      setFeedback("", "Натисніть «Ще вимірювання», потім переверніть брусок (спочатку зніміть важки) або змініть їх кількість.");
+    } else if (state.animating || state.phase === "busy"){
+      setFeedback("", "Зачекайте, брусок або важок рухається.");
+    } else if (state.stack.length > 0){
+      setFeedback("", `Сила зараз F = ${forceF()} Н. Площу беріть для грані, що дотикається до столу, а в формулу p = F / S підставляйте S у м².`);
+    } else {
+      setFeedback("", "Клацніть по бруску, щоб перевернути його на іншу грань, або покладіть важки та обчисліть тиск для поточної.");
+    }
+  }
+
+  /* ---------- події ---------- */
+
+  $("blockG").addEventListener("click", flipBlock);
+  $("blockG").addEventListener("keydown", e => {
+    if (e.key === "Enter" || e.key === " "){ e.preventDefault(); flipBlock(); }
+  });
+
+  $("checkBtn").addEventListener("click", checkAnswers);
+  $("newBtn").addEventListener("click", newTrial);
+  $("hintBtn").addEventListener("click", showHint);
+  $("resetBtn").addEventListener("click", resetAll);
+
+  ["sInput", "pInput"].forEach(id => {
+    $(id).addEventListener("keydown", e => {
+      if (e.key === "Enter"){ e.preventDefault(); checkAnswers(); }
+    });
+    $(id).addEventListener("input", e => {
+      const clean = e.target.value.replace(/[^\d.,]/g, "").replace(/([.,].*)[.,]/g, "$1");
+      if (clean !== e.target.value) e.target.value = clean;
+    });
+  });
+
+  /* ---------- старт ---------- */
+
+  renderWeights();
+  KEYS.forEach((k, i) => {
+    const t = trayTarget(i);
+    state.pos[k] = { x: t.x, y: t.y };
+    placeWeight(k, t.x, t.y);
+  });
+  renderBlock(ORIENTS[0], 0);
+  updateUI();
+  setFeedback("", "Брусок лежить на найбільшій грані. Клацніть по ньому, щоб перевернути, або відразу обчисліть тиск.");
+})();
+</script>
+</body>
+</html>

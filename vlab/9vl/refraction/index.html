@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Дослідження заломлення світла — онлайн-симулятор</title>
+<style>
+  :root{
+    --bg0:#061016; --bg1:#0a1820;
+    --brd:rgba(255,255,255,.09);
+    --text:#e9f2f6; --muted:#92a8b4;
+    --cyan:#5fd7f5; --cyan2:#a9edff;
+    --green:#7fe3b0; --red:#ff9187; --amber:#ffc776;
+    --warm:#ffb08f;
+    --shadow:0 24px 60px rgba(0,0,0,.5);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    min-height:100vh; color:var(--text);
+    font-family:"Inter","Segoe UI",Roboto,system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+    background:
+      radial-gradient(1100px 620px at 14% -14%, #173441 0%, transparent 60%),
+      radial-gradient(950px 620px at 104% 2%, #102a38 0%, transparent 58%),
+      linear-gradient(180deg,var(--bg1),var(--bg0) 62%);
+    background-attachment:fixed;
+  }
+  .wrap{max-width:1240px;margin:0 auto;padding:28px 22px 44px}
+  header.top{display:flex;align-items:flex-start;justify-content:space-between;gap:22px;margin-bottom:20px}
+  .eyebrow{display:flex;align-items:center;gap:9px;font-size:10.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--cyan);font-weight:650}
+  .eyebrow::before{content:"";width:24px;height:1px;background:linear-gradient(90deg,transparent,var(--cyan))}
+  h1{font-size:clamp(23px,2.6vw,34px);line-height:1.14;letter-spacing:-.02em;margin:9px 0 8px;font-weight:760}
+  h1 em{font-style:normal;color:var(--cyan2)}
+  .sub{margin:0;max-width:740px;font-size:13.5px;line-height:1.6;color:var(--muted)}
+  .top-actions{display:flex;align-items:center;gap:9px;flex-shrink:0;padding-top:6px;flex-wrap:wrap;justify-content:flex-end}
+  .counter{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:#9db2bd;border:1px solid var(--brd);background:rgba(255,255,255,.04);border-radius:11px;padding:9px 13px;white-space:nowrap}
+  .counter b{color:#eafbff;font-weight:700;font-variant-numeric:tabular-nums}
+  .btn{
+    appearance:none;border:1px solid var(--brd);border-radius:12px;background:rgba(255,255,255,.06);
+    color:var(--text);font:inherit;font-size:12.5px;font-weight:650;padding:10px 15px;cursor:pointer;
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;
+    transition:transform .15s ease,background .15s ease,border-color .15s ease,box-shadow .15s ease,opacity .15s ease;
+  }
+  .btn:hover{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.18);transform:translateY(-1px)}
+  .btn:active{transform:translateY(0) scale(.985)}
+  .btn:disabled{opacity:.38;cursor:not-allowed;transform:none;box-shadow:none}
+  .btn.primary{
+    background:linear-gradient(180deg,#8ae6fb,#3fc3e6);color:#04242e;border-color:rgba(255,255,255,.35);
+    box-shadow:0 10px 26px rgba(55,190,225,.24),inset 0 1px 0 rgba(255,255,255,.7);
+  }
+  .btn.primary:hover{background:linear-gradient(180deg,#a4efff,#50cdec);box-shadow:0 12px 30px rgba(55,190,225,.32),inset 0 1px 0 rgba(255,255,255,.75)}
+  .btn .ico{width:15px;height:15px;flex:0 0 auto}
+  .btn.wide{width:100%}
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:18px;align-items:start}
+  .stage{
+    position:relative;border:1px solid var(--brd);border-radius:22px;padding:14px;
+    background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.02));
+    box-shadow:var(--shadow);overflow:hidden;
+  }
+  .stage-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:2px 4px 12px}
+  .status{display:inline-flex;align-items:center;gap:9px;font-size:11.5px;font-weight:600;color:var(--muted)}
+  .status .dot{width:8px;height:8px;border-radius:50%;background:#7f95a3;box-shadow:0 0 0 4px rgba(127,149,163,.1);transition:all .25s ease}
+  .status.ready .dot{background:var(--cyan);box-shadow:0 0 0 4px rgba(95,215,245,.12),0 0 12px rgba(95,215,245,.5)}
+  .status.busy .dot{background:var(--amber);box-shadow:0 0 0 4px rgba(255,199,118,.12),0 0 12px rgba(255,199,118,.55);animation:blink 1s ease infinite}
+  .status.measure .dot{background:var(--cyan2);box-shadow:0 0 0 4px rgba(169,237,255,.12),0 0 12px rgba(169,237,255,.6)}
+  .status.correct .dot{background:var(--green);box-shadow:0 0 0 4px rgba(127,227,176,.14),0 0 14px rgba(127,227,176,.7)}
+  @keyframes blink{0%,100%{opacity:1}50%{opacity:.45}}
+  .stage-note{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#6f8794;white-space:nowrap}
+  .scene-wrap{border-radius:16px;overflow:hidden;background:radial-gradient(720px 520px at 48% 36%,#12303e 0%,#0a1b24 58%,#071219 100%);border:1px solid rgba(255,255,255,.05)}
+  .scene{display:block;width:100%;height:auto;user-select:none}
+  .stage-foot{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 5px 2px;font-size:11.5px;color:#718895}
+  .stage-foot b{color:#a9c2ce;font-weight:650}
+  .panel{display:flex;flex-direction:column;gap:14px}
+  .card{border:1px solid var(--brd);border-radius:18px;background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.022));box-shadow:0 16px 34px rgba(0,0,0,.28)}
+  .pad{padding:16px}
+  .card h2{margin:0;font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);font-weight:650}
+  .card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+  .precision{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:#758d9a;text-align:right}
+  .steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}
+  .steps li{display:flex;gap:10px;align-items:flex-start;padding:8px 9px;border-radius:10px;border:1px solid transparent;transition:background .2s ease,border-color .2s ease}
+  .steps .n{flex:0 0 auto;width:21px;height:21px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:700;color:#8ba1ad;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);font-variant-numeric:tabular-nums;transition:all .2s ease}
+  .steps b{display:block;font-size:12px;color:#cfe2ea;font-weight:650;line-height:1.3}
+  .steps .s{display:block;font-size:11px;color:#7d95a2;line-height:1.45;margin-top:2px}
+  .steps li.active{background:rgba(95,215,245,.075);border-color:rgba(95,215,245,.26)}
+  .steps li.active .n{background:linear-gradient(180deg,#8ae6fb,#3fc3e6);color:#05242e;border-color:rgba(255,255,255,.35);box-shadow:0 4px 12px rgba(63,195,230,.35)}
+  .steps li.active b{color:#eafbff}
+  .steps li.done .n{background:rgba(127,227,176,.16);color:#9ff0c8;border-color:rgba(127,227,176,.35)}
+  .task-label{display:block;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:#7f95a2;margin-bottom:8px}
+  .task-hint{font-size:11px;line-height:1.5;color:#7e95a1;margin:8px 0 0}
+  .answer-row{display:flex;align-items:stretch;gap:8px;margin-bottom:9px}
+  .answer-box{flex:1;display:flex;align-items:center;gap:6px;border:1px solid rgba(95,215,245,.24);background:rgba(4,26,34,.55);border-radius:12px;padding:2px 12px;transition:border-color .2s ease,box-shadow .2s ease,opacity .2s ease}
+  .answer-box:focus-within{border-color:rgba(95,215,245,.7);box-shadow:0 0 0 3px rgba(95,215,245,.12)}
+  .answer-box.locked{opacity:.45}
+  .answer-box.awaiting{border-color:rgba(95,215,245,.55);box-shadow:0 0 0 3px rgba(95,215,245,.09)}
+  .answer-box input:disabled{color:#8ea6b2}
+  .answer-box input{width:100%;min-width:0;border:0;background:transparent;color:#eafbff;font:inherit;font-size:20px;font-weight:700;padding:6px 0;outline:none;font-variant-numeric:tabular-nums}
+  .answer-box .unit{font-size:11px;font-weight:650;color:#7f9fac;white-space:nowrap}
+  .feedback{margin-top:2px;border-radius:10px;padding:9px 11px;font-size:11.5px;line-height:1.5;color:#9db2bd;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.06)}
+  .feedback.error{color:#ffb7b1;background:rgba(255,90,80,.09);border-color:rgba(255,120,110,.25)}
+  .feedback.success{color:#baf3d8;background:rgba(70,210,140,.1);border-color:rgba(110,230,170,.28)}
+  .tbl{width:100%;border-collapse:collapse;font-size:11.5px;font-variant-numeric:tabular-nums}
+  .tbl th{font-size:9px;letter-spacing:.07em;text-transform:uppercase;color:#7a919e;font-weight:650;padding:0 3px 7px;text-align:right;white-space:nowrap}
+  .tbl th:first-child{text-align:left}
+  .tbl td{padding:7px 3px;border-top:1px solid rgba(255,255,255,.07);text-align:right;color:#e3f1f7}
+  .tbl td:first-child{text-align:left;color:#a9bec9}
+  .tbl td.na{color:#4b636f}
+  .result{border:1px solid rgba(127,227,176,.32);border-radius:14px;padding:13px;background:linear-gradient(180deg,rgba(70,210,140,.12),rgba(70,210,140,.04))}
+  .result h3{margin:0 0 7px;font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:#9ff0c8;font-weight:700}
+  .result p{margin:0 0 9px;font-size:11.5px;line-height:1.55;color:#c6e8d7}
+  .hidden{display:none!important}
+  .footer-note{margin:2px 4px 0;font-size:10.5px;line-height:1.6;color:#6f8794}
+  .footer-note sub{font-size:.82em}
+  ::selection{background:rgba(95,215,245,.28)}
+  #handG{transition:opacity .18s ease}
+  #scene .act{cursor:default;outline:none}
+  #scene .act.live{cursor:pointer}
+  #scene .act.live .glowable{filter:drop-shadow(0 0 6px rgba(95,215,245,.65));transition:filter .2s ease}
+  #scene .act.live:hover .glowable,#scene .act.live:focus .glowable{filter:drop-shadow(0 0 11px rgba(95,215,245,.95))}
+  #ammeterG.live,#rheoG.live,#spoolG.live,#core40G.live,#spareCoilG.live,#compassG.live,#probnikG.live{filter:drop-shadow(0 0 6px rgba(95,215,245,.8)) drop-shadow(0 0 14px rgba(95,215,245,.5));animation:instGlowPulse 1.2s ease-in-out infinite}
+  @keyframes instGlowPulse{0%,100%{filter:drop-shadow(0 0 5px rgba(95,215,245,.65)) drop-shadow(0 0 12px rgba(95,215,245,.4))}50%{filter:drop-shadow(0 0 10px rgba(95,215,245,.95)) drop-shadow(0 0 22px rgba(95,215,245,.65))}}
+  @media (prefers-reduced-motion:reduce){#ammeterG.live,#rheoG.live,#spoolG.live,#core40G.live,#spareCoilG.live,#compassG.live,#probnikG.live{animation:none}}
+  #magnet1G.live,#magnet2G.live,#coilG.live{filter:drop-shadow(0 0 6px rgba(95,215,245,.8)) drop-shadow(0 0 14px rgba(95,215,245,.5));animation:instGlowPulse 1.2s ease-in-out infinite}
+  @media (prefers-reduced-motion:reduce){#magnet1G.live,#magnet2G.live,#coilG.live{animation:none}}
+  .choice-row{display:flex;gap:8px;margin:0 0 10px;flex-wrap:wrap}
+  .choice{flex:1;min-width:96px}
+  .choice.sel{background:rgba(95,215,245,.28);border-color:rgba(95,215,245,.75);color:#eafbff}
+  #scene .act:focus-visible{outline:2px solid rgba(95,215,245,.8);outline-offset:2px}
+  #stirG .halo{opacity:0;transition:opacity .2s ease}
+  #stirG.live .halo{opacity:.55;animation:stirPulse 1.2s ease-in-out infinite}
+  #stirG.live .glowable{filter:drop-shadow(0 0 4px rgba(95,215,245,.95)) drop-shadow(0 0 12px rgba(95,215,245,.9))}
+  @keyframes stirPulse{0%,100%{opacity:.25}50%{opacity:.8}}
+  @media (prefers-reduced-motion:reduce){#stirG.live .halo{animation:none}}
+  #metalG.hot .glowable{filter:drop-shadow(0 0 9px rgba(255,140,70,.95))!important}
+  #kettleBubbles{opacity:0;transition:opacity .3s ease}
+  #kettle.busy #kettleBubbles{opacity:1}
+  #kettleBubbles circle{animation:bubbleUp 1.15s linear infinite}
+  #kettleBubbles circle:nth-child(2){animation-delay:.38s}
+  #kettleBubbles circle:nth-child(3){animation-delay:.75s}
+  @keyframes bubbleUp{0%{transform:translateY(0);opacity:0}22%{opacity:.9}100%{transform:translateY(-34px);opacity:0}}
+  #kettleSteam{opacity:.85;transition:opacity .4s ease}
+  #kettle.busy #kettleSteam{opacity:1}
+  #kettleSteam path{transform-box:fill-box;transform-origin:50% 100%;animation:steamRise 2.8s ease-out infinite;opacity:0}
+  #kettle.busy #kettleSteam path{animation-duration:1.6s}
+  #kettleSteam path:nth-child(2){animation-delay:.9s}
+  #kettleSteam path:nth-child(3){animation-delay:1.8s}
+  @keyframes steamRise{
+    0%{transform:translate(0,10px) scale(.7,.5);opacity:0}
+    20%{opacity:.85}
+    55%{transform:translate(-3px,-8px) scale(1,.95);opacity:.65}
+    100%{transform:translate(4px,-30px) scale(1.15,1.25);opacity:0}
+  }
+  @media (prefers-reduced-motion:reduce){#kettleSteam path{animation:none;opacity:.5}}
+  @media (max-width:1080px){.layout{grid-template-columns:1fr}.panel{display:grid;grid-template-columns:1fr 1fr;align-items:start}.panel .wide-card{grid-column:1/-1}}
+  @media (max-width:720px){.wrap{padding:18px 14px 30px}.layout{grid-template-columns:1fr}}
+  #scene .flowdot{display:none;filter:drop-shadow(0 0 5px rgba(255,45,25,.95)) drop-shadow(0 0 2px rgba(255,60,20,.9))}
+  #scene.on .flowdot{display:block}
+  #rheoHandle{cursor:grab}
+  #rheoTrack{cursor:pointer;touch-action:none}
+  #rheoHandle{touch-action:none}
+  input[type=range]{width:100%;accent-color:#5fd7f5;margin:10px 0 2px}
+  .ctl-label{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:11px;color:#9db2bd;margin-top:12px}
+  .ctl-label b{color:#eafbff;font-variant-numeric:tabular-nums}
+  .range-scale{display:flex;justify-content:space-between;font-size:9.5px;color:#718895;margin-top:2px}
+  #lampBulb{fill:#7d8a94;transition:fill .25s}
+  #lampG.on #lampBulb{fill:#ffdf6b;filter:drop-shadow(0 0 12px rgba(255,215,94,.95))}
+  #mirrorHandle{cursor:grab;touch-action:none}
+  #mirrorG.live{filter:drop-shadow(0 0 6px rgba(95,215,245,.8)) drop-shadow(0 0 14px rgba(95,215,245,.5));animation:instGlowPulse 1.2s ease-in-out infinite}
+  @media (prefers-reduced-motion:reduce){#mirrorG.live{animation:none}}
+  .markTarget{cursor:pointer;animation:markPulse 1.1s ease-in-out infinite}
+  @keyframes markPulse{0%,100%{opacity:.35}50%{opacity:1}}
+  @media (prefers-reduced-motion:reduce){.markTarget{animation:none}}
+  #aHandle{cursor:grab;touch-action:none}
+  #plateG.live{filter:drop-shadow(0 0 6px rgba(95,215,245,.8)) drop-shadow(0 0 14px rgba(95,215,245,.5));animation:instGlowPulse 1.2s ease-in-out infinite}
+  @media (prefers-reduced-motion:reduce){#plateG.live{animation:none}}
+  .segPulse{animation:segPulse 1s ease-in-out infinite}
+  @keyframes segPulse{0%,100%{opacity:.45}50%{opacity:1}}
+  @media (prefers-reduced-motion:reduce){.segPulse{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <div class="eyebrow">Світлові явища ·</div>
+      <h1>Дослідження <em>заломлення світла</em></h1>
+      <p class="sub">Спочатку розмістіть скляну призму на контурі, спрямуйте на неї промінь під потрібним кутом і позначте точки перетину променя з колом та гранями призми, а потім виміряйте відрізки a і b і обчислити показник заломлення скла.</p>
+    </div>
+    <div class="top-actions">
+      <span class="counter">Дослідів: <b id="doneCount">0</b></span>
+      <button class="btn" id="resetBtn" type="button">Скинути</button>
+    </div>
+  </header>
+  <main class="layout">
+    <section class="stage">
+      <div class="stage-bar">
+        <div class="status ready" id="statusChip"><span class="dot"></span><span id="statusText">Розмістіть призму</span></div>
+      </div>
+      <div class="scene-wrap">
+        <svg class="scene" id="scene" viewBox="0 0 820 580" role="img" aria-label="Установка для дослідження заломлення світла скляною пластинкою">
+  <defs>
+    <linearGradient id="benchTop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#38505c"/><stop offset=".5" stop-color="#223541"/><stop offset="1" stop-color="#15252e"/></linearGradient>
+    <linearGradient id="plateGlass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="rgba(190,225,245,.55)"/><stop offset=".5" stop-color="rgba(130,180,210,.42)"/><stop offset="1" stop-color="rgba(190,225,245,.55)"/></linearGradient>
+  </defs>
+  <rect width="820" height="580" fill="#071219"/>
+  <rect x="16" y="520" width="788" height="16" rx="8" fill="url(#benchTop)"/>
+  <rect x="16" y="534" width="788" height="12" rx="6" fill="#0a151c"/>
+
+  <!-- аркуш у зошиті -->
+  <rect x="60" y="60" width="700" height="460" fill="#f7f3e8" stroke="#a99a7a" stroke-width="2"/>
+
+  <!-- контур пластинки -->
+  <polygon points="290,252 570,252 545,324 305,324" fill="none" stroke="#8a97a3" stroke-width="2" stroke-dasharray="7 6"/>
+
+  <!-- перпендикуляр k і коло -->
+  <line id="normalLine" x1="430" y1="64" x2="430" y2="440" stroke="#7a8a94" stroke-width="2" stroke-dasharray="7 6" opacity="0"/>
+  <circle id="drawCircle" cx="430" cy="252" r="176" fill="none" stroke="#7a8a94" stroke-width="1.8" opacity="0"/>
+  <circle id="oDot" cx="430" cy="252" r="5" fill="#243b8f" opacity="0"/>
+  <text id="oLabel" x="444" y="248" font-family="Inter,sans-serif" font-size="14" font-weight="700" fill="#243b8f" opacity="0">O</text>
+  <text id="kLabel" x="438" y="438" font-family="Inter,sans-serif" font-size="13" font-weight="700" fill="#5c727f" opacity="0">k</text>
+
+  <!-- побудова: промені, точки перетину, відрізки -->
+  <g id="drawG" pointer-events="none"></g>
+
+  <!-- падаючий промінь AO -->
+  <circle id="aHalo" class="lampHalo" cx="508" cy="174" r="21" fill="rgba(95,215,245,.20)"/>
+  <line id="rayAO" x1="508" y1="174" x2="430" y2="252" stroke="#1d4e89" stroke-width="2.5" style="opacity:0"/>
+  <text id="aLabel" x="521" y="165" font-family="Inter,sans-serif" font-size="14" font-weight="700" fill="#1d4e89" style="opacity:0">A</text>
+
+  <g id="previewG" pointer-events="none"></g>
+
+  <!-- скляна пластинка (справа на столі) -->
+  <g id="plateG" class="act" tabindex="0" role="button" aria-label="Скляна пластинка з паралельними гранями" transform="translate(660 295) rotate(80)">
+    <polygon points="-140,-36 140,-36 115,36 -125,36" fill="url(#plateGlass)" stroke="#6fa8c4" stroke-width="2" stroke-linejoin="round"/>
+    <line x1="-132" y1="-27" x2="132" y2="-27" stroke="#ffffff" stroke-width="2" opacity=".5"/>
+    <line x1="-118" y1="27" x2="108" y2="27" stroke="#ffffff" stroke-width="1.6" opacity=".3"/>
+    <text x="0" y="5" text-anchor="middle" font-family="Inter,sans-serif" font-size="12" font-weight="700" fill="#17445c" opacity=".85">скло</text>
+  </g>
+
+  <!-- ручка точки A -->
+  <g id="aHandle" style="opacity:0">
+    <circle cx="0" cy="0" r="11" fill="#d8f4ff" stroke="#19b8e6" stroke-width="2.5"/>
+    <circle id="aHandleDot" cx="0" cy="0" r="4.5" fill="#19b8e6" pointer-events="none"/>
+    <circle cx="0" cy="0" r="18" fill="transparent" pointer-events="all"/>
+  </g>
+
+  <!-- лінійка для вимірювань -->
+  <g id="rulerG" pointer-events="none"></g>
+
+  <!-- підсвічені точки -->
+  <circle id="oTarget" class="markTarget" cx="430" cy="252" r="15" fill="rgba(95,215,245,.18)" stroke="#19b8e6" stroke-width="2.5" style="display:none"/>
+  <g id="markTargets" opacity="0" pointer-events="none">
+    <circle id="st1" class="markTarget" cx="508" cy="174" r="12" fill="rgba(95,215,245,.18)" stroke="#19b8e6" stroke-width="2.5"/>
+    <circle id="st2" class="markTarget" cx="430" cy="252" r="12" fill="rgba(95,215,245,.18)" stroke="#19b8e6" stroke-width="2.5"/>
+    <circle id="st3" class="markTarget" cx="400" cy="324" r="12" fill="rgba(95,215,245,.18)" stroke="#19b8e6" stroke-width="2.5"/>
+    <circle id="st4" class="markTarget" cx="380" cy="355" r="12" fill="rgba(95,215,245,.18)" stroke="#19b8e6" stroke-width="2.5"/>
+  </g>
+  <g id="lensG" transform="translate(580 20)" style="display:none" pointer-events="none"></g>
+</svg>
+      </div>
+      <div class="stage-foot"><span><b>Порада:</b> дотримуйтесь порядку кроків праворуч.</span></div>
+    </section>
+    <aside class="panel">
+      <section class="card pad">
+        <div class="card-head"><h2>Хід роботи</h2><span class="precision">Lab №4</span></div>
+        <ol class="steps" id="steps">
+          <li data-step="1" class="active"><span class="n">1</span><div><b>Підготовка рисунка</b><span class="s">Розмістіть призму на контурі, позначте точку O на її верхній грані, проведіть перпендикуляр k і коло радіусом 4 см.</span></div></li>
+          <li data-step="2"><span class="n">2</span><div><b>Кут падіння</b><span class="s">Напряміть промінь AO під заданим кутом до перпендикуляра (точку A — на колі).</span></div></li>
+          <li data-step="3"><span class="n">3</span><div><b>Експеримент</b><span class="s">Промінь уже падає на призму: позначте, де він перетинає коло, де входить у призму, де виходить із неї та де знову перетинає коло.</span></div></li>
+          <li data-step="4"><span class="n">4</span><div><b>Вимірювання a і b</b><span class="s">За лінійкою виміряйте відстані від точок A і B (на колі) до перпендикуляра k.</span></div></li>
+          <li data-step="5"><span class="n">5</span><div><b>Показник заломлення</b><span class="s">Обчисліть n = a / b для трьох кутів падіння та порівняйте значення.</span></div></li>
+        </ol>
+      </section>
+      <section class="card pad wide-card">
+        <div class="card-head"><h2>Вимірювання</h2><span class="precision" id="stepTag">крок 1 з 5</span></div>
+        <label class="task-label" id="taskLabel">Розмістіть призму</label>
+        <div class="answer-row">
+          <div class="answer-box locked" id="mainBox">
+            <input id="mainInput" type="text" inputmode="decimal" autocomplete="off" placeholder="—" disabled>
+            <span class="unit" id="mainUnit">—</span>
+          </div>
+          <button class="btn" id="mainBtn" type="button" disabled>ОК</button>
+        </div>
+        <p class="task-hint" id="taskHint">Клацніть по скляній призмі праворуч — вона ляже на контур і залишиться на ньому.</p>
+        <div class="feedback" id="feedback" aria-live="polite">Почніть із розміщення призми на контурі (клацніть по ній).</div>
+      </section>
+      <section class="card pad wide-card">
+        <div class="card-head"><h2>Керування</h2><span class="precision">промінь AO</span></div>
+        <div class="ctl-label"><span>Кут падіння променя</span><b>тягніть точку A на схемі</b></div>
+        <input type="range" id="alphaRange" min="20" max="70" value="45" aria-label="Кут падіння променя">
+        <div class="range-scale"><span>менший кут</span><span>більший кут</span></div>
+        <p class="task-hint">Точку A можна також тягнути просто по колу на схемі. Кут падіння — між променем AO і перпендикуляром k.</p>
+      </section>
+      <section class="card pad wide-card">
+        <div class="card-head"><h2>Результати вимірювань</h2><span class="precision">n = a / b</span></div>
+        <table class="tbl">
+          <tr><th>№ досліду</th><th>a, мм</th><th>b, мм</th><th>n</th></tr>
+          <tr><td>1</td><td id="a1">—</td><td id="b1">—</td><td id="n1">—</td></tr>
+          <tr><td>2</td><td id="a2">—</td><td id="b2">—</td><td id="n2">—</td></tr>
+          <tr><td>3</td><td id="a3">—</td><td id="b3">—</td><td id="n3">—</td></tr>
+        </table>
+      </section>
+      <section class="card pad wide-card result hidden" id="resultCard">
+        <h3>Висновок</h3>
+        <p id="resultText"></p>
+        <button class="btn primary wide" id="newRunBtn" type="button">Новий дослід</button>
+      </section>
+      <p class="footer-note">За законом заломлення sin α / sin γ = n, де α — кут падіння, γ — кут заломлення у склі. На колі радіусом R відстані від точок A і B до перпендикуляра дорівнюють a = R·sin α і b = R·sin γ, тому n = a / b.</p>
+    </aside>
+  </main>
+</div>
+<script>
+(() => {
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const easeIO = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+  const fmtTrim = (n, d = 2) => {
+    let s = Number(n).toFixed(d);
+    if (s.includes(".")) s = s.replace(/0+$/, "").replace(/\.$/, "");
+    return s.replace(".", ",");
+  };
+  function parseNum(raw) {
+    const s = String(raw).trim().replace(/\s+/g, "").replace(",", ".");
+    if (!s) return NaN;
+    const v = Number(s);
+    return Number.isFinite(v) ? v : NaN;
+  }
+  function cleanInput(raw) {
+    const c = String(raw).replace(/[^\d.,]/g, "");
+    const i = c.search(/[.,]/);
+    if (i < 0) return c;
+    return c.slice(0, i + 1) + c.slice(i + 1).replace(/[.,]/g, "");
+  }
+
+  /* ---------- установка ---------- */
+  const O = { x: 430, y: 252 };          // точка на верхній грані пластинки
+  const R_PX = 176, PX_PER_MM = 4.4;     // коло радіусом 40 мм
+  const R_MM = R_PX / PX_PER_MM;
+  const THICK = 72;                      // товщина пластинки, px
+  const N_TRUE = [1.45, 1.5, 1.55, 1.6][Math.floor(Math.random() * 4)];
+  const PLATE_PARK = { x: 660, y: 295, r: 80 };
+  const PLATE_ON = { x: 430, y: 288, r: 0 };
+  const S = {
+    phase: "prepOutline", busy: false, alpha: 45, trial: 1,
+    targets: [], platePos: { ...PLATE_PARK }, plateOn: false,
+    vals: { a1: null, b1: null, n1: null, a2: null, b2: null, n2: null, a3: null, b3: null, n3: null }
+  };
+  {
+    const a1 = [40, 45, 50][Math.floor(Math.random() * 3)];
+    S.targets = [a1, a1 + 15, a1 - 15];
+  }
+  let lastKey = "";
+
+  function alphaRad() { return S.alpha * Math.PI / 180; }
+  function gammaRad() { return Math.asin(Math.sin(alphaRad()) / N_TRUE); }
+  function pointA() {
+    const a = alphaRad();
+    return { x: O.x + R_PX * Math.sin(a), y: O.y - R_PX * Math.cos(a) };
+  }
+  function pointB() {
+    const g = gammaRad();
+    return { x: O.x + R_PX * Math.sin(g), y: O.y - R_PX * Math.cos(g) };
+  }
+  function pointE() {
+    const g = gammaRad();
+    return { x: O.x - THICK * Math.tan(g), y: O.y + THICK };
+  }
+  function pointBprime() {
+    const e = pointE(), a = alphaRad();
+    const d = { x: -Math.sin(a), y: Math.cos(a) };
+    const eo = { x: e.x - O.x, y: e.y - O.y };
+    const b = eo.x * d.x + eo.y * d.y;
+    const c = eo.x * eo.x + eo.y * eo.y - R_PX * R_PX;
+    const s = -b + Math.sqrt(Math.max(0, b * b - c));
+    return { x: e.x + s * d.x, y: e.y + s * d.y };
+  }
+  function tween(dur, fn) {
+    return new Promise(resolve => {
+      const start = performance.now();
+      function frame(now) {
+        const p = clamp((now - start) / dur, 0, 1);
+        fn(easeIO(p), p);
+        if (p < 1) requestAnimationFrame(frame); else resolve(true);
+      }
+      requestAnimationFrame(frame);
+    });
+  }
+  function setFeedback(kind, text) {
+    const el = $("feedback");
+    el.className = "feedback" + (kind ? " " + kind : "");
+    el.textContent = text;
+  }
+  function wrong(text) { setFeedback("error", text); }
+  function focusInput() {
+    const inp = $("mainInput");
+    if (!inp || inp.disabled) return;
+    try { inp.focus({ preventScroll: false }); if (inp.select) inp.select(); }
+    catch (e) { try { inp.focus(); } catch (_) {} }
+  }
+
+  /* ---------- сцена ---------- */
+  function applyPlate() {
+    const g = $("plateG"), p = S.platePos;
+    if (g) g.setAttribute("transform", `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) rotate(${p.r.toFixed(1)})`);
+  }
+  function movePlate(to, dur) {
+    const from = { ...S.platePos };
+    return tween(dur, e => {
+      S.platePos = { x: lerp(from.x, to.x, e), y: lerp(from.y, to.y, e), r: lerp(from.r, to.r, e) };
+      applyPlate();
+    });
+  }
+  function renderScene() {
+    const a = pointA();
+    const ray = $("rayAO");
+    if (ray) { ray.setAttribute("x1", a.x.toFixed(1)); ray.setAttribute("y1", a.y.toFixed(1)); }
+    const h = $("aHandle");
+    if (h) h.setAttribute("transform", `translate(${a.x.toFixed(1)} ${a.y.toFixed(1)})`);
+    const halo = $("aHalo");
+    if (halo) { halo.setAttribute("cx", a.x.toFixed(1)); halo.setAttribute("cy", a.y.toFixed(1)); }
+    const lab = $("aLabel");
+    if (lab) { lab.setAttribute("x", (a.x + 25).toFixed(1)); lab.setAttribute("y", (a.y - 13).toFixed(1)); }
+    const sl = $("alphaRange");
+    if (sl && document.activeElement !== sl) sl.value = String(Math.round(S.alpha));
+    if (sl) sl.disabled = S.phase !== "setAlpha" || S.busy;
+    renderPreview();
+  }
+  function svgPoint(evt) {
+    const scene = $("scene");
+    const r = scene.getBoundingClientRect();
+    return { x: (evt.clientX - r.left) * 820 / r.width, y: (evt.clientY - r.top) * 580 / r.height };
+  }
+  function setupDrag() {
+    const handle = $("aHandle");
+    let dragging = false;
+    const setFromEvent = e => {
+      const p = svgPoint(e);
+      let a = Math.atan2(p.x - O.x, -(p.y - O.y)) * 180 / Math.PI;
+      S.alpha = clamp(a, 20, 70);
+      renderScene(); updateUI();
+    };
+    if (handle) {
+      handle.addEventListener("pointerdown", e => {
+        if (S.busy || S.phase !== "setAlpha") return;
+        dragging = true;
+        try { handle.setPointerCapture(e.pointerId); } catch (_) {}
+        setFromEvent(e);
+        e.preventDefault();
+      });
+    }
+    window.addEventListener("pointermove", e => { if (dragging) setFromEvent(e); });
+    window.addEventListener("pointerup", () => { dragging = false; });
+    const sl = $("alphaRange");
+    if (sl) sl.addEventListener("input", e => {
+      if (S.phase !== "setAlpha") return;
+      S.alpha = clamp(Number(e.target.value), 20, 70);
+      renderScene(); updateUI();
+    });
+  }
+
+  /* ---------- лінійка для вимірювання відрізків ---------- */
+  function buildRuler(segLenMm, footX, segY) {
+    const g = $("rulerG");
+    if (!g) return;
+    const Lpx = segLenMm * PX_PER_MM;
+    let ticks = "";
+    const n = Math.floor(segLenMm);
+    for (let mm = 0; mm <= n; mm++) {
+      const x = (footX + mm * PX_PER_MM).toFixed(1);
+      const h = mm % 10 === 0 ? 11 : (mm % 5 === 0 ? 8 : 5);
+      ticks += `<line x1="${x}" y1="${segY - 2}" x2="${x}" y2="${segY - 2 - h}" stroke="#5c4a2f" stroke-width="0.8"/>`;
+      if (mm % 10 === 0) ticks += `<text x="${x}" y="${segY - 16}" text-anchor="middle" font-family="Inter,sans-serif" font-size="9" font-weight="700" fill="#5c4a2f">${mm}</text>`;
+    }
+    g.innerHTML = `<rect x="${footX}" y="${segY - 20}" width="${Lpx.toFixed(1)}" height="18" fill="#f3e9cf" stroke="#8a6d42" stroke-width="1.2"/>` + ticks
+      + `<text x="${(footX + Lpx + 8).toFixed(1)}" y="${segY - 6}" font-family="Inter,sans-serif" font-size="10" font-weight="700" fill="#5c4a2f">мм</text>`;
+  }
+  function clearRuler() {
+    const g = $("rulerG");
+    if (g) g.innerHTML = "";
+  }
+  function drawSegment(pt, color) {
+    const g = $("drawG");
+    if (!g) return;
+    g.insertAdjacentHTML("beforeend",
+      `<line class="segPulse" x1="${O.x}" y1="${pt.y.toFixed(1)}" x2="${pt.x.toFixed(1)}" y2="${pt.y.toFixed(1)}" stroke="${color}" stroke-width="3.2"/>`
+      + `<path d="M ${O.x + 9} ${pt.y.toFixed(1)} L ${O.x + 9} ${(pt.y - 9).toFixed(1)} L ${O.x} ${(pt.y - 9).toFixed(1)}" fill="none" stroke="${color}" stroke-width="1.8"/>`);
+  }
+  function clearConstruction() {
+    const g = $("drawG");
+    if (g) g.innerHTML = "";
+    clearRuler();
+  }
+  function buildConstruction() {
+    const g = $("drawG");
+    if (!g) return;
+    const e = pointE(), b = pointB(), bp = pointBprime(), a = alphaRad();
+    const ex2 = { x: bp.x - 40 * Math.sin(a), y: bp.y + 40 * Math.cos(a) };
+    g.insertAdjacentHTML("beforeend",
+      `<line x1="${O.x}" y1="${O.y}" x2="${e.x.toFixed(1)}" y2="${e.y.toFixed(1)}" stroke="#1d4e89" stroke-width="2.4"/>`
+      + `<line x1="${O.x}" y1="${O.y}" x2="${b.x.toFixed(1)}" y2="${b.y.toFixed(1)}" stroke="#7a8a94" stroke-width="1.8" stroke-dasharray="6 5"/>`
+      + `<line x1="${e.x.toFixed(1)}" y1="${e.y.toFixed(1)}" x2="${ex2.x.toFixed(1)}" y2="${ex2.y.toFixed(1)}" stroke="#1d4e89" stroke-width="2.4"/>`
+      + `<circle cx="${e.x.toFixed(1)}" cy="${e.y.toFixed(1)}" r="4" fill="#1d4e89"/>`
+      + `<text x="${(e.x - 12).toFixed(1)}" y="${(e.y + 16).toFixed(1)}" text-anchor="end" font-family="Inter,sans-serif" font-size="12" font-weight="700" fill="#1d4e89">E</text>`
+      + `<text x="${(b.x + 10).toFixed(1)}" y="${(b.y - 8).toFixed(1)}" font-family="Inter,sans-serif" font-size="12" font-weight="700" fill="#5c727f">B</text>`);
+  }
+  function renderPreview() {
+    const g = $("previewG");
+    if (!g) return;
+    if (S.phase !== "setAlpha" && S.phase !== "markCrossings") { g.innerHTML = ""; return; }
+    const e = pointE(), bp = pointBprime(), a = alphaRad();
+    const d = { x: -Math.sin(a), y: Math.cos(a) };
+    const ex2 = { x: bp.x + 45 * d.x, y: bp.y + 45 * d.y };
+    g.innerHTML = `<line x1="${O.x}" y1="${O.y}" x2="${e.x.toFixed(1)}" y2="${e.y.toFixed(1)}" stroke="#7fd4ff" stroke-width="2.2" stroke-dasharray="6 5" opacity=".85"/>`
+      + `<line x1="${e.x.toFixed(1)}" y1="${e.y.toFixed(1)}" x2="${ex2.x.toFixed(1)}" y2="${ex2.y.toFixed(1)}" stroke="#7fd4ff" stroke-width="2.2" stroke-dasharray="5 5" opacity=".65"/>`;
+  }
+
+  /* ---------- горизонтальна лупа-лінійка ---------- */
+  function renderLens() {
+    const el = $("lensG");
+    if (!el) return;
+    const isA = S.phase === "measureA";
+    const show = (isA || S.phase === "measureB") && !S.busy;
+    el.style.display = show ? "" : "none";
+    if (!show) return;
+    const lenMm = isA ? R_MM * Math.sin(alphaRad()) : R_MM * Math.sin(gammaRad());
+    const x0 = 22, x1 = 202, scale = (x1 - x0) / 40;
+    const xm = x0 + lenMm * scale;
+    let ticks = "";
+    for (let mm = 0; mm <= 40; mm++) {
+      const x = (x0 + mm * scale).toFixed(1);
+      const h = mm % 10 === 0 ? 16 : (mm % 5 === 0 ? 11 : 7);
+      const w = mm % 10 === 0 ? 1.4 : (mm % 5 === 0 ? 1 : 0.7);
+      ticks += `<line x1="${x}" y1="82" x2="${x}" y2="${82 - h}" stroke="#5c4a2f" stroke-width="${w}"/>`;
+      if (mm % 5 === 0) ticks += `<text x="${x}" y="98" text-anchor="middle" font-family="Inter,sans-serif" font-size="11" font-weight="700" fill="#5c4a2f">${mm}</text>`;
+    }
+    el.innerHTML = `<rect width="224" height="148" rx="16" fill="#eef8fc" stroke="#5fd7f5" stroke-width="2.5"/>`
+      + `<text x="112" y="22" text-anchor="middle" font-family="Inter,sans-serif" font-size="14" font-weight="700" fill="#2b5060">${isA ? "Відрізок a, мм" : "Відрізок b, мм"}</text>`
+      + `<path d="M ${xm - 9} 38 L ${xm + 9} 38 L ${xm} 52 Z" fill="#d23c22"/>`
+      + `<line x1="${xm.toFixed(1)}" y1="52" x2="${xm.toFixed(1)}" y2="88" stroke="#d23c22" stroke-width="3"/>`
+      + `<text x="${(xm + 12).toFixed(1)}" y="50" font-family="Inter,sans-serif" font-size="14" font-weight="700" fill="#d23c22">${isA ? "a" : "b"}</text>`
+      + `<rect x="${x0}" y="52" width="${x1 - x0}" height="30" fill="#f3e9cf" stroke="#8a6d42" stroke-width="1.5"/>`
+      + ticks
+      + `<line x1="${x0}" y1="112" x2="${xm.toFixed(1)}" y2="112" stroke="#e05252" stroke-width="3.5"/>`
+      + `<line x1="${x0}" y1="105" x2="${x0}" y2="119" stroke="#e05252" stroke-width="2.5"/>`
+      + `<line x1="${xm.toFixed(1)}" y1="105" x2="${xm.toFixed(1)}" y2="119" stroke="#e05252" stroke-width="2.5"/>`
+      + `<text x="112" y="134" text-anchor="middle" font-family="Inter,sans-serif" font-size="11" fill="#2b5060">ціна поділки: 1 мм</text>`;
+  }
+
+  /* ---------- текст кроків ---------- */
+  function taskInfo() {
+    switch (S.phase) {
+      case "prepOutline": return { label: "Розмістіть призму", hint: "Клацніть по скляній призмі праворуч — вона ляже на контур і залишиться на ньому.", status: ["ready", "Розмістіть призму"] };
+      case "prepO": return { label: "Позначте точку O", hint: "Клацніть по середині верхньої грані контуру — там буде точка O, перпендикуляр k і коло радіусом 4 см.", status: ["ready", "Позначте точку O"] };
+      case "setAlpha": {
+        const t = S.targets[S.trial - 1];
+        const d = S.alpha - t;
+        const dirHint = Math.abs(d) <= 2 ? "Кут установлено — натисніть «ОК»."
+          : (d > 0 ? "Кут зависокий — посуньте точку A ліворуч уздовж кола (кут зменшиться)."
+                   : "Кут замалий — посуньте точку A праворуч уздовж кола (кут збільшиться).");
+        return { label: `Дослід ${S.trial}: кут падіння ${t}°`, hint: `Тягніть точку A уздовж кола або повзунок у панелі, щоб промінь AO проходив під кутом ${t}° до перпендикуляра k. ${dirHint}`, status: ["ready", `Установіть ${t}°`] };
+      }
+      case "markCrossings": return { label: `Дослід ${S.trial}: позначте точки перетину`, hint: "Клацніть по чотирьох підсвічених точках: де промінь перетинає коло (A), де входить у призму (O), де виходить із призми (E) і де знову перетинає коло (B′).", status: ["ready", "Позначте точки"] };
+      case "removePlate": return { label: `Дослід ${S.trial}: заберіть пластинку`, hint: "Клацніть по пластинці, щоб забрати її з контуру й побачити побудову заломленого променя.", status: ["ready", "Заберіть пластинку"] };
+      case "measureA": return { label: `Дослід ${S.trial}: виміряйте відрізок a`, hint: "За лінійкою на схемі виміряйте відстань від точки A до перпендикуляра k (виділено червоним) і введіть її в міліметрах.", status: ["measure", "Виміряйте a"] };
+      case "measureB": return { label: `Дослід ${S.trial}: виміряйте відрізок b`, hint: "Тепер виміряйте за лінійкою відстань від точки B (продовження заломленого променя до кола) до перпендикуляра k (виділено синім) і введіть її в міліметрах.", status: ["measure", "Виміряйте b"] };
+      case "computeN": return { label: `Дослід ${S.trial}: обчисліть показник заломлення n`, hint: "Обчисліть відносний показник заломлення скла: n = a / b. Введіть результат.", status: ["measure", "Обчисліть n"] };
+      default: return { label: "Готово", hint: "Дослід завершено. Порівняйте значення n у таблиці та натисніть «Новий дослід».", status: ["correct", "Готово"] };
+    }
+  }
+  function activeStep() {
+    if (S.phase === "done") return 5;
+    if (S.phase === "prepOutline" || S.phase === "prepO") return 1;
+    if (S.phase === "setAlpha") return 2;
+    if (S.phase === "markCrossings" || S.phase === "removePlate") return 3;
+    if (S.phase === "measureA" || S.phase === "measureB") return 4;
+    return 5;
+  }
+  function renderTable() {
+    for (let i = 1; i <= 3; i++) {
+      const a = $("a" + i), b = $("b" + i), n = $("n" + i);
+      if (a) a.textContent = S.vals["a" + i] != null ? fmtTrim(S.vals["a" + i], 0) : "—";
+      if (b) b.textContent = S.vals["b" + i] != null ? fmtTrim(S.vals["b" + i], 0) : "—";
+      if (n) n.textContent = S.vals["n" + i] != null ? fmtTrim(S.vals["n" + i], 2) : "—";
+    }
+  }
+  function updateUI() {
+    const t = taskInfo();
+    const step = activeStep();
+    document.querySelectorAll("#steps li").forEach(li => {
+      const n = Number(li.dataset.step);
+      li.classList.toggle("active", S.phase !== "done" && n === step);
+      li.classList.toggle("done", n < step || S.phase === "done");
+    });
+    $("stepTag").textContent = `крок ${step} з 5`;
+    $("taskLabel").textContent = t.label;
+    $("taskHint").textContent = t.hint;
+    $("statusChip").className = "status " + (S.busy ? "busy" : t.status[0]);
+    $("statusText").textContent = S.busy ? "Зачекайте…" : t.status[1];
+    if (S.phase !== lastKey) {
+      lastKey = S.phase;
+      const inp0 = $("mainInput"); if (inp0) inp0.value = "";
+    }
+    const isMeas = ["measureA", "measureB", "computeN"].includes(S.phase);
+    $("mainUnit").textContent = S.phase === "measureA" || S.phase === "measureB" ? "мм" : (S.phase === "computeN" ? "—" : "—");
+    const inp = $("mainInput");
+    inp.disabled = !isMeas || S.busy;
+    $("mainBox").classList.toggle("locked", !(isMeas && !S.busy));
+    $("mainBox").classList.toggle("awaiting", isMeas && !S.busy);
+    let btnOk = false;
+    if (!S.busy && S.phase !== "done") {
+      if (S.phase === "setAlpha") btnOk = Math.abs(S.alpha - S.targets[S.trial - 1]) <= 2;
+      else if (isMeas) btnOk = true;
+    }
+    $("mainBtn").disabled = !btnOk;
+    const live = (id, on) => { const el = $(id); if (el) el.classList.toggle("live", !S.busy && on); };
+    live("plateG", ["prepOutline", "removePlate"].includes(S.phase));
+    live("aHandle", S.phase === "setAlpha");
+    const ot = $("oTarget");
+    if (ot) ot.style.display = S.phase === "prepO" ? "" : "none";
+    const showRay = !["prepOutline", "prepO"].includes(S.phase);
+    const ray = $("rayAO"), al = $("aLabel"), ah = $("aHandle"), ahd = $("aHandleDot"), halo = $("aHalo");
+    [ray, al, ah, ahd, halo].forEach(el => { if (el) el.style.opacity = showRay ? "1" : "0"; });
+    const sl = $("alphaRange");
+    if (sl) sl.disabled = S.phase !== "setAlpha" || S.busy;
+    renderTable();
+    renderLens();
+  }
+  async function runBusy(text, fn) {
+    S.busy = true; updateUI(); setFeedback("", text);
+    try { await fn(); } finally { S.busy = false; updateUI(); }
+  }
+
+  /* ---------- дії ---------- */
+  async function doPrepOutline() {
+    if (S.busy || S.phase !== "prepOutline") return;
+    await runBusy("Розміщуємо призму на контурі…", async () => {
+      await movePlate(PLATE_ON, 900);
+      S.plateOn = true;
+      S.phase = "prepO";
+    });
+    setFeedback("success", "Призму розміщено на контурі. Тепер позначте точку O на її верхній грані (клацніть по підсвіченій точці).");
+  }
+  async function doPrepO() {
+    if (S.busy || S.phase !== "prepO") return;
+    await runBusy("Будуємо коло та перпендикуляр…", async () => {
+      const c = $("drawCircle");
+      if (c) {
+        c.setAttribute("opacity", "1");
+        c.setAttribute("stroke-dasharray", "1106");
+        await tween(850, e => c.setAttribute("stroke-dashoffset", String(1106 * (1 - e))));
+        c.removeAttribute("stroke-dasharray"); c.removeAttribute("stroke-dashoffset");
+      }
+      ["oDot", "oLabel", "kLabel", "normalLine"].forEach(id => { const el = $(id); if (el) el.setAttribute("opacity", "1"); });
+      S.phase = "setAlpha";
+    });
+    setFeedback("success", "Точку O, перпендикуляр k і коло радіусом 4 см побудовано. Тепер задайте кут падіння променя AO.");
+  }
+  function enterMarkCrossings() {
+    const a = pointA(), e = pointE(), bp = pointBprime();
+    const pts = { st1: a, st2: { x: O.x, y: O.y }, st3: e, st4: bp };
+    Object.entries(pts).forEach(([id, pt]) => {
+      const el = $(id);
+      if (el) { el.setAttribute("cx", pt.x.toFixed(1)); el.setAttribute("cy", pt.y.toFixed(1)); el.style.display = ""; }
+    });
+    const tg = $("markTargets");
+    if (tg) { tg.setAttribute("opacity", "1"); tg.style.pointerEvents = "auto"; }
+    S.crossMarked = { a: false, o: false, e: false, b: false };
+    S.phase = "markCrossings";
+  }
+  function clickCrossing(key, el) {
+    if (S.busy || S.phase !== "markCrossings" || !S.crossMarked || S.crossMarked[key]) return;
+    S.crossMarked[key] = true;
+    const cx = Number(el.getAttribute("cx")), cy = Number(el.getAttribute("cy"));
+    el.style.display = "none";
+    const g = $("drawG");
+    const labels = { e: "E", b: "B′" };
+    if (g) g.insertAdjacentHTML("beforeend",
+      `<circle cx="${cx}" cy="${cy}" r="5" fill="#243b8f"/>`
+      + (labels[key] ? `<text x="${(cx + 10).toFixed(1)}" y="${(cy + 5).toFixed(1)}" font-family="Inter,sans-serif" font-size="12" font-weight="700" fill="#243b8f">${labels[key]}</text>` : ""));
+    if (Object.values(S.crossMarked).every(Boolean)) {
+      S.phase = "removePlate";
+      const tg = $("markTargets");
+      if (tg) { tg.setAttribute("opacity", "0"); tg.style.pointerEvents = "none"; }
+      setFeedback("success", "Усі точки позначено: A, O, E і B′. Тепер заберіть призму (клацніть по ній) і виконайте вимірювання лінійкою.");
+      updateUI();
+    }
+  }
+  async function doRemovePlate() {
+    if (S.busy || S.phase !== "removePlate") return;
+    await runBusy("Забираємо пластинку…", async () => {
+      await movePlate(PLATE_PARK, 900);
+      S.plateOn = false;
+      buildConstruction();
+      const a = pointA();
+      drawSegment(a, "#e05252");
+      buildRuler(R_MM * Math.sin(alphaRad()), O.x, a.y);
+      S.phase = "measureA";
+    });
+    setFeedback("success", "Пластинку забрано: показано заломлений промінь OE та його продовження OB до кола. Виміряйте відрізок a за лінійкою.");
+  }
+
+  /* ---------- перевірка ---------- */
+  function finishAll() {
+    S.phase = "done";
+    const v = S.vals;
+    const avg = (v.n1 + v.n2 + v.n3) / 3;
+    const rows = [1, 2, 3].map(i => `№${i}: a = ${fmtTrim(v["a" + i], 0)} мм, b = ${fmtTrim(v["b" + i], 0)} мм, n = ${fmtTrim(v["n" + i], 2)}`).join("; ");
+    $("resultText").innerHTML =
+      `Результати дослідів: ${rows}.<br>` +
+      `Середнє значення відносного показника заломлення скла: <b>n ≈ ${fmtTrim(avg, 2)}</b>.<br>` +
+      `<span style="opacity:.85">Висновок: відносний показник заломлення скла відносно повітря становить приблизно ${fmtTrim(avg, 2)} і не залежить від кута падіння (усі три досліди дали близькі значення). Похибки виникають через неточність візування точки M крізь скло, товщину олівця та зчитування лінійки.</span>`;
+    $("resultCard").classList.remove("hidden");
+    $("doneCount").textContent = String(Number($("doneCount").textContent || "0") + 1);
+    updateUI();
+  }
+  function resetDrawingForNextTrial() {
+    clearConstruction();
+    ["oDot", "oLabel", "kLabel", "normalLine", "drawCircle"].forEach(id => { const el = $(id); if (el) el.setAttribute("opacity", "0"); });
+    const c = $("drawCircle");
+    if (c) c.removeAttribute("stroke-dashoffset");
+    const pv = $("previewG");
+    if (pv) pv.innerHTML = "";
+    const tg = $("markTargets");
+    if (tg) { tg.setAttribute("opacity", "0"); tg.style.pointerEvents = "none"; }
+  }
+  async function checkAnswer() {
+    if (S.busy || S.phase === "done") return;
+    if (S.phase === "setAlpha") {
+      const t = S.targets[S.trial - 1];
+      if (Math.abs(S.alpha - t) > 2) {
+        wrong(S.alpha > t
+          ? "Кут ще зависокий: посуньте точку A ліворуч уздовж кола (кут зменшиться)."
+          : "Кут ще замалий: посуньте точку A праворуч уздовж кола (кут збільшиться).");
+        return;
+      }
+      enterMarkCrossings();
+      setFeedback("success", `Промінь AO напрямлено під кутом ${fmtTrim(S.alpha, 0)}° до перпендикуляра. Тепер позначте чотири точки: перетин кола (A), вхід у призму (O), вихід із призми (E) і повторний перетин кола (B′).`);
+      updateUI(); return;
+    }
+    if (S.phase === "measureA" || S.phase === "measureB" || S.phase === "computeN") {
+      const inp = $("mainInput");
+      const v = parseNum(inp.value);
+      if (!Number.isFinite(v)) { wrong("Введіть число (можна з комою)."); return; }
+      if (S.phase === "measureA") {
+        const aTrue = R_MM * Math.sin(alphaRad());
+        if (Math.abs(v - aTrue) > 1.6) { wrong("Неправильно. Прочитайте ще раз довжину відрізка a за лінійкою на схемі."); return; }
+        S.vals["a" + S.trial] = Math.round(v);
+        clearRuler();
+        const g = $("drawG");
+        if (g) { const seg = g.querySelector(".segPulse"); if (seg) seg.remove(); }
+        const b = pointB();
+        drawSegment(b, "#3d7bd6");
+        buildRuler(R_MM * Math.sin(gammaRad()), O.x, b.y);
+        S.phase = "measureB";
+        setFeedback("success", `a = ${fmtTrim(v, 0)} мм — записано. Тепер виміряйте відрізок b.`);
+        updateUI(); return;
+      }
+      if (S.phase === "measureB") {
+        const bTrue = R_MM * Math.sin(gammaRad());
+        if (Math.abs(v - bTrue) > 1.6) { wrong("Неправильно. Прочитайте ще раз довжину відрізка b за лінійкою на схемі."); return; }
+        S.vals["b" + S.trial] = Math.round(v);
+        clearRuler();
+        const g = $("drawG");
+        if (g) { const seg = g.querySelector(".segPulse"); if (seg) seg.remove(); }
+        S.phase = "computeN";
+        setFeedback("success", `b = ${fmtTrim(v, 0)} мм — записано. Обчисліть n = a / b за вашими вимірюваннями.`);
+        updateUI(); return;
+      }
+      // computeN
+      const aEnt = S.vals["a" + S.trial], bEnt = S.vals["b" + S.trial];
+      const consistent = aEnt != null && bEnt ? Math.abs(v - aEnt / bEnt) <= 0.05 : false;
+      if (Math.abs(v - N_TRUE) > 0.08 && !consistent) { wrong("Неправильно. Обчисліть n = a / b за записаними значеннями відрізків."); return; }
+      S.vals["n" + S.trial] = Math.round(v * 100) / 100;
+      const finished = S.trial;
+      if (S.trial >= 3) {
+        setFeedback("success", `n = ${fmtTrim(v, 2)} — записано. Усі досліди виконано.`);
+        finishAll();
+        return;
+      }
+      S.trial += 1;
+      resetDrawingForNextTrial();
+      S.phase = "prepOutline";
+      setFeedback("success", `n = ${fmtTrim(v, 2)} — записано (дослід ${finished}). Готуємо наступний дослід: спочатку розмістіть призму на контурі.`);
+      updateUI(); return;
+    }
+  }
+
+  /* ---------- події ---------- */
+  function onActivate(el, fn) {
+    if (!el) return;
+    el.addEventListener("click", fn);
+    el.addEventListener("keydown", e => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); }
+    });
+  }
+  onActivate($("plateG"), () => {
+    if (S.phase === "prepOutline") doPrepOutline();
+    else if (S.phase === "removePlate") doRemovePlate();
+  });
+  onActivate($("oTarget"), doPrepO);
+  [["st1", "a"], ["st2", "o"], ["st3", "e"], ["st4", "b"]].forEach(([id, key]) => {
+    onActivate($(id), () => clickCrossing(key, $(id)));
+  });
+  $("mainBtn").addEventListener("click", checkAnswer);
+  $("mainInput").addEventListener("input", e => { e.target.value = cleanInput(e.target.value); });
+  $("mainInput").addEventListener("keydown", e => { if (e.key === "Enter" && !$("mainBtn").disabled) checkAnswer(); });
+  $("resetBtn").addEventListener("click", () => location.reload());
+  const nr = $("newRunBtn");
+  if (nr) nr.addEventListener("click", () => location.reload());
+  setupDrag();
+
+  applyPlate();
+  renderScene();
+  updateUI();
+})();
+
+</script>
+</body>
+</html>

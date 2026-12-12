@@ -1,0 +1,1392 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Терези — онлайн-симулятор зважування</title>
+<style>
+  :root{
+    --bg0:#0a1016; --bg1:#0f1821;
+    --card:rgba(255,255,255,.045);
+    --brd:rgba(255,255,255,.085);
+    --text:#e9eff4; --muted:#93a3b2;
+    --brass:#d9b25e; --brass2:#f3dd9c; --brass-dark:#8a6a26;
+    --green:#7fd8a8; --red:#e5857a; --blue:#83b9e8;
+    --shadow:0 22px 54px rgba(0,0,0,.45);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    min-height:100vh;
+    color:var(--text);
+    font-family:"Inter","Segoe UI",Roboto,system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+    background:
+      radial-gradient(1100px 640px at 16% -12%, #24333f 0%, transparent 62%),
+      radial-gradient(900px 620px at 102% 4%, #1a2a36 0%, transparent 58%),
+      linear-gradient(160deg,#0b1218,#0e1720 48%,#091016);
+    background-attachment:fixed;
+    -webkit-font-smoothing:antialiased;
+  }
+  body::after{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+    background-image:radial-gradient(rgba(255,255,255,.035) 1px, transparent 1px);
+    background-size:26px 26px;
+    mask-image:radial-gradient(ellipse at 50% 20%, #000 0%, transparent 72%);
+  }
+  .wrap{position:relative;z-index:1;max-width:1300px;margin:0 auto;padding:26px clamp(14px,3vw,34px) 44px}
+
+  /* ---------- header ---------- */
+  .top{display:flex;justify-content:space-between;align-items:flex-end;gap:22px;flex-wrap:wrap;margin-bottom:20px}
+  .eyebrow{display:flex;align-items:center;gap:9px;font-size:10.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--brass);font-weight:650}
+  .eyebrow::before{content:"";width:24px;height:1px;background:linear-gradient(90deg,transparent,var(--brass))}
+  h1{margin:7px 0 0;font-size:clamp(22px,2.7vw,34px);font-weight:650;letter-spacing:-.025em;line-height:1.14}
+  h1 span{color:var(--brass2)}
+  .sub{margin-top:8px;max-width:640px;color:var(--muted);font-size:13.5px;line-height:1.55}
+  .top-actions{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+
+  .btn{
+    appearance:none;border:1px solid var(--brd);background:rgba(255,255,255,.05);
+    color:var(--text);padding:10px 16px;border-radius:11px;font:inherit;font-size:13px;font-weight:560;
+    cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    transition:transform .16s ease,background .16s ease,border-color .16s ease,box-shadow .16s ease;
+    white-space:nowrap;
+  }
+  .btn:hover{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.19);transform:translateY(-1px)}
+  .btn:active{transform:translateY(0) scale(.99)}
+  .btn.primary{
+    background:linear-gradient(180deg,#f4dc97,#cca443);color:#251b05;border-color:#a9862f;
+    font-weight:680;box-shadow:0 10px 26px rgba(201,159,63,.22),inset 0 1px 0 rgba(255,255,255,.5);
+  }
+  .btn.primary:hover{background:linear-gradient(180deg,#ffe7a8,#d6ad4b);box-shadow:0 12px 30px rgba(201,159,63,.3),inset 0 1px 0 rgba(255,255,255,.55)}
+  .btn .ico{width:16px;height:16px;flex:0 0 auto}
+  .icon-btn{
+    width:40px;height:40px;padding:0;border-radius:11px;border:1px solid var(--brd);
+    background:rgba(255,255,255,.05);color:#cbd6df;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;
+    transition:background .16s ease,border-color .16s ease,color .16s ease;
+  }
+  .icon-btn:hover{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.19);color:#fff}
+  .icon-btn svg{width:18px;height:18px}
+  .icon-btn .slash{display:none}
+  .icon-btn.muted .wave{display:none}
+  .icon-btn.muted .slash{display:block}
+
+  /* ---------- layout ---------- */
+  .layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(350px,.82fr);gap:20px;align-items:start}
+  .card{
+    background:linear-gradient(180deg,rgba(255,255,255,.057),rgba(255,255,255,.026));
+    border:1px solid var(--brd);border-radius:20px;box-shadow:var(--shadow);
+    backdrop-filter:blur(6px);
+  }
+  .pad{padding:18px 18px 19px}
+  .card h2{margin:0;font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);font-weight:660}
+  .card-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+
+  /* ---------- stage ---------- */
+  .stage{padding:14px 16px 8px;position:relative;overflow:hidden}
+  .stage::before{
+    content:"";position:absolute;inset:5% 8% 12%;border-radius:50%;
+    background:radial-gradient(ellipse at 50% 45%,rgba(115,160,190,.13),transparent 68%);
+    pointer-events:none;
+  }
+  .stage-head{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:2px}
+  .stage-tools{display:flex;gap:8px;align-items:center}
+  .stage-tools .btn{padding:8px 13px;font-size:12px}
+  .status{
+    display:inline-flex;align-items:center;gap:9px;font-size:12px;font-weight:620;letter-spacing:.02em;
+    padding:7px 12px;border-radius:999px;color:#cbd6df;
+    background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.075);
+    transition:color .25s ease,border-color .25s ease,background .25s ease;
+  }
+  .status .dot{width:8px;height:8px;border-radius:50%;background:#93a3b2;box-shadow:0 0 0 4px rgba(147,163,178,.08);transition:all .25s ease}
+  .status.balanced{color:#c6f5de;border-color:rgba(127,216,168,.34);background:rgba(127,216,168,.09)}
+  .status.balanced .dot{background:var(--green);box-shadow:0 0 0 4px rgba(127,216,168,.12),0 0 14px rgba(127,216,168,.75)}
+  .status.right{color:#ffe2b8;border-color:rgba(217,178,94,.28);background:rgba(217,178,94,.07)}
+  .status.right .dot{background:var(--brass)}
+  .status.left{color:#c9e6ff;border-color:rgba(131,185,232,.26);background:rgba(131,185,232,.07)}
+  .status.left .dot{background:var(--blue)}
+
+  .scene-wrap{position:relative;z-index:1}
+  .scene{display:block;width:100%;height:auto;user-select:none}
+  .scene text{user-select:none}
+  .stage-foot{
+    position:relative;z-index:2;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;
+    padding:2px 6px 8px;color:#7d8d9c;font-size:11.5px;line-height:1.5;
+  }
+  .stage-foot b{color:#aebbc7;font-weight:600}
+
+  /* svg interactions */
+  .pan-weight{cursor:pointer;transition:filter .15s ease}
+  .pan-weight:hover{filter:brightness(1.22) drop-shadow(0 0 5px rgba(243,221,156,.4))}
+  .drop-ring{opacity:0;transition:opacity .15s ease}
+  body.dragging .drop-ring{opacity:.32}
+  body.dragging .pan.hot .drop-ring{opacity:.95}
+  body.dragging .pan.hot .dish-rim{stroke:#f3dd9c}
+  #dialGroup{transition:filter .35s ease}
+  #dialGroup.balanced{filter:drop-shadow(0 0 9px rgba(127,216,168,.65))}
+  #dialGroup.balanced .dial-band{stroke:#7fd8a8}
+  #dialGroup.balanced .zero-tick{stroke:#7fd8a8}
+  .pan .dish-shine{opacity:.5}
+  #lockKnob{cursor:pointer;outline:none}
+  #lockKnob .knob-halo{transition:opacity .18s ease}
+  #lockKnob:hover .knob-halo,#lockKnob:focus-visible .knob-halo{opacity:.45}
+  #lockStripe{transform-box:fill-box;transform-origin:center;transition:transform .28s cubic-bezier(.2,.8,.3,1)}
+  #lockKnob.locked #lockStripe{filter:drop-shadow(0 0 4px rgba(243,221,156,.55))}
+  .status.locked{color:#f2ddab;border-color:rgba(217,178,94,.32);background:rgba(217,178,94,.08)}
+  .status.locked .dot{background:var(--brass);box-shadow:0 0 0 4px rgba(217,178,94,.12)}
+  .object-pop{animation:objPop .38s cubic-bezier(.2,.9,.3,1.3)}
+  @keyframes objPop{0%{transform:translateY(-16px);opacity:0}100%{transform:translateY(0);opacity:1}}
+
+  /* ---------- right panel ---------- */
+  .panel{display:flex;flex-direction:column;gap:16px;min-width:0}
+  .select-wrap{position:relative;flex:1;min-width:0}
+  .select-wrap::after{
+    content:"";position:absolute;right:13px;top:50%;width:7px;height:7px;pointer-events:none;
+    border-right:1.6px solid #a9b6c2;border-bottom:1.6px solid #a9b6c2;transform:translateY(-70%) rotate(45deg);
+  }
+  select{
+    appearance:none;-webkit-appearance:none;width:100%;padding:11px 38px 11px 13px;font:inherit;font-size:13.5px;
+    color:var(--text);background:#121b23;border:1px solid var(--brd);border-radius:11px;cursor:pointer;
+    transition:border-color .16s ease,background .16s ease;
+  }
+  select:hover{border-color:rgba(255,255,255,.18)}
+  select:focus{outline:none;border-color:rgba(217,178,94,.6);box-shadow:0 0 0 3px rgba(217,178,94,.13)}
+  option{background:#121b23;color:var(--text)}
+  .sample-row{display:flex;gap:8px;margin-top:12px}
+  .sample-meta{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:13px;padding-top:12px;border-top:1px dashed rgba(255,255,255,.09);font-size:12px;color:var(--muted)}
+  .mass-chip{display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border-radius:7px;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.07);color:#c4d0da;font-variant-numeric:tabular-nums}
+  .mass-chip b{color:var(--brass2);font-weight:650}
+
+  /* result */
+  .result{overflow:hidden;position:relative;transition:border-color .35s ease,box-shadow .35s ease}
+  .result.balanced{border-color:rgba(127,216,168,.34);box-shadow:var(--shadow),inset 0 0 50px rgba(127,216,168,.045)}
+  .result .precision{font-size:10px;letter-spacing:.08em;color:#7d8d9c;text-transform:uppercase;white-space:nowrap}
+  .readout{display:flex;align-items:baseline;gap:10px;margin:15px 0 6px;min-height:52px;flex-wrap:wrap}
+  .readout b{font-size:clamp(30px,3.3vw,40px);font-weight:660;letter-spacing:-.035em;line-height:1;font-variant-numeric:tabular-nums}
+  .readout .unit{font-size:15px;color:var(--muted);font-weight:500}
+  .readout .cap{font-size:11.5px;color:#7d8d9c;letter-spacing:.04em}
+  .result.balanced .readout b{background:linear-gradient(180deg,#e2fff0,#7fd8a8);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .result-state{font-size:12.5px;color:#aebbc7;line-height:1.5;min-height:19px}
+  .result-state.ok{color:#9fe9c5}
+  .totals{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:13px 0 0}
+  .total-cell{padding:9px 11px;border-radius:10px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.06)}
+  .total-cell span{display:block;font-size:10px;letter-spacing:.09em;text-transform:uppercase;color:#7d8d9c;margin-bottom:4px}
+  .total-cell b{font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;color:#dfe8ef}
+  .total-cell small{font-size:10.5px;color:#7d8d9c;font-weight:400}
+  .placed-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:13px}
+  .placed-head span{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#7d8d9c}
+  .link{appearance:none;background:none;border:0;color:#c9b27a;font:inherit;font-size:11.5px;cursor:pointer;padding:2px;border-radius:4px}
+  .link:hover{color:#f3dd9c;text-decoration:underline}
+  .placed{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px;min-height:24px}
+  .empty{font-size:11.5px;color:#66757f;font-style:italic;padding:4px 0}
+  .tag{
+    appearance:none;font:inherit;font-size:11px;font-weight:560;font-variant-numeric:tabular-nums;
+    display:inline-flex;align-items:center;gap:5px;padding:4px 7px;border-radius:7px;cursor:pointer;
+    color:#e9d9ab;background:rgba(217,178,94,.11);border:1px solid rgba(217,178,94,.24);
+    transition:background .14s ease,border-color .14s ease;
+  }
+  .tag .x{color:#b79a55;font-size:12px;line-height:1}
+  .tag:hover{background:rgba(217,178,94,.2);border-color:rgba(243,221,156,.45)}
+  .tag.mg{color:#d3e2ee;background:rgba(180,205,225,.09);border-color:rgba(180,205,225,.2)}
+  .tag.mg .x{color:#8fa5b7}
+  .tag.left{box-shadow:inset 2px 0 0 rgba(131,185,232,.6)}
+  .hint-row{margin-top:10px;display:flex;align-items:flex-start;gap:9px;flex-wrap:wrap}
+  .hint-text{display:none;font-size:11.5px;line-height:1.5;color:#b9c7d2;padding:7px 10px;border-radius:8px;background:rgba(131,185,232,.07);border:1px solid rgba(131,185,232,.16);flex:1;min-width:180px}
+  .hint-text.show{display:block}
+  .hint-text b{color:#dcebf7}
+
+  /* weight set */
+  .wset-section + .wset-section{margin-top:15px;padding-top:14px;border-top:1px dashed rgba(255,255,255,.08)}
+  .wset-label{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:9px;font-size:11px;color:#9babb8;letter-spacing:.06em}
+  .wset-label em{font-style:normal;font-size:10.5px;color:#6f808d}
+  .wgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:7px}
+  .wbtn{
+    appearance:none;position:relative;display:flex;flex-direction:column;align-items:center;gap:5px;
+    padding:10px 5px 8px;border-radius:11px;font:inherit;cursor:pointer;
+    color:#f1e5c6;border:1px solid rgba(217,178,94,.22);
+    background:linear-gradient(180deg,rgba(217,178,94,.13),rgba(217,178,94,.035));
+    transition:transform .15s ease,border-color .15s ease,box-shadow .15s ease,opacity .15s ease;
+  }
+  .wbtn:hover{transform:translateY(-2px);border-color:rgba(243,221,156,.55);box-shadow:0 9px 18px rgba(0,0,0,.3)}
+  .wbtn:active{transform:translateY(0) scale(.98)}
+  .wbtn .wicon{
+    height:42px;display:flex;align-items:flex-end;justify-content:center;pointer-events:none;
+  }
+  .wbtn .wimg{
+    display:block;width:var(--wsize,24px);height:var(--wsize,24px);
+    background:
+      linear-gradient(148deg,rgba(255,255,255,.8),rgba(255,255,255,0) 44%),
+      linear-gradient(160deg,#fff3bb 0%,#e9c76f 28%,#bf9336 55%,#efd287 78%,#8a6418 100%);
+    -webkit-mask:url("images/weight.svg") center/contain no-repeat;
+    mask:url("images/weight.svg") center/contain no-repeat;
+    filter:drop-shadow(0 1.5px 1.5px rgba(0,0,0,.55));
+    transition:transform .15s ease,filter .15s ease;
+  }
+  .wbtn .alu{
+    display:block;width:var(--asize,20px);height:var(--asize,20px);border-radius:3px;
+    background:
+      linear-gradient(145deg,rgba(255,255,255,.92),rgba(255,255,255,0) 46%),
+      linear-gradient(160deg,#edf3f8 0%,#cbd7e1 36%,#9cadbb 62%,#e6eef4 100%);
+    border:1px solid #7d909f;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1.5px 0 rgba(68,86,100,.5),0 2px 4px rgba(0,0,0,.35);
+    transition:transform .15s ease;
+  }
+  .wbtn:hover .alu{transform:scale(1.07)}
+  .wbtn:hover .wimg{transform:scale(1.07)}
+  .wbtn.mg{color:#e2edf5;border-color:rgba(180,205,225,.18);background:linear-gradient(180deg,rgba(180,205,225,.11),rgba(180,205,225,.025))}
+  .wbtn.mg:hover{border-color:rgba(210,232,248,.5)}
+  .wbtn .val{font-size:12px;font-weight:650;font-variant-numeric:tabular-nums;line-height:1}
+  .wbtn .left-count{position:absolute;top:5px;right:7px;font-size:9px;color:#9b8b5f;font-weight:500}
+  .wbtn.mg .left-count{color:#7f93a3}
+  .wbtn:disabled{opacity:.27;cursor:not-allowed;transform:none;filter:saturate(.25);box-shadow:none}
+  .wbtn:disabled .wimg{transform:none}
+  .wbtn.placed-flash{animation:flash .32s ease}
+  @keyframes flash{0%{box-shadow:0 0 0 0 rgba(243,221,156,.5)}100%{box-shadow:0 0 0 10px rgba(243,221,156,0)}}
+
+  .wset-note{margin:12px 0 0;font-size:11px;line-height:1.5;color:#6f808d}
+
+  /* rules */
+  details.rules{padding:0;overflow:hidden}
+  details.rules summary{
+    list-style:none;cursor:pointer;padding:15px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;
+    font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:660;
+  }
+  details.rules summary::-webkit-details-marker{display:none}
+  details.rules summary .chev{width:9px;height:9px;border-right:1.6px solid #8f9eab;border-bottom:1.6px solid #8f9eab;transform:rotate(45deg);transition:transform .2s ease;margin-right:3px}
+  details.rules[open] summary .chev{transform:rotate(-135deg)}
+  .rules-body{padding:0 18px 16px;font-size:12px;color:#a9b7c3;line-height:1.6}
+  .rules-body ol{margin:2px 0 10px;padding-left:19px}
+  .rules-body li{margin-bottom:5px}
+  .rules-body b{color:#dbe5ec;font-weight:600}
+  .rules-body .formula{
+    margin-top:9px;padding:9px 11px;border-radius:9px;background:rgba(255,255,255,.04);
+    border:1px solid rgba(255,255,255,.07);font-size:11.5px;color:#c2d0da;
+  }
+  .rules-body .formula code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#f0d795;font-size:11.5px}
+  .footer-note{margin:4px 2px 0;font-size:10.5px;color:#5f707d;line-height:1.5}
+
+  @media (max-width:1000px){
+    .layout{grid-template-columns:1fr}
+    .panel{display:grid;grid-template-columns:1fr 1fr;align-items:start}
+    .panel .result,.panel .weights-card,.panel .rules{grid-column:span 1}
+    .panel .weights-card{grid-column:1 / -1}
+    .panel .rules{grid-column:1 / -1}
+    .panel > .footer-note{grid-column:1 / -1}
+  }
+  @media (max-width:640px){
+    .wrap{padding-top:18px}
+    .panel{display:flex}
+    .top-actions{width:100%;justify-content:flex-start}
+    .top-actions .btn.primary{flex:1}
+    .stage{padding:12px 10px 6px}
+    .totals{grid-template-columns:1fr}
+    .wgrid{grid-template-columns:repeat(auto-fill,minmax(74px,1fr))}
+    .stage-foot{font-size:10.5px}
+    .readout b{font-size:32px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{animation-duration:.001ms !important;transition-duration:.001ms !important}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div>
+      <div class="eyebrow">Механічні рівноплечі важільні терези</div>
+      <h1>Онлайн-симулятор зважування</h1>
+      <p class="sub">Покладіть зразок на ліву шальку, а гирі та важки — на праву. Зрівноважте коромисло, і маса зразка дорівнюватиме сумі гир.</p>
+    </div>
+    <div class="top-actions">
+      <button class="icon-btn" id="soundBtn" aria-pressed="true" title="Вимкнути звук">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M11 5 6 9H3v6h3l5 4z"/>
+          <path class="wave" d="M15.5 8.5a5 5 0 0 1 0 7"/>
+          <path class="wave" d="M18.5 6a8.5 8.5 0 0 1 0 12"/>
+          <path class="slash" d="M4 4l16 16"/>
+        </svg>
+      </button>
+      <button class="btn primary" id="newSampleBtn">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/>
+        </svg>
+        Новий зразок
+      </button>
+    </div>
+  </header>
+
+  <main class="layout">
+
+    <section class="card stage" aria-label="Терези">
+      <div class="stage-head">
+        <div class="status" id="statusChip"><span class="dot"></span><span id="statusText">Шальки порожні</span></div>
+        <div class="stage-tools">
+          <button class="btn" id="clearBtn">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 14h10l1-14"/><path d="M10 10v6M14 10v6"/>
+            </svg>
+            Очистити шальки
+          </button>
+        </div>
+      </div>
+
+      <div class="scene-wrap">
+        <svg class="scene" id="scene" viewBox="0 0 720 570" role="img" aria-label="Механічні важільні терези з двома шальками та стрілкою">
+          <defs>
+            <linearGradient id="metalDark" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#53616e"/>
+              <stop offset=".3" stop-color="#2f3c47"/>
+              <stop offset="1" stop-color="#121b23"/>
+            </linearGradient>
+            <linearGradient id="metalMid" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#d3dfe8"/>
+              <stop offset=".38" stop-color="#94a4b3"/>
+              <stop offset="1" stop-color="#4d5d6b"/>
+            </linearGradient>
+            <linearGradient id="metalLight" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#f2f7fa"/>
+              <stop offset=".5" stop-color="#c0cdd8"/>
+              <stop offset="1" stop-color="#7d8e9d"/>
+            </linearGradient>
+            <linearGradient id="brass" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#fff2b8"/>
+              <stop offset=".4" stop-color="#e3bf66"/>
+              <stop offset="1" stop-color="#8a681d"/>
+            </linearGradient>
+            <linearGradient id="brassWeight" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#fff7cc"/>
+              <stop offset=".28" stop-color="#f2d685"/>
+              <stop offset=".55" stop-color="#c9a044"/>
+              <stop offset=".8" stop-color="#e8c66c"/>
+              <stop offset="1" stop-color="#866218"/>
+            </linearGradient>
+            <linearGradient id="weightSheen" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#ffffff" stop-opacity=".7"/>
+              <stop offset=".34" stop-color="#ffffff" stop-opacity=".12"/>
+              <stop offset=".6" stop-color="#ffffff" stop-opacity="0"/>
+              <stop offset="1" stop-color="#3a2604" stop-opacity=".35"/>
+            </linearGradient>
+            <linearGradient id="silver" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#ffffff"/>
+              <stop offset=".45" stop-color="#d6e2eb"/>
+              <stop offset="1" stop-color="#8495a3"/>
+            </linearGradient>
+            <linearGradient id="dishSide" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#94a5b4"/>
+              <stop offset=".55" stop-color="#5d6e7d"/>
+              <stop offset="1" stop-color="#303c47"/>
+            </linearGradient>
+            <linearGradient id="dishRim" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#eaf2f8"/>
+              <stop offset=".5" stop-color="#aebdca"/>
+              <stop offset="1" stop-color="#687a89"/>
+            </linearGradient>
+            <linearGradient id="pointerGrad" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#a52b22"/>
+              <stop offset=".5" stop-color="#ef6a5c"/>
+              <stop offset="1" stop-color="#8f2119"/>
+            </linearGradient>
+            <radialGradient id="floorShadow" cx=".5" cy=".5" r=".5">
+              <stop offset="0" stop-color="#000" stop-opacity=".7"/>
+              <stop offset="1" stop-color="#000" stop-opacity="0"/>
+            </radialGradient>
+            <radialGradient id="appleGrad" cx=".35" cy=".3" r=".8">
+              <stop offset="0" stop-color="#e8695d"/>
+              <stop offset=".6" stop-color="#c03a31"/>
+              <stop offset="1" stop-color="#7d1d18"/>
+            </radialGradient>
+            <linearGradient id="glass" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#cfe2ee" stop-opacity=".34"/>
+              <stop offset=".3" stop-color="#eef8ff" stop-opacity=".16"/>
+              <stop offset=".7" stop-color="#a9c1d1" stop-opacity=".2"/>
+              <stop offset="1" stop-color="#dcecf5" stop-opacity=".34"/>
+            </linearGradient>
+            <linearGradient id="sand" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#dfc083"/>
+              <stop offset="1" stop-color="#b08a45"/>
+            </linearGradient>
+            <!-- solid weight silhouette cut out from images/weight.svg -->
+            <mask id="weightMask" maskUnits="objectBoundingBox" maskContentUnits="objectBoundingBox">
+              <image href="images/weight.svg" x="0" y="0" width="1" height="1" preserveAspectRatio="none"
+                style="filter:invert(1) brightness(1.35)"/>
+            </mask>
+            <filter id="weightShadow" x="-45%" y="-45%" width="190%" height="190%">
+              <feGaussianBlur stdDeviation="1"/>
+            </filter>
+          </defs>
+
+          <ellipse cx="360" cy="532" rx="174" ry="11" fill="url(#floorShadow)"/>
+
+          <!-- column -->
+          <path d="M 343 500 L 377 500 L 367 126 L 353 126 Z" fill="url(#metalDark)" stroke="#070d12" stroke-width="1.4"/>
+          <path d="M 352 134 L 359 134 L 352 492 L 346 492 Z" fill="#ffffff" opacity=".07"/>
+          <rect x="345" y="476" width="30" height="12" rx="3" fill="url(#brass)" opacity=".85"/>
+          <rect x="350" y="160" width="20" height="5" rx="2.5" fill="#ffffff" opacity=".08"/>
+
+          <!-- base: compact rectangular pedestal, narrower than the beam -->
+          <rect x="228" y="486" width="264" height="42" rx="4" fill="url(#metalDark)" stroke="#070c11" stroke-width="1.5"/>
+          <rect x="236" y="490" width="248" height="6" rx="2" fill="#ffffff" opacity=".1"/>
+          <rect x="236" y="523" width="248" height="2" rx="1" fill="#000000" opacity=".28"/>
+
+          <!-- locking knob (arrester): click to lock / unlock the beam -->
+          <g id="lockKnob" role="button" tabindex="0" aria-pressed="false" aria-label="Заперти терези">
+            <title>Крутка арретира — натисніть, щоб заперти або відперти терези</title>
+            <circle class="knob-halo" cx="360" cy="508" r="18" fill="#f3dd9c" opacity="0"/>
+            <circle cx="360" cy="508" r="13.2" fill="url(#metalMid)" stroke="#16202a" stroke-width="1.1"/>
+            <circle cx="360" cy="508" r="9.6" fill="url(#metalDark)" stroke="#0b1218" stroke-width=".8"/>
+            <ellipse cx="356.4" cy="503.4" rx="4.4" ry="2.5" fill="#ffffff" opacity=".2" transform="rotate(-26 356.4 503.4)"/>
+            <g id="lockStripe" style="transform:rotate(20deg)">
+              <rect x="350.4" y="506.8" width="19.2" height="2.4" rx="1.2" fill="url(#brass)" stroke="#6f551a" stroke-width=".4"/>
+            </g>
+          </g>
+
+          <!-- dial (built by JS) -->
+          <g id="dialGroup"></g>
+
+          <!-- beam + pointer -->
+          <g id="beamGroup" transform="translate(360 120)">
+            <path d="M -250 -6 Q 0 -14 250 -6 L 250 6 Q 0 14 -250 6 Z" fill="url(#metalMid)" stroke="#101920" stroke-width="1.2"/>
+            <path d="M -236 -3.5 Q 0 -9.5 236 -3.5" fill="none" stroke="#ffffff" opacity=".2" stroke-width="1"/>
+            <path d="M -236 3.5 Q 0 9.5 236 3.5" fill="none" stroke="#0a1117" opacity=".35" stroke-width="1.2"/>
+            <circle cx="-248" cy="0" r="10" fill="url(#brass)" stroke="#68501a" stroke-width="1"/>
+            <circle cx="-248" cy="0" r="3.6" fill="#4b3a12"/>
+            <circle cx="248" cy="0" r="10" fill="url(#brass)" stroke="#68501a" stroke-width="1"/>
+            <circle cx="248" cy="0" r="3.6" fill="#4b3a12"/>
+            <circle cx="0" cy="0" r="18" fill="url(#metalDark)" stroke="#0b1218" stroke-width="1.2"/>
+            <circle cx="0" cy="0" r="10" fill="url(#brass)" stroke="#6b521a" stroke-width=".9"/>
+            <circle cx="-3" cy="-3" r="3" fill="#ffffff" opacity=".4"/>
+            <circle cx="0" cy="-7" r="6.5" fill="url(#brass)" stroke="#6b521a" stroke-width=".8"/>
+            <path d="M 0 -13 L 0 -2" stroke="#6b521a" stroke-width="1.2"/>
+            <path d="M -2.5 12 L 2.5 12 L 1.3 288 L 0 300 L -1.3 288 Z" fill="url(#pointerGrad)" stroke="#701c15" stroke-width=".6"/>
+            <path d="M -1 20 L -0.4 284" stroke="#ffb4a9" stroke-width=".7" opacity=".5"/>
+          </g>
+
+          <!-- pan suspensions: V-shaped top + two long parallel vertical wires -->
+          <g id="strings" stroke="#aebcc8" stroke-width="1.5" fill="none" opacity=".95" stroke-linecap="round" stroke-linejoin="round">
+            <path id="sl1"/><path id="sl2"/><path id="sr1"/><path id="sr2"/>
+          </g>
+
+          <!-- left pan -->
+          <g id="panLeft" class="pan" data-side="left">
+            <rect class="drop-zone" x="-94" y="-112" width="188" height="126" fill="transparent"/>
+            <g class="dish">
+              <path d="M -78 0 Q 0 34 78 0 Z" fill="url(#dishSide)" stroke="#0c1319" stroke-width="1"/>
+              <ellipse class="dish-rim" cx="0" cy="0" rx="78" ry="10" fill="url(#dishRim)" stroke="#0c1319" stroke-width="1"/>
+              <ellipse cx="0" cy="-1" rx="69" ry="6.6" fill="#2d3842"/>
+              <path class="dish-shine" d="M -58 -3 Q 0 6 58 -3" fill="none" stroke="#eef5fa" stroke-width="1.3" opacity=".4"/>
+            </g>
+            <circle cx="-72" cy="-3" r="2.5" fill="#1b242c" stroke="#aebcc8" stroke-width="1.2"/>
+            <circle cx="72" cy="-3" r="2.5" fill="#1b242c" stroke="#aebcc8" stroke-width="1.2"/>
+            <g id="objectLayer"></g>
+            <g id="leftLoads" class="loads"></g>
+            <rect class="drop-ring" x="-90" y="-102" width="180" height="112" rx="16" fill="none" stroke="#f3dd9c" stroke-width="1.6" stroke-dasharray="7 6" pointer-events="none"/>
+          </g>
+
+          <!-- right pan -->
+          <g id="panRight" class="pan" data-side="right">
+            <rect class="drop-zone" x="-94" y="-112" width="188" height="126" fill="transparent"/>
+            <g class="dish">
+              <path d="M -78 0 Q 0 34 78 0 Z" fill="url(#dishSide)" stroke="#0c1319" stroke-width="1"/>
+              <ellipse class="dish-rim" cx="0" cy="0" rx="78" ry="10" fill="url(#dishRim)" stroke="#0c1319" stroke-width="1"/>
+              <ellipse cx="0" cy="-1" rx="69" ry="6.6" fill="#2d3842"/>
+              <path class="dish-shine" d="M -58 -3 Q 0 6 58 -3" fill="none" stroke="#eef5fa" stroke-width="1.3" opacity=".4"/>
+            </g>
+            <circle cx="-72" cy="-3" r="2.5" fill="#1b242c" stroke="#aebcc8" stroke-width="1.2"/>
+            <circle cx="72" cy="-3" r="2.5" fill="#1b242c" stroke="#aebcc8" stroke-width="1.2"/>
+            <g id="rightLoads" class="loads"></g>
+            <rect class="drop-ring" x="-90" y="-102" width="180" height="112" rx="16" fill="none" stroke="#f3dd9c" stroke-width="1.6" stroke-dasharray="7 6" pointer-events="none"/>
+          </g>
+        </svg>
+      </div>
+
+      <div class="stage-foot">
+        <span><b>Порада:</b> натисніть на гирю в наборі або перетягніть її на потрібну шальку.</span>
+        <span>Крутка на основі запирає та відпирає терези · ціна поділки 0,02 г</span>
+      </div>
+    </section>
+
+    <aside class="panel">
+
+      <section class="card pad sample-card">
+        <div class="card-head">
+          <h2>Зразок на лівій шальці</h2>
+          <span class="precision" style="font-size:10px;color:#7d8d9c">маса невідома</span>
+        </div>
+        <div class="sample-row">
+          <div class="select-wrap">
+            <select id="objectSelect" aria-label="Вибір зразка">
+              <option value="coin">Монета</option>
+              <option value="nail">Цвях стальний</option>
+              <option value="nut">Гайка М8</option>
+              <option value="apple">Яблуко</option>
+              <option value="spool">Котушка дроту</option>
+              <option value="glass">Склянка з рідиною</option>
+              <option value="unknown">Невідомий зразок (випадковий)</option>
+            </select>
+          </div>
+        </div>
+        <div class="sample-meta">
+          <span>Маса зразка</span>
+          <span class="mass-chip" id="sampleMassChip"><b>?</b> г</span>
+        </div>
+      </section>
+
+      <section class="card pad result" id="resultCard">
+        <div class="card-head">
+          <h2>Результат зважування</h2>
+          <span class="precision">точність 0,01 г</span>
+        </div>
+        <div class="readout">
+          <b id="massValue">—</b>
+          <span class="unit" id="massUnit"></span>
+          <span class="cap">маса зразка</span>
+        </div>
+        <div class="result-state" id="resultState">Покладіть гирі на праву шальку, доки стрілка не стане на нуль.</div>
+        <div class="totals">
+          <div class="total-cell">
+            <span>Права шалька</span>
+            <b id="rightSum">0,00 г</b>
+          </div>
+          <div class="total-cell">
+            <span>Ліва шалька</span>
+            <b id="leftSum">зразок + 0,00 г</b>
+          </div>
+        </div>
+        <div class="placed-head">
+          <span>Гирі на шальках</span>
+          <button class="link" id="clearLink">прибрати всі</button>
+        </div>
+        <div class="placed" id="placedList"></div>
+        <div class="hint-row">
+          <button class="btn" id="hintBtn" style="padding:6px 11px;font-size:11.5px;border-radius:8px">Підказка</button>
+          <div class="hint-text" id="hintText"></div>
+        </div>
+      </section>
+
+      <section class="card pad weights-card">
+        <div class="card-head">
+          <h2>Набір гир і важків</h2>
+          <span class="precision" style="font-size:10px;color:#7d8d9c">Г4-210 · до 200 г</span>
+        </div>
+
+        <div class="wset-section">
+          <div class="wset-label"><span>Гирі</span><em>від 1 г до 100 г</em></div>
+          <div class="wgrid" id="gramGrid"></div>
+        </div>
+
+        <div class="wset-section">
+          <div class="wset-label"><span>Важки</span><em>від 10 мг до 500 мг</em></div>
+          <div class="wgrid" id="mgGrid"></div>
+        </div>
+
+        <p class="wset-note">Натисніть на гирю — вона ляже на праву шальку. Перетягуванням можна покласти гирю й на ліву шальку (наприклад, для тарування).</p>
+      </section>
+
+      <details class="card rules">
+        <summary>
+          <span>Як правильно зважувати</span>
+          <span class="chev"></span>
+        </summary>
+        <div class="rules-body">
+          <ol>
+            <li>Покладіть зразок на <b>ліву</b> шальку.</li>
+            <li>Гирі кладіть на <b>праву</b> шальку, починаючи з найбільшої.</li>
+            <li>Коли великі гирі замало — додавайте дрібніші, а потім важки.</li>
+            <li>Рівновага настала, коли стрілка стоїть на нулі шкали.</li>
+            <li>Кругла ручка на основі <b>запирає</b> коромисло: у запертому стані терези не реагують на вантаж.</li>
+          </ol>
+          <p style="margin:0">Маса зразка дорівнює сумі мас гир на правій шальці мінус сума гир на лівій:</p>
+          <div class="formula"><code>m = Σ гир (права) − Σ гир (ліва)</code></div>
+        </div>
+      </details>
+
+      <p class="footer-note">Навчальний симулятор: фізика руху коромисла спрощена, проте принцип зрівноважування та підбору гир відповідає справжнім рівноплечим терезам.</p>
+
+    </aside>
+  </main>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  /* ================= constants & data ================= */
+
+  const PIVOT = { x: 360, y: 120 };
+  const ARM = 248;
+  const HANG = 240;
+  const MAX_ANGLE = 14;          // degrees
+  const FULL_SCALE_MG = 250;     // 0.25 g at full deflection
+  const BALANCE_TOL = 5;         // mg (0.005 g)
+  const MAX_STACK = 8;
+
+  const GROUPS = [
+    { mg: 100000, count: 1 },
+    { mg: 50000,  count: 1 },
+    { mg: 20000,  count: 2 },
+    { mg: 10000,  count: 1 },
+    { mg: 5000,   count: 1 },
+    { mg: 2000,   count: 2 },
+    { mg: 1000,   count: 1 },
+    { mg: 500,    count: 1 },
+    { mg: 200,    count: 2 },
+    { mg: 100,    count: 1 },
+    { mg: 50,     count: 1 },
+    { mg: 20,     count: 2 },
+    { mg: 10,     count: 1 }
+  ];
+
+  const WEIGHTS = [];
+  GROUPS.forEach(g => {
+    for (let i = 0; i < g.count; i++) WEIGHTS.push({ key: g.mg + "-" + i, mg: g.mg });
+  });
+
+  const OBJECTS = {
+    coin:    { name: "Монета", mg: 6740,  kind: "coin" },
+    nail:    { name: "Цвях стальний", mg: 3460,  kind: "nail" },
+    nut:     { name: "Гайка М8", mg: 12080, kind: "nut" },
+    apple:   { name: "Яблуко", mg: 96050, kind: "apple" },
+    spool:   { name: "Котушка дроту", mg: 176240, kind: "spool" },
+    glass:   { name: "Склянка з рідиною", mg: 84370, kind: "glass" },
+    unknown: { name: "Невідомий зразок", mg: null, kind: "unknown" }
+  };
+
+  const OBJECT_IMAGES = {
+    coin:  { src: "images/coins.svg", w: 80, h: 80,   x: -40,   y: -67.4, rx: 26 },
+    nail:  { src: "images/nail.svg",  w: 104, h: 104, x: -51, y: -56, rx: 32 },
+    nut:   { src: "images/nut.svg",   w: 62, h: 48.8, x: -31,   y: -48.8, rx: 26 },
+    apple: { src: "images/apple.svg", w: 70, h: 70,   x: -35,   y: -70,   rx: 24 },
+    spool: { src: "images/coil.svg",  w: 66, h: 59.4, x: -33,   y: -59.4, rx: 27 },
+    glass: { src: "images/glass.svg", w: 54, h: 72.2, x: -27,   y: -72.2, rx: 23 }
+  };
+
+  const SAMPLE_KINDS = Object.keys(OBJECT_IMAGES);
+
+  const state = {
+    objectId: "coin",
+    objectMg: OBJECTS.coin.mg,
+    objectKind: "coin",
+    placements: new Map(),   // weight key -> "left" | "right"
+    angle: 0,
+    omega: 0,
+    balanced: false,
+    locked: false,
+    soundOn: true,
+    hintOn: false,
+    draggingMg: null
+  };
+
+  /* ================= helpers ================= */
+
+  const $ = id => document.getElementById(id);
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+  function fmtMg(mg, withUnit = true) {
+    if (mg === 0) return withUnit ? "0 мг" : "0";
+    if (mg < 1000) return withUnit ? mg + " мг" : String(mg);
+    const g = mg / 1000;
+    const txt = Number.isInteger(g) ? String(g) : g.toFixed(2).replace(".", ",");
+    return withUnit ? txt + " г" : txt;
+  }
+
+  function fmtGrams(mg) {
+    return (mg / 1000).toFixed(2).replace(".", ",") + " г";
+  }
+
+  function weightLabel(mg) { return fmtMg(mg); }
+
+  function groupOf(mg) { return GROUPS.find(g => g.mg === mg); }
+
+  function usedOf(mg) {
+    let n = 0;
+    WEIGHTS.forEach(w => { if (w.mg === mg && state.placements.has(w.key)) n++; });
+    return n;
+  }
+
+  function firstFree(mg) {
+    return WEIGHTS.find(w => w.mg === mg && !state.placements.has(w.key)) || null;
+  }
+
+  function placedWeights(side) {
+    return WEIGHTS.filter(w => state.placements.get(w.key) === side)
+      .sort((a, b) => b.mg - a.mg);
+  }
+
+  function totals() {
+    let leftW = 0, rightW = 0;
+    WEIGHTS.forEach(w => {
+      const side = state.placements.get(w.key);
+      if (side === "left") leftW += w.mg;
+      else if (side === "right") rightW += w.mg;
+    });
+    const left = leftW + state.objectMg;
+    const right = rightW;
+    return { leftW, rightW, left, right, diff: right - left };
+  }
+
+  function randomMassMg() {
+    for (let attempt = 0; attempt < 80; attempt++) {
+      let total = 0;
+      for (const w of WEIGHTS) if (Math.random() < 0.42) total += w.mg;
+      if (total >= 2000 && total <= 199000) return total;
+    }
+    return 84250;
+  }
+
+  /* ================= shapes ================= */
+
+  // Real sample illustrations from the images/ folder.
+  function shapeMarkup(kind) {
+    const img = OBJECT_IMAGES[kind];
+    if (!img) return "";
+    return `
+      <ellipse cx="0" cy="-1.5" rx="${img.rx}" ry="4" fill="#050a0e" opacity=".45" filter="url(#weightShadow)"/>
+      <image href="${img.src}" x="${img.x}" y="${img.y}" width="${img.w}" height="${img.h}"
+             style="filter:drop-shadow(0 1.2px 1.4px rgba(0,0,0,.5))"/>`;
+  }
+
+  /* ================= dom refs ================= */
+
+  const dom = {
+    scene: $("scene"),
+    beam: $("beamGroup"),
+    dial: $("dialGroup"),
+    panL: $("panLeft"),
+    panR: $("panRight"),
+    objectLayer: $("objectLayer"),
+    leftLoads: $("leftLoads"),
+    rightLoads: $("rightLoads"),
+    sl1: $("sl1"), sl2: $("sl2"), sr1: $("sr1"), sr2: $("sr2"),
+    statusChip: $("statusChip"),
+    statusText: $("statusText"),
+    resultCard: $("resultCard"),
+    massValue: $("massValue"),
+    massUnit: $("massUnit"),
+    resultState: $("resultState"),
+    rightSum: $("rightSum"),
+    leftSum: $("leftSum"),
+    placedList: $("placedList"),
+    sampleMassChip: $("sampleMassChip"),
+    gramGrid: $("gramGrid"),
+    mgGrid: $("mgGrid"),
+    select: $("objectSelect"),
+    hintBtn: $("hintBtn"),
+    hintText: $("hintText"),
+    soundBtn: $("soundBtn"),
+    lockKnob: $("lockKnob"),
+    lockStripe: $("lockStripe")
+  };
+
+  state.solvedMass = null;
+
+  /* ================= dial ================= */
+
+  function polar(r, deg) {
+    const a = deg * Math.PI / 180;
+    return [PIVOT.x + r * Math.sin(a), PIVOT.y + r * Math.cos(a)];
+  }
+
+  function buildDial() {
+    const a1 = -15.5, a2 = 15.5, rIn = 288, rOut = 308;
+    let outer = [], inner = [];
+    for (let a = a1; a <= a2 + 0.01; a += 1) outer.push(polar(rOut, a));
+    for (let a = a2; a >= a1 - 0.01; a -= 1) inner.push(polar(rIn, a));
+    const bandPts = outer.concat(inner);
+    let band = "M " + bandPts.map(p => p[0].toFixed(2) + " " + p[1].toFixed(2)).join(" L ") + " Z";
+
+    let ticks = "";
+    for (let i = -10; i <= 10; i++) {
+      const value = i * 0.02;                 // grams
+      const angle = value / 0.25 * MAX_ANGLE; // degrees
+      const major = i % 5 === 0;
+      const p1 = polar(rIn + 1, angle);
+      const p2 = polar(major ? 304 : 298, angle);
+      ticks += `<line x1="${p1[0].toFixed(2)}" y1="${p1[1].toFixed(2)}" x2="${p2[0].toFixed(2)}" y2="${p2[1].toFixed(2)}" stroke="${major ? "#4b3c1d" : "#7c6a45"}" stroke-width="${major ? 1.4 : 0.8}" stroke-linecap="round"/>`;
+      if (major) {
+        const lp = polar(325, angle);
+        const label = Math.abs(value).toFixed(1).replace(".", ",");
+        ticks += `<text x="${lp[0].toFixed(2)}" y="${lp[1].toFixed(2)}" text-anchor="middle" dominant-baseline="middle" font-family="Inter,sans-serif" font-size="9.5" font-weight="650" fill="#4a3c1e">${label}</text>`;
+      }
+    }
+
+    const zero = polar(285, 0), zero2 = polar(312, 0);
+    const unit = polar(350, 0);
+
+    dom.dial.innerHTML = `
+      <path class="dial-band" d="${band}" fill="#efe6cf" stroke="#9a7a2e" stroke-width="1.3"/>
+      <path d="${band}" fill="none" stroke="#fffdf6" stroke-width=".6" opacity=".5" transform="translate(0 -1)"/>
+      ${ticks}
+      <line class="zero-tick" x1="${zero[0]}" y1="${zero[1]}" x2="${zero2[0]}" y2="${zero2[1]}" stroke="#a52b22" stroke-width="1.8" stroke-linecap="round"/>
+      <text x="${unit[0]}" y="${unit[1]}" text-anchor="middle" font-family="Inter,sans-serif" font-size="9" font-weight="600" fill="#7c6a45">г</text>
+      <circle cx="${polar(301, -15.5)[0]}" cy="${polar(301, -15.5)[1]}" r="2.4" fill="#b3924b"/>
+      <circle cx="${polar(301, 15.5)[0]}" cy="${polar(301, 15.5)[1]}" r="2.4" fill="#b3924b"/>
+    `;
+  }
+
+  /* ================= rendering ================= */
+
+  const CHIP_SIZES = { 100000: 46, 50000: 43, 20000: 40, 10000: 37, 5000: 34, 2000: 31, 1000: 28 };
+  const PAN_SIZES = { 100000: 62, 50000: 56, 20000: 51, 10000: 46, 5000: 42, 2000: 36, 1000: 32 };
+  const ALU_SIZES = { 500: 27, 200: 24, 100: 21, 50: 19, 20: 17, 10: 15 };
+
+  function chipIconSize(mg) { return CHIP_SIZES[mg] || 20; }
+  function panIconSize(mg) { return PAN_SIZES[mg] || 26; }
+  function aluSize(mg) { return ALU_SIZES[mg] || 16; }
+
+  /* Weights lie on the pan in a row. Neighbours overlap a little, so each next
+     (lighter) weight is drawn in front of the previous one. The row is scaled
+     down only when it would be wider than the dish. */
+  function stackMarkup(side) {
+    const list = placedWeights(side);
+    const shown = list.slice(0, MAX_STACK);
+    const isLeft = side === "left";
+    // Left pan also carries the sample, so the row is shifted right.
+    const centerX = isLeft ? 32 : 0;
+    const avail = isLeft ? 88 : 148;
+
+    const items = shown.map(w => ({
+      w,
+      gram: w.mg >= 1000,
+      size: w.mg >= 1000 ? panIconSize(w.mg) : aluSize(w.mg)
+    })).sort((a, b) => b.w.mg - a.w.mg);
+
+    const extra = list.length > shown.length;
+    const overlap = 0.3;
+    const badgeW = extra ? 26 : 0;
+    const rawW = items.reduce((sum, it, i) => sum + it.size * (i < items.length - 1 ? 1 - overlap : 1), 0)
+      + badgeW;
+    const scale = rawW > avail ? avail / rawW : 1;
+    let x = centerX - (rawW * scale) / 2;
+    let right = x;
+    let out = "";
+
+    items.forEach(it => {
+      const w = it.w;
+      const size = it.size * scale;
+      const cx = x + size / 2;
+      const half = size / 2;
+
+      if (it.gram) {
+        const label = String(w.mg / 1000);
+        out += `<g class="pan-weight" data-wkey="${w.key}" transform="translate(${cx.toFixed(1)} 1)">
+          <title>${weightLabel(w.mg)} — натисніть, щоб прибрати</title>
+          <g filter="url(#weightShadow)"><rect x="${(-half + 1.2).toFixed(1)}" y="${(-size + 1.8).toFixed(1)}" width="${size.toFixed(1)}" height="${size.toFixed(1)}" fill="#140e02" opacity=".5" mask="url(#weightMask)"/></g>
+          <rect x="${(-half).toFixed(1)}" y="${(-size).toFixed(1)}" width="${size.toFixed(1)}" height="${size.toFixed(1)}" fill="url(#brassWeight)" stroke="#6b521a" stroke-width=".45" mask="url(#weightMask)"/>
+          <rect x="${(-half).toFixed(1)}" y="${(-size).toFixed(1)}" width="${size.toFixed(1)}" height="${size.toFixed(1)}" fill="url(#weightSheen)" opacity=".7" mask="url(#weightMask)"/>
+          <text x="0" y="${(-size * 0.37).toFixed(1)}" text-anchor="middle" font-family="Inter,sans-serif" font-size="${(size * 0.24).toFixed(1)}" font-weight="700" fill="#2b2308">${label}</text>
+        </g>`;
+      } else {
+        const label = size >= 16 ? String(w.mg) : "";
+        out += `<g class="pan-weight alu-weight" data-wkey="${w.key}" transform="translate(${cx.toFixed(1)} 1)">
+          <title>${weightLabel(w.mg)} — натисніть, щоб прибрати</title>
+          <g filter="url(#weightShadow)"><rect x="${(-half + 1.1).toFixed(1)}" y="${(-size + 1.6).toFixed(1)}" width="${size.toFixed(1)}" height="${size.toFixed(1)}" rx="1.8" fill="#0b141b" opacity=".5"/></g>
+          <rect x="${(-half).toFixed(1)}" y="${(-size).toFixed(1)}" width="${size.toFixed(1)}" height="${size.toFixed(1)}" rx="1.8" fill="url(#silver)" stroke="#6e8394" stroke-width=".8"/>
+          <rect x="${(-half + 1).toFixed(1)}" y="${(-size + 1).toFixed(1)}" width="${(size - 2).toFixed(1)}" height="${(size - 2).toFixed(1)}" rx="1.1" fill="none" stroke="#ffffff" stroke-width=".7" opacity=".6"/>
+          <rect x="${(-half + 1).toFixed(1)}" y="${(-size + 1).toFixed(1)}" width="${(size - 2).toFixed(1)}" height="${(size * 0.3).toFixed(1)}" rx=".9" fill="#ffffff" opacity=".4"/>
+          <rect x="${(-half + 1).toFixed(1)}" y="-2.8" width="${(size - 2).toFixed(1)}" height="1.3" fill="#5c7080" opacity=".5"/>
+          ${label ? `<text x="0" y="${(-size * 0.5 + size * 0.12).toFixed(1)}" text-anchor="middle" font-family="Inter,sans-serif" font-size="${(size * 0.3).toFixed(1)}" font-weight="700" fill="#3b4a56">${label}</text>` : ""}
+        </g>`;
+      }
+      right = x + size;
+      x = right - size * overlap;
+    });
+
+    if (extra) {
+      const bw = badgeW * scale;
+      const bx = right + bw / 2 + 2;
+      out += `<g transform="translate(${bx.toFixed(1)} -12)">
+        <rect x="${(-bw / 2).toFixed(1)}" y="-9" width="${bw.toFixed(1)}" height="13" rx="6.5" fill="#1b242c" stroke="#4c5c69" stroke-width=".8"/>
+        <text x="0" y="1" text-anchor="middle" font-family="Inter,sans-serif" font-size="8.5" fill="#c9d6e0">+${list.length - shown.length}</text>
+      </g>`;
+    }
+    return out;
+  }
+
+  function renderPanWeights() {
+    dom.leftLoads.innerHTML = stackMarkup("left");
+    dom.rightLoads.innerHTML = stackMarkup("right");
+  }
+
+  function renderObjectShape(animate) {
+    const obj = OBJECTS[state.objectId];
+    const kind = state.objectKind || obj.kind;
+    dom.objectLayer.innerHTML = `<g id="objectShapeGroup" transform="translate(0 1)">${shapeMarkup(kind)}</g>`;
+    if (animate) {
+      dom.objectLayer.classList.remove("object-pop");
+      void dom.objectLayer.getBoundingClientRect();
+      dom.objectLayer.classList.add("object-pop");
+    }
+    positionObject();
+  }
+
+  function positionObject() {
+    const g = $("objectShapeGroup");
+    if (!g) return;
+    const hasLeftWeights = placedWeights("left").length > 0;
+    g.setAttribute("transform", `translate(${hasLeftWeights ? -44 : 0} 1)`);
+  }
+
+  function buildChips() {
+    GROUPS.forEach(g => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "wbtn" + (g.mg < 1000 ? " mg" : "");
+      btn.dataset.mg = g.mg;
+      btn.draggable = true;
+      btn.innerHTML = `<span class="wicon">${
+        g.mg >= 1000
+          ? `<span class="wimg" style="--wsize:${chipIconSize(g.mg)}px"></span>`
+          : `<span class="alu" style="--asize:${Math.round(aluSize(g.mg) * 1.05)}px"></span>`
+      }</span><span class="val">${weightLabel(g.mg)}</span><span class="left-count">${g.count}</span>`;
+      btn.addEventListener("click", () => addWeight(g.mg, "right"));
+      btn.addEventListener("dragstart", e => {
+        if (btn.disabled) { e.preventDefault(); return; }
+        state.draggingMg = g.mg;
+        e.dataTransfer.setData("text/plain", String(g.mg));
+        e.dataTransfer.effectAllowed = "copy";
+        document.body.classList.add("dragging");
+      });
+      btn.addEventListener("dragend", () => {
+        state.draggingMg = null;
+        document.body.classList.remove("dragging");
+        document.querySelectorAll(".pan.hot").forEach(p => p.classList.remove("hot"));
+      });
+      (g.mg >= 1000 ? dom.gramGrid : dom.mgGrid).appendChild(btn);
+    });
+  }
+
+  function updateChips() {
+    document.querySelectorAll(".wbtn").forEach(btn => {
+      const mg = Number(btn.dataset.mg);
+      const group = groupOf(mg);
+      const left = group.count - usedOf(mg);
+      btn.querySelector(".left-count").textContent = left;
+      btn.disabled = left <= 0;
+      btn.title = left > 0
+        ? `Покласти ${weightLabel(mg)} на праву шальку (залишилось: ${left})`
+        : `${weightLabel(mg)} — усі гирі цієї маси вже на шальках`;
+    });
+  }
+
+  function flashChip(mg) {
+    const btn = document.querySelector(`.wbtn[data-mg="${mg}"]`);
+    if (!btn) return;
+    btn.classList.remove("placed-flash");
+    void btn.offsetWidth;
+    btn.classList.add("placed-flash");
+  }
+
+  function fmtDiff(mg) {
+    return mg < 1000 ? mg + " мг" : fmtGrams(mg);
+  }
+
+  function updateStatus(t, balanced, locked) {
+    dom.statusChip.classList.remove("balanced", "right", "left", "locked");
+    if (locked) {
+      dom.statusChip.classList.add("locked");
+      dom.statusText.textContent = "Терези заперто — коромисло нерухоме";
+      return;
+    }
+    if (balanced) {
+      dom.statusChip.classList.add("balanced");
+      dom.statusText.textContent = "Рівновага — масу визначено";
+      return;
+    }
+    if (state.placements.size === 0) {
+      dom.statusChip.classList.add("left");
+      dom.statusText.textContent = "Гирі не покладено";
+      return;
+    }
+    if (t.diff > 0) {
+      dom.statusChip.classList.add("right");
+      dom.statusText.textContent = "Переважує права шалька";
+    } else {
+      dom.statusChip.classList.add("left");
+      dom.statusText.textContent = "Переважує ліва шалька";
+    }
+  }
+
+  function updateResult(t, balanced, locked) {
+    dom.resultCard.classList.toggle("balanced", balanced);
+    dom.rightSum.textContent = fmtGrams(t.rightW);
+    dom.leftSum.textContent = "зразок + " + fmtGrams(t.leftW);
+
+    if (locked) {
+      state.solvedMass = null;
+      dom.massValue.textContent = "—";
+      dom.massUnit.textContent = "";
+      dom.resultState.classList.remove("ok");
+      dom.resultState.textContent = "Терези заперто арретиром: коромисло заблоковане, тому зважування не виконується. Поверніть ручку на основі, щоб відперти терези.";
+      dom.sampleMassChip.innerHTML = `<b>?</b> г`;
+      renderPlaced();
+      return;
+    }
+
+    if (balanced) {
+      const massMg = t.rightW - t.leftW;
+      state.solvedMass = massMg;
+      dom.massValue.textContent = (massMg / 1000).toFixed(2).replace(".", ",");
+      dom.massUnit.textContent = "г";
+      dom.resultState.textContent = "Зрівноважено. Маса зразка дорівнює сумі гир на правій шальці" +
+        (t.leftW ? " мінус гирі на лівій." : ".");
+      dom.resultState.classList.add("ok");
+    } else {
+      dom.massValue.textContent = "—";
+      dom.massUnit.textContent = "";
+      dom.resultState.classList.remove("ok");
+      if (state.placements.size === 0) {
+        dom.resultState.textContent = "Покладіть гирі на праву шальку, доки стрілка не стане на нуль.";
+      } else if (t.diff > 0) {
+        dom.resultState.textContent = "Права шалька переважує — маса гир завелика. Спробуйте менші гирі або важки.";
+      } else {
+        dom.resultState.textContent = "Ліва шалька переважує — маси гир недостатньо. Додайте гирі або важки.";
+      }
+    }
+
+    dom.sampleMassChip.innerHTML = state.solvedMass != null
+      ? `<b>${(state.solvedMass / 1000).toFixed(2).replace(".", ",")}</b> г`
+      : `<b>?</b> г`;
+
+    renderPlaced();
+  }
+
+  function renderPlaced() {
+    const items = placedWeights("right").concat(placedWeights("left"));
+    if (!items.length) {
+      dom.placedList.innerHTML = `<span class="empty">Гирі ще не покладено</span>`;
+      return;
+    }
+    dom.placedList.innerHTML = items.map(w => {
+      const side = state.placements.get(w.key);
+      return `<button class="tag ${w.mg < 1000 ? "mg" : ""} ${side === "left" ? "left" : ""}" data-key="${w.key}"
+        title="${side === "left" ? "Ліва" : "Права"} шалька · натисніть, щоб прибрати">
+        ${weightLabel(w.mg)}<span class="x">×</span>
+      </button>`;
+    }).join("");
+  }
+
+  function renderHint(t) {
+    if (!state.hintOn) {
+      dom.hintText.classList.remove("show");
+      return;
+    }
+    if (state.locked) {
+      dom.hintText.innerHTML = "Терези заперто. Поверніть круглу ручку на основі, щоб <b>відперти</b> коромисло, і продовжте зважування.";
+      dom.hintText.classList.add("show");
+      return;
+    }
+    const abs = Math.abs(t.diff);
+    let text;
+    if (abs <= BALANCE_TOL) {
+      text = `Шальки врівноважені. Маса зразка — <b>${fmtGrams(t.rightW - t.leftW)}</b>.`;
+    } else if (t.diff > 0) {
+      text = `Права шалька переважує на <b>${fmtDiff(abs)}</b>. Спробуйте замінити гирю на меншу або додати важок.`;
+    } else {
+      text = `Ліва шалька переважує на <b>${fmtDiff(abs)}</b>. Додайте гирі на праву шальку.`;
+    }
+    dom.hintText.innerHTML = text;
+    dom.hintText.classList.add("show");
+  }
+
+  function recompute() {
+    const t = totals();
+    const balanced = !state.locked && Math.abs(t.diff) <= BALANCE_TOL;
+    const wasBalanced = state.balanced;
+    state.balanced = balanced;
+    if (state.locked) state.solvedMass = null;
+
+    positionObject();
+    renderPanWeights();
+    updateChips();
+    updateStatus(t, balanced, state.locked);
+    updateResult(t, balanced, state.locked);
+    renderHint(t);
+
+    dom.dial.classList.toggle("balanced", balanced);
+    if (balanced && !wasBalanced) playChime();
+  }
+
+  /* ================= actions ================= */
+
+  function addWeight(mg, side) {
+    const w = firstFree(mg);
+    if (!w) return;
+    state.placements.set(w.key, side);
+    playPlace();
+    flashChip(mg);
+    recompute();
+  }
+
+  function removeWeight(key) {
+    if (!state.placements.has(key)) return;
+    state.placements.delete(key);
+    playRemove();
+    recompute();
+  }
+
+  function resetHint() {
+    state.hintOn = false;
+    dom.hintText.classList.remove("show");
+    dom.hintBtn.textContent = "Підказка";
+    dom.hintBtn.setAttribute("aria-expanded", "false");
+  }
+
+  function clearAll() {
+    if (!state.placements.size) return;
+    state.placements.clear();
+    resetHint();
+    playRemove();
+    recompute();
+  }
+
+  function selectObject(id, animate = true) {
+    state.objectId = id;
+    const obj = OBJECTS[id];
+    state.objectMg = obj.mg == null ? randomMassMg() : obj.mg;
+    state.objectKind = obj.kind === "unknown"
+      ? SAMPLE_KINDS[Math.floor(Math.random() * SAMPLE_KINDS.length)]
+      : obj.kind;
+    state.solvedMass = null;
+    state.placements.clear();
+    resetHint();
+    dom.select.value = id;
+    renderObjectShape(animate);
+    recompute();
+  }
+
+  function newSample() {
+    const ids = Object.keys(OBJECTS);
+    let id = state.objectId;
+    let guard = 0;
+    while (id === state.objectId && guard++ < 20) {
+      id = ids[Math.floor(Math.random() * ids.length)];
+    }
+    selectObject(id, true);
+    playPlace();
+  }
+
+  function setLocked(locked) {
+    if (state.locked === locked) return;
+    state.locked = locked;
+    state.solvedMass = null;
+    dom.lockStripe.style.transform = locked ? "rotate(0deg)" : "rotate(20deg)";
+    dom.lockKnob.setAttribute("aria-pressed", String(locked));
+    dom.lockKnob.setAttribute("aria-label", locked ? "Відперти терези" : "Заперти терези");
+    dom.lockKnob.classList.toggle("locked", locked);
+    playLock(locked);
+    recompute();
+  }
+
+  function toggleLock() {
+    setLocked(!state.locked);
+  }
+
+  /* ================= sound ================= */
+
+  let audioCtx = null;
+
+  function getAudio() {
+    if (!state.soundOn) return null;
+    try {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return null;
+        audioCtx = new Ctx();
+      }
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      return audioCtx;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function beep(freq, dur, type = "sine", vol = 0.04, delay = 0) {
+    const ctx = getAudio();
+    if (!ctx) return;
+    const t = ctx.currentTime + delay;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, t);
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.linearRampToValueAtTime(vol, t + 0.006);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(t);
+    osc.stop(t + dur + 0.03);
+  }
+
+  function playPlace() {
+    beep(720, 0.05, "triangle", 0.035);
+    beep(480, 0.05, "sine", 0.02, 0.025);
+  }
+
+  function playRemove() {
+    beep(340, 0.07, "sine", 0.03);
+  }
+
+  function playChime() {
+    beep(880, 0.22, "sine", 0.045);
+    beep(1174.66, 0.26, "sine", 0.038, 0.11);
+    beep(1567.98, 0.34, "sine", 0.026, 0.22);
+  }
+
+  function playLock(locked) {
+    if (locked) {
+      beep(240, 0.09, "square", 0.028);
+      beep(150, 0.12, "sine", 0.025, 0.04);
+    } else {
+      beep(420, 0.07, "triangle", 0.03);
+      beep(640, 0.08, "sine", 0.025, 0.05);
+    }
+  }
+
+  /* ================= mechanics ================= */
+
+  const HANGER_HALF = 72;
+  const HANGER_TOP = 56;
+
+  function hangerTop(ax, ay) {
+    const left = ax - HANGER_HALF;
+    const right = ax + HANGER_HALF;
+    const shoulderY = ay + HANGER_TOP;
+    return `M ${left.toFixed(2)} ${shoulderY.toFixed(2)} L ${ax.toFixed(2)} ${ay.toFixed(2)} L ${right.toFixed(2)} ${shoulderY.toFixed(2)}`;
+  }
+
+  function hangerWires(ax, ay, panY) {
+    const left = ax - HANGER_HALF;
+    const right = ax + HANGER_HALF;
+    const y0 = ay + HANGER_TOP;
+    const y1 = panY - 3;
+    return `M ${left.toFixed(2)} ${y0.toFixed(2)} L ${left.toFixed(2)} ${y1.toFixed(2)} M ${right.toFixed(2)} ${y0.toFixed(2)} L ${right.toFixed(2)} ${y1.toFixed(2)}`;
+  }
+
+  function renderMechanics() {
+    const rad = state.angle * Math.PI / 180;
+    const cos = Math.cos(rad);
+    const sin = Math.sin(rad);
+    dom.beam.setAttribute("transform", `translate(${PIVOT.x} ${PIVOT.y}) rotate(${state.angle.toFixed(3)})`);
+
+    const lx = PIVOT.x - ARM * cos;
+    const ly = PIVOT.y - ARM * sin;
+    const rx = PIVOT.x + ARM * cos;
+    const ry = PIVOT.y + ARM * sin;
+    const lpy = ly + HANG;
+    const rpy = ry + HANG;
+
+    dom.panL.setAttribute("transform", `translate(${lx.toFixed(2)} ${lpy.toFixed(2)})`);
+    dom.panR.setAttribute("transform", `translate(${rx.toFixed(2)} ${rpy.toFixed(2)})`);
+
+    dom.sl1.setAttribute("d", hangerTop(lx, ly));
+    dom.sl2.setAttribute("d", hangerWires(lx, ly, lpy));
+    dom.sr1.setAttribute("d", hangerTop(rx, ry));
+    dom.sr2.setAttribute("d", hangerWires(rx, ry, rpy));
+  }
+
+  let lastFrame = performance.now();
+
+  function frame(now) {
+    const dt = Math.min(0.033, Math.max(0.001, (now - lastFrame) / 1000));
+    lastFrame = now;
+
+    const t = totals();
+    const target = state.locked
+      ? 0
+      : clamp((t.diff / 1000) / 0.25 * MAX_ANGLE, -MAX_ANGLE, MAX_ANGLE);
+
+    const stiffness = state.locked ? 120 : 72;
+    const damping = state.locked ? 15 : 8.6;
+    state.omega += ((target - state.angle) * stiffness - state.omega * damping) * dt;
+    state.angle += state.omega * dt;
+    state.angle = clamp(state.angle, -15.5, 15.5);
+
+    if (Math.abs(target - state.angle) < 0.008 && Math.abs(state.omega) < 0.03) {
+      state.angle = target;
+      state.omega = 0;
+    }
+
+    renderMechanics();
+    requestAnimationFrame(frame);
+  }
+
+  /* ================= events ================= */
+
+  function bindEvents() {
+    dom.select.addEventListener("change", e => selectObject(e.target.value, true));
+    $("newSampleBtn").addEventListener("click", newSample);
+    $("clearBtn").addEventListener("click", clearAll);
+    $("clearLink").addEventListener("click", clearAll);
+
+    dom.lockKnob.addEventListener("click", toggleLock);
+    dom.lockKnob.addEventListener("keydown", e => {
+      if (e.key === "Enter" || e.key === " " || e.key === "Spacebar") {
+        e.preventDefault();
+        toggleLock();
+      }
+    });
+
+    dom.placedList.addEventListener("click", e => {
+      const tag = e.target.closest(".tag");
+      if (tag) removeWeight(tag.dataset.key);
+    });
+
+    dom.hintBtn.addEventListener("click", () => {
+      state.hintOn = !state.hintOn;
+      dom.hintBtn.setAttribute("aria-expanded", String(state.hintOn));
+      dom.hintBtn.textContent = state.hintOn ? "Сховати підказку" : "Підказка";
+      renderHint(totals());
+    });
+
+    dom.soundBtn.addEventListener("click", () => {
+      state.soundOn = !state.soundOn;
+      dom.soundBtn.classList.toggle("muted", !state.soundOn);
+      dom.soundBtn.setAttribute("aria-pressed", String(state.soundOn));
+      dom.soundBtn.title = state.soundOn ? "Вимкнути звук" : "Увімкнути звук";
+      if (state.soundOn) playPlace();
+    });
+
+    [["left", dom.panL], ["right", dom.panR]].forEach(([side, pan]) => {
+      pan.addEventListener("dragover", e => {
+        e.preventDefault();
+        e.dataTransfer.dropEffect = "copy";
+        pan.classList.add("hot");
+      });
+      pan.addEventListener("dragleave", e => {
+        if (!pan.contains(e.relatedTarget)) pan.classList.remove("hot");
+      });
+      pan.addEventListener("drop", e => {
+        e.preventDefault();
+        pan.classList.remove("hot");
+        document.body.classList.remove("dragging");
+        const mg = Number(e.dataTransfer.getData("text/plain"));
+        if (mg) addWeight(mg, side);
+      });
+      pan.addEventListener("click", e => {
+        const wg = e.target.closest(".pan-weight");
+        if (wg && pan.contains(wg)) removeWeight(wg.dataset.wkey);
+      });
+    });
+
+    document.addEventListener("dragend", () => {
+      document.body.classList.remove("dragging");
+      document.querySelectorAll(".pan.hot").forEach(p => p.classList.remove("hot"));
+    });
+
+    window.addEventListener("keydown", e => {
+      if (e.key === "Escape") clearAll();
+    });
+  }
+
+  /* ================= init ================= */
+
+  buildChips();
+  buildDial();
+  bindEvents();
+  renderObjectShape(false);
+  recompute();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

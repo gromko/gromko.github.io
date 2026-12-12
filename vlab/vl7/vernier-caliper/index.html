@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Штангенциркуль — онлайн-симулятор</title>
+<style>
+  :root{
+    --bg0:#061016; --bg1:#0a1820;
+    --brd:rgba(255,255,255,.09);
+    --text:#e9f2f6; --muted:#92a8b4;
+    --cyan:#5fd7f5; --cyan2:#a9edff;
+    --green:#7fe3b0; --red:#ff9187; --amber:#ffc776;
+    --shadow:0 24px 60px rgba(0,0,0,.5);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    min-height:100vh; color:var(--text);
+    font-family:"Inter","Segoe UI",Roboto,system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+    background:
+      radial-gradient(1100px 620px at 14% -14%, #173441 0%, transparent 60%),
+      radial-gradient(950px 620px at 104% 2%, #102a38 0%, transparent 58%),
+      linear-gradient(180deg,var(--bg1),var(--bg0) 62%);
+    background-attachment:fixed;
+  }
+  .wrap{max-width:1240px;margin:0 auto;padding:28px 22px 44px}
+  header.top{display:flex;align-items:flex-start;justify-content:space-between;gap:22px;margin-bottom:20px}
+  .eyebrow{display:flex;align-items:center;gap:9px;font-size:10.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--cyan);font-weight:650}
+  .eyebrow::before{content:"";width:24px;height:1px;background:linear-gradient(90deg,transparent,var(--cyan))}
+  h1{font-size:clamp(23px,2.6vw,34px);line-height:1.12;letter-spacing:-.02em;margin:9px 0 8px;font-weight:760}
+  h1 em{font-style:normal;color:var(--cyan2)}
+  .sub{margin:0;max-width:690px;font-size:13.5px;line-height:1.6;color:var(--muted)}
+  .top-actions{display:flex;align-items:center;gap:9px;flex-shrink:0;padding-top:6px;flex-wrap:wrap;justify-content:flex-end}
+  .counter{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:#9db2bd;border:1px solid var(--brd);background:rgba(255,255,255,.04);border-radius:11px;padding:9px 13px;white-space:nowrap}
+  .counter b{color:#eafbff;font-weight:700;font-variant-numeric:tabular-nums}
+  .btn{
+    appearance:none;border:1px solid var(--brd);border-radius:12px;background:rgba(255,255,255,.06);
+    color:var(--text);font:inherit;font-size:12.5px;font-weight:650;padding:10px 15px;cursor:pointer;
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;
+    transition:transform .15s ease,background .15s ease,border-color .15s ease,box-shadow .15s ease,opacity .15s ease;
+  }
+  .btn:hover{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.18);transform:translateY(-1px)}
+  .btn:active{transform:translateY(0) scale(.985)}
+  .btn:disabled{opacity:.38;cursor:not-allowed;transform:none;box-shadow:none}
+  .btn.primary{
+    background:linear-gradient(180deg,#8ae6fb,#3fc3e6);color:#04242e;border-color:rgba(255,255,255,.35);
+    box-shadow:0 10px 26px rgba(55,190,225,.24),inset 0 1px 0 rgba(255,255,255,.7);
+  }
+  .btn.primary:hover{background:linear-gradient(180deg,#a4efff,#50cdec);box-shadow:0 12px 30px rgba(55,190,225,.32),inset 0 1px 0 rgba(255,255,255,.75)}
+  .btn .ico{width:15px;height:15px;flex:0 0 auto}
+  .btn.wide{width:100%}
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) 372px;gap:18px;align-items:start}
+  .stage{
+    position:relative;border:1px solid var(--brd);border-radius:22px;padding:14px;
+    background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.02));
+    box-shadow:var(--shadow);overflow:hidden;
+  }
+  .stage-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:2px 4px 12px}
+  .status{display:inline-flex;align-items:center;gap:9px;font-size:11.5px;font-weight:600;color:var(--muted)}
+  .status .dot{width:8px;height:8px;border-radius:50%;background:#7f95a3;box-shadow:0 0 0 4px rgba(127,149,163,.1);transition:all .25s ease}
+  .status.ready .dot{background:var(--cyan);box-shadow:0 0 0 4px rgba(95,215,245,.12),0 0 12px rgba(95,215,245,.5)}
+  .status.busy .dot{background:var(--amber);box-shadow:0 0 0 4px rgba(255,199,118,.12),0 0 12px rgba(255,199,118,.55);animation:blink 1s ease infinite}
+  .status.measure .dot{background:var(--cyan2);box-shadow:0 0 0 4px rgba(169,237,255,.12),0 0 12px rgba(169,237,255,.6)}
+  .status.correct .dot{background:var(--green);box-shadow:0 0 0 4px rgba(127,227,176,.14),0 0 14px rgba(127,227,176,.7)}
+  @keyframes blink{0%,100%{opacity:1}50%{opacity:.45}}
+  .stage-note{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#6f8794;white-space:nowrap}
+  .scene-wrap{border-radius:16px;overflow:hidden;background:#0a1b24;border:1px solid rgba(255,255,255,.05)}
+  canvas#cv{display:block;width:100%;height:auto;user-select:none;touch-action:none}
+  .stage-foot{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 5px 2px;font-size:11.5px;color:#718895}
+  .stage-foot b{color:#a9c2ce;font-weight:650}
+  .panel{display:flex;flex-direction:column;gap:14px}
+  .card{border:1px solid var(--brd);border-radius:18px;background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.022));box-shadow:0 16px 34px rgba(0,0,0,.28)}
+  .pad{padding:16px}
+  .card h2{margin:0;font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);font-weight:650}
+  .card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+  .precision{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:#758d9a;text-align:right}
+  .steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}
+  .steps li{display:flex;gap:10px;align-items:flex-start;padding:8px 9px;border-radius:10px;border:1px solid transparent;transition:background .2s ease,border-color .2s ease}
+  .steps .n{
+    flex:0 0 auto;width:21px;height:21px;border-radius:50%;display:grid;place-items:center;
+    font-size:11px;font-weight:700;color:#8ba1ad;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);
+    font-variant-numeric:tabular-nums;transition:all .2s ease;
+  }
+  .steps b{display:block;font-size:12px;color:#cfe2ea;font-weight:650;line-height:1.3}
+  .steps .s{display:block;font-size:11px;color:#7d95a2;line-height:1.45;margin-top:2px}
+  .steps li.active{background:rgba(95,215,245,.075);border-color:rgba(95,215,245,.26)}
+  .steps li.active .n{background:linear-gradient(180deg,#8ae6fb,#3fc3e6);color:#05242e;border-color:rgba(255,255,255,.35);box-shadow:0 4px 12px rgba(63,195,230,.35)}
+  .steps li.active b{color:#eafbff}
+  .steps li.done .n{background:rgba(127,227,176,.16);color:#9ff0c8;border-color:rgba(127,227,176,.35)}
+  .steps li.done .s{color:#6d8794}
+  .tasks{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:12px}
+  .task{
+    appearance:none;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);color:#cfe2ea;
+    border-radius:99px;padding:7px 12px;font:inherit;font-size:11.5px;font-weight:650;cursor:pointer;
+    display:inline-flex;align-items:center;gap:7px;transition:all .15s ease;
+  }
+  .task:hover{background:rgba(255,255,255,.09);transform:translateY(-1px)}
+  .task .tdot{width:8px;height:8px;border-radius:50%;background:#5f7682}
+  .task.current{border-color:rgba(95,215,245,.55);background:rgba(95,215,245,.12);color:#eafbff}
+  .task.current .tdot{background:#5fd7f5}
+  .task.done{border-color:rgba(127,227,176,.4);color:#baf3d8}
+  .task.done .tdot{background:#7fe3b0}
+  .answer-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:11px}
+  .answer-label{display:block;font-size:9.5px;letter-spacing:.11em;text-transform:uppercase;color:#7f95a2;margin-bottom:7px}
+  .answer-box{
+    display:flex;align-items:center;gap:6px;border:1px solid rgba(95,215,245,.22);
+    background:rgba(4,26,34,.55);border-radius:11px;padding:2px 11px;
+    transition:border-color .2s ease,box-shadow .2s ease,opacity .2s ease;
+  }
+  .answer-box:focus-within{border-color:rgba(95,215,245,.7);box-shadow:0 0 0 3px rgba(95,215,245,.12)}
+  .answer-box.locked{opacity:.45}
+  .answer-box input{
+    width:100%;min-width:0;border:0;background:transparent;color:#eafbff;font:inherit;
+    font-size:19px;font-weight:700;padding:7px 0;outline:none;font-variant-numeric:tabular-nums;
+  }
+  .answer-box input::placeholder{color:#4f6d7a}
+  .answer-box input:disabled{color:#8fb3c1}
+  .answer-box .unit{font-size:10.5px;font-weight:650;color:#7f9fac;white-space:nowrap}
+  .nudge-row{display:flex;gap:8px;margin-bottom:11px}
+  .nudge-row .btn{flex:1}
+  .feedback{border-radius:10px;padding:9px 11px;font-size:11.5px;line-height:1.5;color:#9db2bd;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.06)}
+  .feedback.error{color:#ffb7b1;background:rgba(255,90,80,.09);border-color:rgba(255,120,110,.25)}
+  .feedback.success{color:#baf3d8;background:rgba(70,210,140,.1);border-color:rgba(110,230,170,.28)}
+  .meta-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:11px;font-size:11px;color:#7e95a1}
+  .link{appearance:none;border:0;background:none;color:var(--cyan);font:inherit;font-size:11.5px;font-weight:600;padding:4px 0;cursor:pointer}
+  .link:hover{color:var(--cyan2);text-decoration:underline}
+  .hidden{display:none!important}
+  details.rules{padding:0;overflow:hidden}
+  details.rules summary{list-style:none;cursor:pointer;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:650}
+  details.rules summary::-webkit-details-marker{display:none}
+  .chev{width:8px;height:8px;border-right:1.6px solid #8fa6b2;border-bottom:1.6px solid #8fa6b2;transform:rotate(45deg);transition:transform .2s ease;margin-right:3px}
+  details[open] .chev{transform:rotate(-135deg)}
+  .rules-body{padding:0 16px 15px;font-size:12px;line-height:1.6;color:#a9bcc6}
+  .rules-body ol{margin:0;padding-left:18px}
+  .rules-body li{margin:0 0 7px}
+  .rules-body b{color:#e3f3f9;font-weight:650}
+  .formula{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .formula span{border:1px solid rgba(95,215,245,.22);background:rgba(95,215,245,.07);border-radius:8px;padding:4px 9px;font-size:11.5px;color:#bfe9f6;font-weight:600}
+  .footer-note{font-size:10.5px;line-height:1.55;color:#5f7682;margin:0;padding:0 4px}
+  ::selection{background:rgba(95,215,245,.28)}
+  @media (max-width:1080px){
+    .layout{grid-template-columns:1fr}
+    .panel{display:grid;grid-template-columns:1fr 1fr;align-items:start}
+    .panel .rules,.panel .footer-note{grid-column:1/-1}
+  }
+  @media (max-width:720px){
+    .wrap{padding:18px 14px 30px}
+    header.top{flex-direction:column;gap:12px}
+    .top-actions{width:100%;justify-content:flex-start}
+    .stage{padding:10px;border-radius:18px}
+    .stage-note{display:none}
+    .stage-foot{flex-direction:column;align-items:flex-start;gap:4px}
+    .panel{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div>
+      <div class="eyebrow">Лабораторна робота · вимірювальні прилади</div>
+      <h1>Штанген<em>циркуль</em></h1>
+      <p class="sub">Оберіть тіло внизу, затисніть його губками штангенциркуля й зчитайте показ: цілі міліметри за основною шкалою та поділку ноніуса, що збіглася. Ціна поділки ноніуса — 0,1 мм.</p>
+    </div>
+    <div class="top-actions">
+      <span class="counter">Виміряно: <b id="doneCount">0</b> з 5</span>
+      <button class="btn" id="resetBtn" type="button">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 12a9 9 0 1 0 2.6-6.4"/><path d="M3 3v6h6"/>
+        </svg>
+        Скинути
+      </button>
+    </div>
+  </header>
+
+  <main class="layout">
+
+    <section class="stage">
+      <div class="stage-bar">
+        <div class="status ready" id="statusChip"><span class="dot"></span><span id="statusText">Оберіть тіло внизу</span></div>
+      </div>
+
+      <div class="scene-wrap">
+        <canvas id="cv" width="1500" height="750" role="img" aria-label="Штангенциркуль із основною шкалою та ноніусом, внизу на столі лежать циліндр, кулька, монета і шайба"></canvas>
+      </div>
+
+      <div class="stage-foot">
+        <span><b>Порада:</b> ведіть повзунок за корпус або колесо; точніше — кнопками під карткою або коліщатком миші. Губки зупиняться на тілі.</span>
+      </div>
+    </section>
+
+    <aside class="panel">
+
+      <section class="card pad">
+        <div class="card-head">
+          <h2>Хід роботи</h2>
+          <span class="precision">5 завдань</span>
+        </div>
+        <ol class="steps" id="steps">
+          <li data-step="1" class="active"><span class="n">1</span><div><b>Оберіть тіло</b><span class="s">Клацніть по тілу на столі або по кнопці.</span></div></li>
+          <li data-step="2"><span class="n">2</span><div><b>Закрийте губки на тілі</b><span class="s">Ведіть повзунок, доки губки не торкнуться тіла.</span></div></li>
+          <li data-step="3"><span class="n">3</span><div><b>Зчитайте цілі міліметри N</b><span class="s">Поділка основної шкали лівіше нуля ноніуса.</span></div></li>
+          <li data-step="4"><span class="n">4</span><div><b>Знайдіть поділку k</b><span class="s">Риску ноніуса, що точно збіглася з рискою основної шкали.</span></div></li>
+          <li data-step="5"><span class="n">5</span><div><b>Виміряйте всі тіла</b><span class="s">Шайбу — зовні і отвір усередині.</span></div></li>
+        </ol>
+      </section>
+
+      <section class="card pad">
+        <div class="card-head">
+          <h2>Вимірювання</h2>
+        </div>
+
+        <div class="tasks" id="taskChips"></div>
+
+        <div class="answer-grid">
+          <div>
+            <label class="answer-label" for="nInput">Цілі міліметри N</label>
+            <div class="answer-box locked" id="nBox">
+              <input id="nInput" type="text" inputmode="numeric" autocomplete="off" placeholder="—" disabled aria-label="Цілі міліметри за основною шкалою лівіше нуля ноніуса">
+              <span class="unit">мм</span>
+            </div>
+          </div>
+          <div>
+            <label class="answer-label" for="kInput">Поділка ноніуса k</label>
+            <div class="answer-box locked" id="kBox">
+              <input id="kInput" type="text" inputmode="numeric" autocomplete="off" placeholder="—" disabled aria-label="Номер поділки ноніуса, що збіглася з поділкою основної шкали">
+              <span class="unit">0–9</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="nudge-row">
+          <button class="btn" id="nudgeMinus" type="button" aria-label="Зменшити показ на 0,1 мм">−0,1 мм</button>
+          <button class="btn" id="nudgePlus" type="button" aria-label="Збільшити показ на 0,1 мм">+0,1 мм</button>
+        </div>
+
+        <button class="btn primary wide" id="checkBtn" type="button" disabled>Перевірити вимір</button>
+
+        <div class="feedback" id="feedback" aria-live="polite">Клацніть по тілу на столі внизу або виберіть його кнопкою вище.</div>
+
+        <div class="meta-row">
+          <span>Ціна поділки ноніуса — 0,1 мм</span>
+          <button class="link" id="hintBtn" type="button">Підказка</button>
+        </div>
+      </section>
+
+      <details class="card rules">
+        <summary><span>Як читати показ штангенциркуля</span><span class="chev"></span></summary>
+        <div class="rules-body">
+          <ol>
+            <li>Закрийте губки впритик до тіла: повзунок ведіть за корпус або колесо, а точне підведення — кнопками ±0,1 мм.</li>
+            <li>Цілі міліметри <b>N</b> — кількість цілих поділок основної шкали лівіше нуля ноніуса.</li>
+            <li>Далі шукайте, яка риска ноніуса точно збігається з рискою основної шкали; її номер — <b>k</b>.</li>
+            <li>Результат вимірювання: <b>d = N + 0,1·k</b> (мм), бо ціна поділки ноніуса дорівнює 0,1 мм.</li>
+            <li>Отвір шайби міряють верхніми губками зсередини так само: розводять їх, доки зовнішні поверхні не торкнуться країв отвору.</li>
+          </ol>
+          <div class="formula">
+            <span>d = N + 0,1·k</span><span>ЦП ноніуса = 0,1 мм</span><span>10 поділок = 9 мм</span>
+          </div>
+        </div>
+      </details>
+
+      <p class="footer-note">Навчальний симулятор на основі відкритого симулятора штангенциркуля Mahesh Kurmi (зображення та логіка ноніуса). Основна шкала: 50 поділок по 1 мм; ноній: 10 поділок на 9 мм.</p>
+    </aside>
+  </main>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  const $ = id => document.getElementById(id);
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const easeInOut = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+
+  // геометрія (за оригінальним симулятором): світ 1500x750, основна шкала 50 поділок по 12 пкс (1 мм)
+  const cv = $("cv"), ctx = cv.getContext("2d");
+  const OX = 270, OY = 24;
+  const SOX = 67, SOY = 162, OFFX = 12, VERN_OX = 55, VERN_OY = 161;
+  const MSD_PX = 12, VSD_PX = 10.8, N_DIV = 10;
+  const PX_TENTH = 1.2;                 // 0,1 мм у пікселях
+  const SHELF_Y = 640;
+  const TRAY = [
+    { id: "cyl",    name: "Циліндр", x: 470 },
+    { id: "ball",   name: "Кулька",  x: 720 },
+    { id: "coin",   name: "Монета",  x: 970 },
+    { id: "washer", name: "Шайба",   x: 1220 }
+  ];
+  const TASKS = [
+    { id: "cyl",       name: "Циліндр",        size10: 247, mode: "ext", shape: "cylinder", tray: "cyl" },
+    { id: "ball",      name: "Кулька",         size10: 173, mode: "ext", shape: "ball",     tray: "ball" },
+    { id: "coin",      name: "Монета",         size10: 236, mode: "ext", shape: "coin",     tray: "coin" },
+    { id: "washerOut", name: "Шайба: зовні",   size10: 284, mode: "ext", shape: "washer",   tray: "washer" },
+    { id: "washerIn",  name: "Шайба: отвір",   size10: 126, mode: "int", shape: "washer",   tray: "washer" }
+  ];
+
+  const state = {
+    read10: 0,
+    task: null,
+    placed: false,
+    placing: false,
+    placeP: 0,
+    done: {},
+    tries: 0,
+    contactWas: false,
+    calDy: 0
+  };
+  let raf = 0, token = 0;
+  const IMG = {};
+  let loadedCount = 0;
+  const NEED = [["base", "vernier_base.png"], ["v1", "vernier1.png"], ["v2", "vernier2.png"], ["v3", "vernier3.png"], ["blade", "blade.png"], ["cylimg", "cylinder.svg"], ["coinimg", "coin.svg"]];
+  function steelCylinder(src){
+    const c = document.createElement("canvas");
+    c.width = 96; c.height = 96;
+    const g = c.getContext("2d");
+    g.drawImage(src, 0, 0, 96, 96);
+    g.globalCompositeOperation = "source-atop";
+    const gr = g.createLinearGradient(0, 0, 96, 0);
+    gr.addColorStop(0, "#55697a"); gr.addColorStop(.3, "#b9cbd6"); gr.addColorStop(.55, "#8fa6b3"); gr.addColorStop(1, "#465b68");
+    g.fillStyle = gr;
+    g.fillRect(0, 0, 96, 96);
+    return c;
+  }
+  NEED.forEach(([name, file]) => {
+    const im = new Image();
+    im.onload = () => { IMG[name] = name === "cylimg" ? steelCylinder(im) : im; loadedCount++; paint(); };
+    im.onerror = () => { IMG[name] = null; loadedCount++; paint(); };
+    im.src = "images/" + file;
+  });
+
+  const fmt = (n, d = 2) => n.toFixed(d).replace(".", ",");
+  const fmtTrim = n => String(Math.round(n * 10) / 10).replace(".", ",");
+  function num(raw){
+    const s = String(raw).trim().replace(/\s+/g, "").replace(",", ".");
+    if (!s) return NaN;
+    const v = Number(s);
+    return Number.isFinite(v) && v > 0 ? v : NaN;
+  }
+  const curTask = () => TASKS.find(t => t.id === state.task) || null;
+  const shiftPx = () => state.read10 * PX_TENTH;
+  const isContact = () => state.placed && state.task && state.read10 === curTask().size10;
+
+  /* ---------- малювання ---------- */
+
+  function circle(cx, cy, r, fill, stroke){
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    if (fill){ ctx.fillStyle = fill; ctx.fill(); }
+    if (stroke){ ctx.strokeStyle = stroke; ctx.lineWidth = 2; ctx.stroke(); }
+  }
+
+  function drawBodyShape(shape, cx, cy, sizePx, mode){
+    if (shape === "cylinder"){
+      const x = cx - sizePx / 2 - 4, w = sizePx + 8, h = 178, y = cy - h / 2;
+      if (IMG.cylimg){
+        ctx.drawImage(IMG.cylimg, 20, 8, 56, 80, x, y, w, h);
+        ctx.beginPath(); ctx.ellipse(x + w / 2, y + h * 0.15, w / 2, h * 0.15, 0, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(207,224,234,.45)"; ctx.fill();
+        ctx.strokeStyle = "#14262f"; ctx.lineWidth = 2; ctx.stroke();
+      } else {
+        const g = ctx.createLinearGradient(x, y, x + w, y);
+        g.addColorStop(0, "#5a6d7a"); g.addColorStop(.25, "#aebfca"); g.addColorStop(.55, "#7e97a6"); g.addColorStop(1, "#465b68");
+        ctx.fillStyle = g; ctx.strokeStyle = "#14262f"; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.ellipse(x + w / 2, y + h - 8, w / 2, 9, 0, 0, Math.PI * 2);
+        ctx.fillStyle = "#5a6d7a"; ctx.fill();
+        ctx.fillRect(x, y + 8, w, h - 16);
+        ctx.beginPath(); ctx.ellipse(x + w / 2, y + 8, w / 2, 10, 0, 0, Math.PI * 2);
+        ctx.fillStyle = "#cfe0ea"; ctx.fill(); ctx.stroke();
+      }
+    } else if (shape === "ball"){
+      const r = sizePx / 2;
+      const g = ctx.createRadialGradient(cx - r * .35, cy - r * .4, r * .15, cx, cy, r * 1.05);
+      g.addColorStop(0, "#eaf6fb"); g.addColorStop(.5, "#a9c6d4"); g.addColorStop(1, "#5d7d8c");
+      circle(cx, cy, r, g, "#14262f");
+      ctx.beginPath(); ctx.arc(cx - r * .38, cy - r * .42, r * .16, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(255,255,255,.75)"; ctx.fill();
+    } else if (shape === "coin"){
+      if (IMG.coinimg){
+        ctx.drawImage(IMG.coinimg, cx - sizePx / 2, cy - sizePx / 2, sizePx, sizePx);
+      } else {
+        const r = sizePx / 2;
+        const g = ctx.createRadialGradient(cx - r * .3, cy - r * .35, r * .2, cx, cy, r * 1.05);
+        g.addColorStop(0, "#f6dd9a"); g.addColorStop(.65, "#d9b45f"); g.addColorStop(1, "#a87f2e");
+        circle(cx, cy, r, g, "#6e4f16");
+      }
+    } else if (shape === "washer"){
+      const holeRatio = 12.6 / 28.4;
+      const rOut = sizePx / 2, rIn = rOut * holeRatio;
+      ctx.beginPath();
+      ctx.arc(cx, cy, rOut, 0, Math.PI * 2);
+      ctx.arc(cx, cy, rIn, 0, Math.PI * 2, true);
+      const g = ctx.createLinearGradient(cx - rOut, cy, cx + rOut, cy);
+      g.addColorStop(0, "#6d828f"); g.addColorStop(.3, "#b9cbd6"); g.addColorStop(.7, "#8fa6b3"); g.addColorStop(1, "#55697a");
+      ctx.fillStyle = g; ctx.fill("evenodd");
+      ctx.beginPath(); ctx.arc(cx, cy, rOut, 0, Math.PI * 2);
+      ctx.strokeStyle = "#14262f"; ctx.lineWidth = 2; ctx.stroke();
+      ctx.beginPath(); ctx.arc(cx, cy, rIn, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+  }
+
+  function drawPlacedBody(){
+    const t = curTask();
+    if (!t) return;
+    const sizePx = t.size10 * PX_TENTH;
+    if (t.mode === "int"){
+      const holePx = t.size10 * PX_TENTH;
+      const cx = 32 + holePx / 2, cy = 10, rOut = 105;
+      ctx.beginPath();
+      ctx.arc(cx, cy, rOut, 0, Math.PI * 2);
+      ctx.arc(cx, cy, holePx / 2, 0, Math.PI * 2, true);
+      const g = ctx.createLinearGradient(cx - rOut, cy, cx + rOut, cy);
+      g.addColorStop(0, "#6d828f"); g.addColorStop(.3, "#b9cbd6"); g.addColorStop(.7, "#8fa6b3"); g.addColorStop(1, "#55697a");
+      ctx.fillStyle = g; ctx.fill("evenodd");
+      ctx.beginPath(); ctx.arc(cx, cy, rOut, 0, Math.PI * 2);
+      ctx.strokeStyle = "#14262f"; ctx.lineWidth = 2; ctx.stroke();
+      ctx.beginPath(); ctx.arc(cx, cy, holePx / 2, 0, Math.PI * 2); ctx.stroke();
+      return;
+    }
+    const cx = SOX + sizePx / 2, cy = 300 + (t.shape === "coin" ? 10 : t.shape === "washer" ? 40 : 0);
+    drawBodyShape(t.shape, cx, cy, sizePx, t.mode);
+  }
+
+  function drawTrayBody(slot){
+    const cx = slot.x, cy = SHELF_Y;
+    ctx.strokeStyle = "rgba(255,255,255,.28)"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(cx - 95, SHELF_Y + 14); ctx.lineTo(cx + 95, SHELF_Y + 14); ctx.stroke();
+    ctx.fillStyle = "#9fd8ee"; ctx.font = "600 19px Inter, Arial"; ctx.textAlign = "center";
+    ctx.fillText(slot.name, cx, SHELF_Y + 44);
+    if (slot.id === "cyl"){
+      const w = 120, h = 84;
+      if (IMG.cylimg){
+        ctx.drawImage(IMG.cylimg, 20, 8, 56, 80, cx - w / 2, SHELF_Y - h, w, h);
+        ctx.beginPath(); ctx.ellipse(cx, SHELF_Y - h + h * 0.15, w / 2, h * 0.15, 0, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(207,224,234,.45)"; ctx.fill();
+        ctx.strokeStyle = "#14262f"; ctx.lineWidth = 2; ctx.stroke();
+      } else {
+        const x = cx - w / 2, y = SHELF_Y - h;
+        const g = ctx.createLinearGradient(x, y, x + w, y);
+        g.addColorStop(0, "#5a6d7a"); g.addColorStop(.3, "#aebfca"); g.addColorStop(1, "#465b68");
+        ctx.fillStyle = g; ctx.strokeStyle = "#14262f"; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.ellipse(cx, SHELF_Y - 8, w / 2, 9, 0, 0, Math.PI * 2);
+        ctx.fillStyle = "#5a6d7a"; ctx.fill();
+        ctx.fillStyle = g;
+        ctx.fillRect(x, y + 8, w, h - 16);
+        ctx.beginPath(); ctx.ellipse(cx, y + 8, w / 2, 9, 0, 0, Math.PI * 2);
+        ctx.fillStyle = "#cfe0ea"; ctx.fill(); ctx.stroke();
+      }
+    } else if (slot.id === "ball"){
+      const r = 42;
+      const g = ctx.createRadialGradient(cx - 14, cy - r - 14, 8, cx, cy - r, r * 1.05);
+      g.addColorStop(0, "#eaf6fb"); g.addColorStop(.5, "#a9c6d4"); g.addColorStop(1, "#5d7d8c");
+      circle(cx, cy - r, r, g, "#14262f");
+    } else if (slot.id === "coin"){
+      const r = 42;
+      if (IMG.coinimg){
+        ctx.drawImage(IMG.coinimg, cx - r, cy - 2 * r, 2 * r, 2 * r);
+      } else {
+        const g = ctx.createRadialGradient(cx - 16, cy - r - 16, 10, cx, cy - r, r * 1.05);
+        g.addColorStop(0, "#f6dd9a"); g.addColorStop(.65, "#d9b45f"); g.addColorStop(1, "#a87f2e");
+        circle(cx, cy - r, r, g, "#6e4f16");
+      }
+    } else if (slot.id === "washer"){
+      const rOut = 44, rIn = 20, ccy = cy - rOut;
+      ctx.beginPath();
+      ctx.arc(cx, ccy, rOut, 0, Math.PI * 2);
+      ctx.arc(cx, ccy, rIn, 0, Math.PI * 2, true);
+      const g = ctx.createLinearGradient(cx - rOut, ccy, cx + rOut, ccy);
+      g.addColorStop(0, "#6d828f"); g.addColorStop(.3, "#b9cbd6"); g.addColorStop(1, "#55697a");
+      ctx.fillStyle = g; ctx.fill("evenodd");
+      ctx.beginPath(); ctx.arc(cx, ccy, rOut, 0, Math.PI * 2);
+      ctx.strokeStyle = "#14262f"; ctx.lineWidth = 2; ctx.stroke();
+      ctx.beginPath(); ctx.arc(cx, ccy, rIn, 0, Math.PI * 2); ctx.stroke();
+    }
+  }
+
+  function paint(){
+    const bg = ctx.createLinearGradient(0, 0, 0, cv.height);
+    bg.addColorStop(0, "#12303e"); bg.addColorStop(.6, "#0a1b24"); bg.addColorStop(1, "#071219");
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, cv.width, cv.height);
+    if (loadedCount < NEED.length){
+      ctx.fillStyle = "#a9edff"; ctx.font = "600 26px Inter, Arial"; ctx.textAlign = "center";
+      ctx.fillText("Завантаження штангенциркуля… " + Math.round(loadedCount * 100 / NEED.length) + "%", cv.width / 2, cv.height / 2);
+      return;
+    }
+    ctx.save();
+    ctx.translate(OX, OY + (state.calDy || 0));
+    const shift = shiftPx();
+    if (IMG.blade) ctx.drawImage(IMG.blade, 915 + shift - 716, 123.5);
+    if (IMG.base) ctx.drawImage(IMG.base, 0, 0);
+    // основна шкала
+    ctx.strokeStyle = "#111"; ctx.fillStyle = "#111"; ctx.textAlign = "center";
+    for (let i = 0; i <= 50; i++){
+      const x = SOX + OFFX + i * MSD_PX;
+      const len = i % 10 === 0 ? 22 : i % 5 === 0 ? 16 : 10;
+      ctx.lineWidth = i % 10 === 0 ? 2 : 1.3;
+      ctx.beginPath(); ctx.moveTo(x, SOY); ctx.lineTo(x, SOY - len); ctx.stroke();
+      if (i % 10 === 0){
+        ctx.font = "600 16px Inter, Arial";
+        ctx.fillText(String(i), x, SOY - 26);
+      }
+    }
+    ctx.font = "600 15px Inter, Arial";
+    ctx.fillText("мм", SOX + OFFX + 50 * MSD_PX + 26, SOY - 8);
+    // повзунок із ноніусом (зображення)
+    const vx = SOX - OFFX + shift - VERN_OX;
+    const vy = SOY - VERN_OY;
+    const totalW = Math.max((IMG.v1 ? IMG.v1.width : 138) + (IMG.v3 ? IMG.v3.width : 57), 50 + VSD_PX * N_DIV + 50);
+    if (IMG.v1) ctx.drawImage(IMG.v1, vx, vy);
+    const w2 = totalW - (IMG.v1 ? IMG.v1.width : 138) - (IMG.v3 ? IMG.v3.width : 57);
+    if (IMG.v2 && w2 > 0) ctx.drawImage(IMG.v2, 0, 0, w2, IMG.v2.height, vx + (IMG.v1 ? IMG.v1.width : 138), vy, w2, IMG.v2.height);
+    if (IMG.v3) ctx.drawImage(IMG.v3, vx + (IMG.v1 ? IMG.v1.width : 138) + Math.max(0, w2), vy);
+    // шкала ноніуса
+    let nx = SOX + shift + OFFX;
+    const ny = VERN_OY - 1;
+    ctx.font = "600 14px Inter, Arial"; ctx.fillStyle = "#111"; ctx.strokeStyle = "#111";
+    for (let i = 0; i <= N_DIV; i++){
+      const len = i % 5 === 0 ? 17 : 10;
+      ctx.lineWidth = i % 5 === 0 ? 1.8 : 1.2;
+      ctx.beginPath(); ctx.moveTo(nx, ny); ctx.lineTo(nx, ny + len); ctx.stroke();
+      if (i % 5 === 0) ctx.fillText(String(i), nx, ny + len + 16);
+      nx += VSD_PX;
+    }
+    // підсвічування збіжної риски при контакті
+    if (isContact()){
+      const k = state.read10 % 10;
+      const msr = Math.floor(state.read10 / 10);
+      const kx = SOX + OFFX + (msr + k) * MSD_PX;
+      ctx.strokeStyle = "rgba(95,215,245,.95)"; ctx.lineWidth = 3.5;
+      ctx.beginPath(); ctx.moveTo(kx, SOY - 24); ctx.lineTo(kx, ny + 18); ctx.stroke();
+    }
+    if (IMG.base) ctx.drawImage(IMG.base, 0, 0, 64, 102, 0, 0, 64, 102);
+    // тіло між губками (або в польоті до них)
+    if (state.task && (state.placed || state.placing)){
+      if (state.placing){
+        const t = curTask();
+        const slot = TRAY.find(s2 => s2.id === t.tray);
+        const e = easeInOut(state.placeP);
+        ctx.save();
+        ctx.globalAlpha = 0.25 + 0.75 * e;
+        if (t.mode === "int"){
+          const holePx = t.size10 * PX_TENTH;
+          const jx = 32 + holePx / 2;
+          const fx = slot.x + (jx - slot.x) * e;
+          const fy = (SHELF_Y - 40) + (10 - (SHELF_Y - 40)) * e - Math.sin(Math.PI * e) * 40;
+          ctx.translate(fx, fy);
+          drawBodyShape("washer", 0, 0, 170, t.mode);
+        } else {
+          const jawCx = SOX + (t.size10 * PX_TENTH) / 2;
+          const dx = slot.x + (jawCx - slot.x) * e;
+          const dy = (SHELF_Y - 40) + ((300 + (t.shape === "coin" ? 10 : t.shape === "washer" ? 40 : 0)) - (SHELF_Y - 40)) * e - Math.sin(Math.PI * e) * 70;
+          ctx.translate(dx, dy);
+          drawBodyShape(t.shape, 0, 0, t.size10 * PX_TENTH, t.mode);
+        }
+        ctx.restore();
+      } else {
+        drawPlacedBody();
+      }
+    }
+    ctx.restore();
+    // лоток із тілами внизу
+    const activeTray = state.task ? curTask().tray : null;
+    TRAY.forEach(slot => {
+      if (slot.id === activeTray && (state.placed || state.placing)) return;
+      drawTrayBody(slot);
+    });
+    if (state.task && !state.placed && !state.placing){
+      // тіло вибрано, але ще не розміщене — порожній слот підсвічено
+    }
+  }
+
+  /* ---------- анімація та стан ---------- */
+
+  function cancelAnim(){
+    token++;
+    if (raf) cancelAnimationFrame(raf);
+    raf = 0;
+  }
+
+  function runFrames(dur, step, done){
+    cancelAnim();
+    const tk = token;
+    const t0 = performance.now();
+    function frame(now){
+      if (tk !== token) return;
+      const raw = (now - t0) / dur;
+      const p = Number.isFinite(raw) ? clamp(raw, 0, 1) : 0;
+      step(p);
+      if (p < 1) raf = requestAnimationFrame(frame);
+      else { raf = 0; if (done) done(); }
+    }
+    raf = requestAnimationFrame(frame);
+  }
+
+  function setReading(v10){
+    let nv = clamp(Math.round(v10), 0, 500);
+    const t = curTask();
+    if (state.placed && t) nv = Math.min(nv, t.size10);
+    state.read10 = nv;
+    paint();
+    const c = isContact();
+    if (c && !state.contactWas){
+      setFeedback("", "Губки торкаються тіла! Зчитайте цілі міліметри N і поділку k, що збіглася (її підсвічено).");
+    }
+    state.contactWas = c;
+    updateUI();
+  }
+
+  function selectTask(id){
+    if (state.placing) return;
+    const t = TASKS.find(x => x.id === id);
+    if (!t) return;
+    if (state.done[id]){
+      setFeedback("", `${t.name} уже виміряно. Оберіть інше тіло.`);
+      return;
+    }
+    state.task = id;
+    state.read10 = 0;
+    state.placed = false;
+    state.placing = true;
+    state.placeP = 0;
+    state.tries = 0;
+    state.contactWas = false;
+    const calFrom = state.calDy || 0;
+    const calTo = t.mode === "int" ? 80 : 0;
+    $("nInput").value = "";
+    $("kInput").value = "";
+    updateUI();
+    paint();
+    runFrames(540, p => {
+      state.placeP = p;
+      state.calDy = calFrom + (calTo - calFrom) * easeInOut(p);
+      paint();
+    }, () => {
+      state.calDy = calTo;
+      state.placing = false;
+      state.placed = true;
+      paint();
+      updateUI();
+      setFeedback("", t.mode === "int"
+        ? "Шайбу натягнуто на верхні губки. Розведіть їх до країв отвору — ведіть повзунок праворуч."
+        : "Тіло між губками. Ведіть повзунок, доки губки не торкнуться тіла.");
+    });
+  }
+
+  function trayTaskFor(slotId){
+    if (slotId === "washer"){
+      if (!state.done.washerOut) return "washerOut";
+      if (!state.done.washerIn) return "washerIn";
+      return null;
+    }
+    return slotId;
+  }
+
+  /* ---------- інтерфейс ---------- */
+
+  function setFeedback(kind, text){
+    const el = $("feedback");
+    el.className = "feedback" + (kind ? " " + kind : "");
+    el.textContent = text;
+  }
+
+  const STEP_OF = t => !t ? 1 : (state.placed && isContact() ? 3 : 2);
+
+  function updateUI(){
+    const t = curTask();
+    const contact = isContact();
+    const allDone = Object.keys(state.done).length >= TASKS.length;
+    const activeStep = allDone ? 4 : STEP_OF(t);
+
+    document.querySelectorAll(".steps li").forEach(li => {
+      const s = Number(li.dataset.step);
+      li.classList.toggle("active", s === activeStep && !allDone);
+      li.classList.toggle("done", s < activeStep || allDone);
+    });
+
+    let kind, text;
+    if (allDone){ kind = "correct"; text = "Готово"; }
+    else if (state.placing){ kind = "busy"; text = "Розміщуємо тіло…"; }
+    else if (!t){ kind = "ready"; text = "Оберіть тіло внизу"; }
+    else if (contact){ kind = "measure"; text = "Зчитайте показ"; }
+    else { kind = "measure"; text = "Закрийте губки на тілі"; }
+    $("statusChip").className = "status " + kind;
+    $("statusText").textContent = text;
+
+    $("doneCount").textContent = String(Object.keys(state.done).length);
+
+    document.querySelectorAll(".task").forEach(ch => {
+      const id = ch.dataset.task;
+      ch.classList.toggle("current", id === state.task);
+      ch.classList.toggle("done", !!state.done[id]);
+    });
+
+    const canInput = contact && t && !state.done[t.id];
+    $("nInput").disabled = !canInput;
+    $("kInput").disabled = !canInput;
+    $("nBox").classList.toggle("locked", !canInput);
+    $("kBox").classList.toggle("locked", !canInput);
+    $("checkBtn").disabled = !canInput;
+  }
+
+  function checkAnswers(){
+    const t = curTask();
+    if (!t || !isContact()) return;
+    const Nv = num($("nInput").value);
+    const kv = num($("kInput").value);
+    if (!Number.isFinite(Nv) || !Number.isFinite(kv)){
+      setFeedback("error", "Введіть обидва числа: цілі міліметри N і поділку ноніуса k.");
+      (!Number.isFinite(Nv) ? $("nInput") : $("kInput")).focus();
+      return;
+    }
+    state.tries++;
+    const expN = Math.floor(t.size10 / 10);
+    const expK = t.size10 % 10;
+    const okN = Nv === expN, okK = kv === expK;
+    if (okN && okK){
+      state.done[t.id] = true;
+      updateUI();
+      const all = Object.keys(state.done).length >= TASKS.length;
+      setFeedback("success", all
+        ? `Правильно! ${expN} + ${expK}×0,1 = ${fmt(t.size10 / 10, 1)} мм. Усі п'ять вимірів виконано — чудова робота!`
+        : `Правильно! Показ: ${expN} + ${expK}×0,1 = ${fmt(t.size10 / 10, 1)} мм. Оберіть наступне тіло.`);
+    } else {
+      const parts = [];
+      if (!okN) parts.push("цілі міліметри — остання поділка основної шкали лівіше нуля ноніуса");
+      if (!okK) parts.push("k — номер риски ноніуса, що точно збіглася з рискою основної шкали (підсвічена)");
+      let msg = "Неправильно. Перевірте: " + parts.join("; ") + ".";
+      if (state.tries >= 2) msg += ` Підказка: N = ${expN}, k = ${expK}.`;
+      setFeedback("error", msg);
+      (!okN ? $("nInput") : $("kInput")).select();
+    }
+  }
+
+  function showHint(){
+    const t = curTask();
+    if (Object.keys(state.done).length >= TASKS.length){
+      setFeedback("", "Усі виміри виконано. Натисніть «Скинути», щоб повторити дослід.");
+    } else if (state.placing){
+      setFeedback("", "Зачекайте, тіло стає між губками.");
+    } else if (!t){
+      setFeedback("", "Клацніть по тілу на столі внизу або по кнопці з його назвою.");
+    } else if (!isContact()){
+      setFeedback("", t.mode === "int"
+        ? "Ведіть повзунок праворуч, доки верхні губки не торкнуться країв отвору шайби."
+        : "Ведіть повзунок мишею, коліщатком або кнопками ±0,1 мм, доки губки не стиснуть тіло.");
+    } else {
+      setFeedback("", "N — цілі міліметри лівіше нуля ноніуса; k — підсвічена риска ноніуса, що збіглася. Разом: N + 0,1k.");
+    }
+  }
+
+  function resetAll(){
+    cancelAnim();
+    state.task = null;
+    state.placed = false;
+    state.placing = false;
+    state.read10 = 0;
+    state.done = {};
+    state.calDy = 0;
+    state.tries = 0;
+    state.contactWas = false;
+    $("nInput").value = "";
+    $("kInput").value = "";
+    paint();
+    updateUI();
+    setFeedback("", "Клацніть по тілу на столі внизу або виберіть його кнопкою вище.");
+  }
+
+  /* ---------- взаємодія з полотном ---------- */
+
+  function canvasPos(e){
+    const r = cv.getBoundingClientRect();
+    return { x: (e.clientX - r.left) * cv.width / r.width, y: (e.clientY - r.top) * cv.height / r.height };
+  }
+  function worldPos(e){
+    const p = canvasPos(e);
+    return { x: p.x - OX, y: p.y - OY - (state.calDy || 0) };
+  }
+
+  let dragging = false, dragStartX = 0, dragStartRead = 0;
+
+  cv.addEventListener("pointerdown", e => {
+    const p = canvasPos(e);
+    // лоток із тілами
+    for (const slot of TRAY){
+      if (Math.abs(p.x - slot.x) < 85 && p.y > SHELF_Y - 180 && p.y < SHELF_Y + 24){
+        const tid = trayTaskFor(slot.id);
+        if (tid) selectTask(tid);
+        else setFeedback("", "Шайбу вже виміряно повністю (зовні й отвір).");
+        return;
+      }
+    }
+    if (state.placing) return;
+    const w = worldPos(e);
+    const sh = shiftPx();
+    const inSlider = (w.x > sh + 40 && w.x < sh + 260 && w.y > 15 && w.y < 215) ||
+      (w.x > sh - 10 && w.x < sh + 210 && w.y > 90 && w.y < 360);
+    if (inSlider){
+      dragging = true;
+      dragStartX = w.x;
+      dragStartRead = state.read10;
+      cv.setPointerCapture(e.pointerId);
+    }
+  });
+  cv.addEventListener("pointermove", e => {
+    if (!dragging) return;
+    const w = worldPos(e);
+    setReading(dragStartRead + (w.x - dragStartX) / PX_TENTH);
+  });
+  const endDrag = () => { dragging = false; };
+  cv.addEventListener("pointerup", endDrag);
+  cv.addEventListener("pointercancel", endDrag);
+  cv.addEventListener("wheel", e => {
+    e.preventDefault();
+    if (state.placing) return;
+    setReading(state.read10 + (e.deltaY > 0 ? 1 : -1) * (e.shiftKey ? 10 : 1));
+  }, { passive: false });
+
+  /* ---------- події панелі ---------- */
+
+  const chipsHost = $("taskChips");
+  TASKS.forEach(t => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "task";
+    b.dataset.task = t.id;
+    b.innerHTML = `<span class="tdot"></span>${t.name}`;
+    b.addEventListener("click", () => selectTask(t.id));
+    chipsHost.appendChild(b);
+  });
+
+  $("nudgeMinus").addEventListener("click", () => { if (!state.placing) setReading(state.read10 - 1); });
+  $("nudgePlus").addEventListener("click", () => { if (!state.placing) setReading(state.read10 + 1); });
+  $("checkBtn").addEventListener("click", checkAnswers);
+  $("hintBtn").addEventListener("click", showHint);
+  $("resetBtn").addEventListener("click", resetAll);
+
+  $("nInput").addEventListener("keydown", e => {
+    if (e.key === "Enter"){ e.preventDefault(); checkAnswers(); }
+  });
+  $("kInput").addEventListener("keydown", e => {
+    if (e.key === "Enter"){ e.preventDefault(); checkAnswers(); }
+  });
+  document.querySelectorAll("input[type=text]").forEach(inp => {
+    inp.addEventListener("input", e => {
+      const clean = e.target.value.replace(/[^\d.,]/g, "").replace(/([.,].*)[.,]/g, "$1");
+      if (clean !== e.target.value) e.target.value = clean;
+    });
+  });
+
+  /* ---------- старт ---------- */
+
+  paint();
+  updateUI();
+  setFeedback("", "Клацніть по тілу на столі внизу або виберіть його кнопкою вище.");
+})();
+</script>
+</body>
+</html>

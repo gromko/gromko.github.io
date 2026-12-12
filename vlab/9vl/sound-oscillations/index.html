@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Дослідження звукових коливань різноманітних джерел звуку за допомогою сучасних цифрових засобів — онлайн-симулятор</title>
+<style>
+  :root{
+    --bg0:#061016; --bg1:#0a1820;
+    --brd:rgba(255,255,255,.09);
+    --text:#e9f2f6; --muted:#92a8b4;
+    --cyan:#5fd7f5; --cyan2:#a9edff;
+    --green:#7fe3b0; --red:#ff9187; --amber:#ffc776;
+    --warm:#ffb08f;
+    --shadow:0 24px 60px rgba(0,0,0,.5);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    min-height:100vh; color:var(--text);
+    font-family:"Inter","Segoe UI",Roboto,system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+    background:
+      radial-gradient(1100px 620px at 14% -14%, #173441 0%, transparent 60%),
+      radial-gradient(950px 620px at 104% 2%, #102a38 0%, transparent 58%),
+      linear-gradient(180deg,var(--bg1),var(--bg0) 62%);
+    background-attachment:fixed;
+  }
+  .wrap{max-width:1240px;margin:0 auto;padding:28px 22px 44px}
+  header.top{display:flex;align-items:flex-start;justify-content:space-between;gap:22px;margin-bottom:20px}
+  .eyebrow{display:flex;align-items:center;gap:9px;font-size:10.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--cyan);font-weight:650}
+  .eyebrow::before{content:"";width:24px;height:1px;background:linear-gradient(90deg,transparent,var(--cyan))}
+  h1{font-size:clamp(23px,2.6vw,34px);line-height:1.14;letter-spacing:-.02em;margin:9px 0 8px;font-weight:760}
+  h1 em{font-style:normal;color:var(--cyan2)}
+  .sub{margin:0;max-width:740px;font-size:13.5px;line-height:1.6;color:var(--muted)}
+  .top-actions{display:flex;align-items:center;gap:9px;flex-shrink:0;padding-top:6px;flex-wrap:wrap;justify-content:flex-end}
+  .counter{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:#9db2bd;border:1px solid var(--brd);background:rgba(255,255,255,.04);border-radius:11px;padding:9px 13px;white-space:nowrap}
+  .counter b{color:#eafbff;font-weight:700;font-variant-numeric:tabular-nums}
+  .btn{
+    appearance:none;border:1px solid var(--brd);border-radius:12px;background:rgba(255,255,255,.06);
+    color:var(--text);font:inherit;font-size:12.5px;font-weight:650;padding:10px 15px;cursor:pointer;
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;
+    transition:transform .15s ease,background .15s ease,border-color .15s ease,box-shadow .15s ease,opacity .15s ease;
+  }
+  .btn:hover{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.18);transform:translateY(-1px)}
+  .btn:active{transform:translateY(0) scale(.985)}
+  .btn:disabled{opacity:.38;cursor:not-allowed;transform:none;box-shadow:none}
+  .btn.primary{
+    background:linear-gradient(180deg,#8ae6fb,#3fc3e6);color:#04242e;border-color:rgba(255,255,255,.35);
+    box-shadow:0 10px 26px rgba(55,190,225,.24),inset 0 1px 0 rgba(255,255,255,.7);
+  }
+  .btn.primary:hover{background:linear-gradient(180deg,#a4efff,#50cdec);box-shadow:0 12px 30px rgba(55,190,225,.32),inset 0 1px 0 rgba(255,255,255,.75)}
+  .btn .ico{width:15px;height:15px;flex:0 0 auto}
+  .btn.wide{width:100%}
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:18px;align-items:start}
+  .stage{
+    position:relative;border:1px solid var(--brd);border-radius:22px;padding:14px;
+    background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.02));
+    box-shadow:var(--shadow);overflow:hidden;
+  }
+  .stage-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:2px 4px 12px}
+  .status{display:inline-flex;align-items:center;gap:9px;font-size:11.5px;font-weight:600;color:var(--muted)}
+  .status .dot{width:8px;height:8px;border-radius:50%;background:#7f95a3;box-shadow:0 0 0 4px rgba(127,149,163,.1);transition:all .25s ease}
+  .status.ready .dot{background:var(--cyan);box-shadow:0 0 0 4px rgba(95,215,245,.12),0 0 12px rgba(95,215,245,.5)}
+  .status.busy .dot{background:var(--amber);box-shadow:0 0 0 4px rgba(255,199,118,.12),0 0 12px rgba(255,199,118,.55);animation:blink 1s ease infinite}
+  .status.measure .dot{background:var(--cyan2);box-shadow:0 0 0 4px rgba(169,237,255,.12),0 0 12px rgba(169,237,255,.6)}
+  .status.correct .dot{background:var(--green);box-shadow:0 0 0 4px rgba(127,227,176,.14),0 0 14px rgba(127,227,176,.7)}
+  @keyframes blink{0%,100%{opacity:1}50%{opacity:.45}}
+  .stage-note{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#6f8794;white-space:nowrap}
+  .scene-wrap{position:relative;border-radius:16px;overflow:hidden;background:radial-gradient(720px 520px at 48% 36%,#12303e 0%,#0a1b24 58%,#071219 100%);border:1px solid rgba(255,255,255,.05)}
+  .scene{display:block;width:100%;height:auto;user-select:none}
+  .stage-foot{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 5px 2px;font-size:11.5px;color:#718895}
+  .stage-foot b{color:#a9c2ce;font-weight:650}
+  .panel{display:flex;flex-direction:column;gap:14px}
+  .card{border:1px solid var(--brd);border-radius:18px;background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.022));box-shadow:0 16px 34px rgba(0,0,0,.28)}
+  .pad{padding:16px}
+  .card h2{margin:0;font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);font-weight:650}
+  .card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+  .precision{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:#758d9a;text-align:right}
+  .steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}
+  .steps li{display:flex;gap:10px;align-items:flex-start;padding:8px 9px;border-radius:10px;border:1px solid transparent;transition:background .2s ease,border-color .2s ease}
+  .steps .n{flex:0 0 auto;width:21px;height:21px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:700;color:#8ba1ad;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);font-variant-numeric:tabular-nums;transition:all .2s ease}
+  .steps b{display:block;font-size:12px;color:#cfe2ea;font-weight:650;line-height:1.3}
+  .steps .s{display:block;font-size:11px;color:#7d95a2;line-height:1.45;margin-top:2px}
+  .steps li.active{background:rgba(95,215,245,.075);border-color:rgba(95,215,245,.26)}
+  .steps li.active .n{background:linear-gradient(180deg,#8ae6fb,#3fc3e6);color:#05242e;border-color:rgba(255,255,255,.35);box-shadow:0 4px 12px rgba(63,195,230,.35)}
+  .steps li.active b{color:#eafbff}
+  .steps li.done .n{background:rgba(127,227,176,.16);color:#9ff0c8;border-color:rgba(127,227,176,.35)}
+  .task-label{display:block;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:#7f95a2;margin-bottom:8px}
+  .task-hint{font-size:11px;line-height:1.5;color:#7e95a1;margin:8px 0 0}
+  .answer-row{display:flex;align-items:stretch;gap:8px;margin-bottom:9px}
+  .answer-box{flex:1;display:flex;align-items:center;gap:6px;border:1px solid rgba(95,215,245,.24);background:rgba(4,26,34,.55);border-radius:12px;padding:2px 12px;transition:border-color .2s ease,box-shadow .2s ease,opacity .2s ease}
+  .answer-box:focus-within{border-color:rgba(95,215,245,.7);box-shadow:0 0 0 3px rgba(95,215,245,.12)}
+  .answer-box.locked{opacity:.45}
+  .answer-box.awaiting{border-color:rgba(95,215,245,.55);box-shadow:0 0 0 3px rgba(95,215,245,.09)}
+  .answer-box input:disabled{color:#8ea6b2}
+  .answer-box input{width:100%;min-width:0;border:0;background:transparent;color:#eafbff;font:inherit;font-size:20px;font-weight:700;padding:6px 0;outline:none;font-variant-numeric:tabular-nums}
+  .answer-box .unit{font-size:11px;font-weight:650;color:#7f9fac;white-space:nowrap}
+  .feedback{margin-top:2px;border-radius:10px;padding:9px 11px;font-size:11.5px;line-height:1.5;color:#9db2bd;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.06)}
+  .feedback.error{color:#ffb7b1;background:rgba(255,90,80,.09);border-color:rgba(255,120,110,.25)}
+  .feedback.success{color:#baf3d8;background:rgba(70,210,140,.1);border-color:rgba(110,230,170,.28)}
+  .tbl{width:100%;border-collapse:collapse;font-size:11.5px;font-variant-numeric:tabular-nums}
+  .tbl th{font-size:9px;letter-spacing:.07em;text-transform:uppercase;color:#7a919e;font-weight:650;padding:0 3px 7px;text-align:right;white-space:nowrap}
+  .tbl th:first-child{text-align:left}
+  .tbl td{padding:7px 3px;border-top:1px solid rgba(255,255,255,.07);text-align:right;color:#e3f1f7}
+  .tbl td:first-child{text-align:left;color:#a9bec9}
+  .tbl td.na{color:#4b636f}
+  .result{border:1px solid rgba(127,227,176,.32);border-radius:14px;padding:13px;background:linear-gradient(180deg,rgba(70,210,140,.12),rgba(70,210,140,.04))}
+  .result h3{margin:0 0 7px;font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:#9ff0c8;font-weight:700}
+  .result p{margin:0 0 9px;font-size:11.5px;line-height:1.55;color:#c6e8d7}
+  .hidden{display:none!important}
+  .footer-note{margin:2px 4px 0;font-size:10.5px;line-height:1.6;color:#6f8794}
+  .footer-note sub{font-size:.82em}
+  ::selection{background:rgba(95,215,245,.28)}
+  #handG{transition:opacity .18s ease}
+  #scene .act{cursor:default;outline:none}
+  #scene .act.live{cursor:pointer}
+  #scene .act.live .glowable{filter:drop-shadow(0 0 6px rgba(95,215,245,.65));transition:filter .2s ease}
+  #scene .act.live:hover .glowable,#scene .act.live:focus .glowable{filter:drop-shadow(0 0 11px rgba(95,215,245,.95))}
+  #ammeterG.live,#rheoG.live,#spoolG.live,#core40G.live,#spareCoilG.live,#compassG.live,#probnikG.live{filter:drop-shadow(0 0 6px rgba(95,215,245,.8)) drop-shadow(0 0 14px rgba(95,215,245,.5));animation:instGlowPulse 1.2s ease-in-out infinite}
+  @keyframes instGlowPulse{0%,100%{filter:drop-shadow(0 0 5px rgba(95,215,245,.65)) drop-shadow(0 0 12px rgba(95,215,245,.4))}50%{filter:drop-shadow(0 0 10px rgba(95,215,245,.95)) drop-shadow(0 0 22px rgba(95,215,245,.65))}}
+  @media (prefers-reduced-motion:reduce){#ammeterG.live,#rheoG.live,#spoolG.live,#core40G.live,#spareCoilG.live,#compassG.live,#probnikG.live{animation:none}}
+  #magnet1G.live,#magnet2G.live,#coilG.live{filter:drop-shadow(0 0 6px rgba(95,215,245,.8)) drop-shadow(0 0 14px rgba(95,215,245,.5));animation:instGlowPulse 1.2s ease-in-out infinite}
+  @media (prefers-reduced-motion:reduce){#magnet1G.live,#magnet2G.live,#coilG.live{animation:none}}
+  .choice-row{display:flex;gap:8px;margin:0 0 10px;flex-wrap:wrap}
+  .choice{flex:1;min-width:96px}
+  .choice.sel{background:rgba(95,215,245,.28);border-color:rgba(95,215,245,.75);color:#eafbff}
+  #scene .act:focus-visible{outline:2px solid rgba(95,215,245,.8);outline-offset:2px}
+  #stirG .halo{opacity:0;transition:opacity .2s ease}
+  #stirG.live .halo{opacity:.55;animation:stirPulse 1.2s ease-in-out infinite}
+  #stirG.live .glowable{filter:drop-shadow(0 0 4px rgba(95,215,245,.95)) drop-shadow(0 0 12px rgba(95,215,245,.9))}
+  @keyframes stirPulse{0%,100%{opacity:.25}50%{opacity:.8}}
+  @media (prefers-reduced-motion:reduce){#stirG.live .halo{animation:none}}
+  #metalG.hot .glowable{filter:drop-shadow(0 0 9px rgba(255,140,70,.95))!important}
+  #kettleBubbles{opacity:0;transition:opacity .3s ease}
+  #kettle.busy #kettleBubbles{opacity:1}
+  #kettleBubbles circle{animation:bubbleUp 1.15s linear infinite}
+  #kettleBubbles circle:nth-child(2){animation-delay:.38s}
+  #kettleBubbles circle:nth-child(3){animation-delay:.75s}
+  @keyframes bubbleUp{0%{transform:translateY(0);opacity:0}22%{opacity:.9}100%{transform:translateY(-34px);opacity:0}}
+  #kettleSteam{opacity:.85;transition:opacity .4s ease}
+  #kettle.busy #kettleSteam{opacity:1}
+  #kettleSteam path{transform-box:fill-box;transform-origin:50% 100%;animation:steamRise 2.8s ease-out infinite;opacity:0}
+  #kettle.busy #kettleSteam path{animation-duration:1.6s}
+  #kettleSteam path:nth-child(2){animation-delay:.9s}
+  #kettleSteam path:nth-child(3){animation-delay:1.8s}
+  @keyframes steamRise{
+    0%{transform:translate(0,10px) scale(.7,.5);opacity:0}
+    20%{opacity:.85}
+    55%{transform:translate(-3px,-8px) scale(1,.95);opacity:.65}
+    100%{transform:translate(4px,-30px) scale(1.15,1.25);opacity:0}
+  }
+  @media (prefers-reduced-motion:reduce){#kettleSteam path{animation:none;opacity:.5}}
+  @media (max-width:1080px){.layout{grid-template-columns:1fr}.panel{display:grid;grid-template-columns:1fr 1fr;align-items:start}.panel .wide-card{grid-column:1/-1}}
+  @media (max-width:720px){.wrap{padding:18px 14px 30px}.layout{grid-template-columns:1fr}}
+  #scene .flowdot{display:none;filter:drop-shadow(0 0 5px rgba(255,45,25,.95)) drop-shadow(0 0 2px rgba(255,60,20,.9))}
+  #scene.on .flowdot{display:block}
+  #rheoHandle{cursor:grab}
+  #rheoTrack{cursor:pointer;touch-action:none}
+  #rheoHandle{touch-action:none}
+  input[type=range]{width:100%;accent-color:#5fd7f5;margin:10px 0 2px}
+  .ctl-label{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:11px;color:#9db2bd;margin-top:12px}
+  .ctl-label b{color:#eafbff;font-variant-numeric:tabular-nums}
+  .range-scale{display:flex;justify-content:space-between;font-size:9.5px;color:#718895;margin-top:2px}
+  #lampBulb{fill:#7d8a94;transition:fill .25s}
+  #lampG.on #lampBulb{fill:#ffdf6b;filter:drop-shadow(0 0 12px rgba(255,215,94,.95))}
+  #mirrorHandle{cursor:grab;touch-action:none}
+  #mirrorG.live{filter:drop-shadow(0 0 6px rgba(95,215,245,.8)) drop-shadow(0 0 14px rgba(95,215,245,.5));animation:instGlowPulse 1.2s ease-in-out infinite}
+  @media (prefers-reduced-motion:reduce){#mirrorG.live{animation:none}}
+  .markTarget{cursor:pointer;animation:markPulse 1.1s ease-in-out infinite}
+  @keyframes markPulse{0%,100%{opacity:.35}50%{opacity:1}}
+  @media (prefers-reduced-motion:reduce){.markTarget{animation:none}}
+  #convLensG{cursor:grab}
+  #convLensG.live{filter:drop-shadow(0 0 6px rgba(95,215,245,.8)) drop-shadow(0 0 14px rgba(95,215,245,.5));animation:instGlowPulse 1.2s ease-in-out infinite}
+  @media (prefers-reduced-motion:reduce){#convLensG.live{animation:none}}
+  #generatorG.live,#scopeG.live,#malletG.live{filter:drop-shadow(0 0 6px rgba(95,215,245,.8)) drop-shadow(0 0 14px rgba(95,215,245,.5));animation:instGlowPulse 1.2s ease-in-out infinite}
+  @media (prefers-reduced-motion:reduce){#generatorG.live,#scopeG.live,#malletG.live{animation:none}}
+  #freqKnobG,#volKnobG{cursor:grab;touch-action:none}
+  .waveArc{animation:wavePulse 1.4s ease-in-out infinite}
+  @keyframes wavePulse{0%,100%{opacity:.25}50%{opacity:1}}
+  @media (prefers-reduced-motion:reduce){.waveArc{animation:none}}
+  .sound-btn{position:absolute;top:10px;left:10px;z-index:6;display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border-radius:999px;border:1px solid rgba(95,215,245,.45);background:rgba(6,26,34,.82);color:#cfe7f2;font:inherit;font-size:12px;font-weight:650;cursor:pointer}
+  .sound-btn:hover{border-color:rgba(95,215,245,.85)}
+  .sound-btn.on{background:rgba(20,90,110,.92);color:#eafbff}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <div class="eyebrow">Механічні хвилі ·</div>
+      <h1>Дослідження <em>звукових коливань</em> різноманітних джерел звуку за допомогою сучасних цифрових засобів</h1>
+      <p class="sub">Увімкніть генератор звукової частоти, налаштуйте сигнал, зафіксуйте його графік на осцилографі та обчисліть частоту звукової хвилі за кількістю коливань за 25 мс.</p>
+    </div>
+    <div class="top-actions">
+      <span class="counter">Дослідів: <b id="doneCount">0</b></span>
+      <button class="btn" id="resetBtn" type="button">Скинути</button>
+    </div>
+  </header>
+  <main class="layout">
+    <section class="stage">
+      <div class="stage-bar">
+        <div class="status ready" id="statusChip"><span class="dot"></span><span id="statusText">Налаштуйте генератор</span></div>
+      </div>
+      <div class="scene-wrap">
+        <button class="sound-btn" id="soundBtn" type="button" aria-pressed="false">Звук: вимкнено</button>
+        <svg class="scene" id="scene" viewBox="0 0 820 580" role="img" aria-label="Лабораторна установка з генератором звукової частоти, мікрофоном, камертоном і осцилографом">
+  <defs>
+    <linearGradient id="benchTop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#38505c"/><stop offset=".5" stop-color="#223541"/><stop offset="1" stop-color="#15252e"/></linearGradient>
+    <linearGradient id="steelGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d7dee5"/><stop offset=".5" stop-color="#8d99a3"/><stop offset="1" stop-color="#cfd8df"/></linearGradient>
+  </defs>
+  <rect width="820" height="580" fill="#071219"/>
+  <rect x="16" y="470" width="788" height="16" rx="8" fill="url(#benchTop)"/>
+  <rect x="16" y="484" width="788" height="12" rx="6" fill="#0a151c"/>
+
+  <!-- кабель мікрофона до осцилографа -->
+  <path d="M430 462 H560 V302" fill="none" stroke="#16242d" stroke-width="3"/>
+
+  <!-- осцилограф -->
+  <g id="scopeG" class="act" tabindex="0" role="button" aria-label="Осцилограф - клацніть, щоб зафіксувати кадр">
+    <rect x="300" y="36" width="500" height="264" rx="14" fill="#22303a" stroke="#43586a" stroke-width="1.5"/>
+    <text x="550" y="56" text-anchor="middle" font-family="Inter,sans-serif" font-size="13" font-weight="700" fill="#cfe7f2">осцилограф</text>
+    <rect x="330" y="66" width="440" height="194" fill="#08130d" stroke="#0f2a1a" stroke-width="2"/>
+    <rect x="362" y="66" width="380" height="194" fill="rgba(95,215,245,.05)" pointer-events="none"/>
+    <line x1="362.0" y1="66" x2="362.0" y2="260" stroke="rgba(120,220,170,0.35)" stroke-width="1.2"/>
+    <text x="362.0" y="182" text-anchor="middle" font-family="Inter,sans-serif" font-size="10" fill="#7fd4a8">0</text>
+    <line x1="377.2" y1="66" x2="377.2" y2="260" stroke="rgba(120,220,170,0.18)" stroke-width="1"/>
+    <line x1="392.4" y1="66" x2="392.4" y2="260" stroke="rgba(120,220,170,0.18)" stroke-width="1"/>
+    <line x1="407.6" y1="66" x2="407.6" y2="260" stroke="rgba(120,220,170,0.18)" stroke-width="1"/>
+    <line x1="422.8" y1="66" x2="422.8" y2="260" stroke="rgba(120,220,170,0.18)" stroke-width="1"/>
+    <line x1="438.0" y1="66" x2="438.0" y2="260" stroke="rgba(120,220,170,0.35)" stroke-width="1.2"/>
+    <text x="438.0" y="182" text-anchor="middle" font-family="Inter,sans-serif" font-size="10" fill="#7fd4a8">5</text>
+    <line x1="453.2" y1="66" x2="453.2" y2="260" stroke="rgba(120,220,170,0.18)" stroke-width="1"/>
+    <line x1="468.4" y1="66" x2="468.4" y2="260" stroke="rgba(120,220,170,0.18)" stroke-width="1"/>
+    <line x1="483.6" y1="66" x2="483.6" y2="260" stroke="rgba(120,220,170,0.18)" stroke-width="1"/>
+    <line x1="498.8" y1="66" x2="498.8" y2="260" stroke="rgba(120,220,170,0.18)" stroke-width="1"/>
+    <line x1="514.0" y1="66" x2="514.0" y2="260" stroke="rgba(120,220,170,0.35)" stroke-width="1.2"/>
+    <text x="514.0" y="182" text-anchor="middle" font-family="Inter,sans-serif" font-size="10" fill="#7fd4a8">10</text>
+    <line x1="529.2" y1="66" x2="529.2" y2="260" stroke="rgba(120,220,170,0.18)" stroke-width="1"/>
+    <line x1="544.4" y1="66" x2="544.4" y2="260" stroke="rgba(120,220,170,0.18)" stroke-width="1"/>
+    <line x1="559.6" y1="66" x2="559.6" y2="260" stroke="rgba(120,220,170,0.18)" stroke-width="1"/>
+    <line x1="574.8" y1="66" x2="574.8" y2="260" stroke="rgba(120,220,170,0.18)" stroke-width="1"/>
+    <line x1="590.0" y1="66" x2="590.0" y2="260" stroke="rgba(120,220,170,0.35)" stroke-width="1.2"/>
+    <text x="590.0" y="182" text-anchor="middle" font-family="Inter,sans-serif" font-size="10" fill="#7fd4a8">15</text>
+    <line x1="605.2" y1="66" x2="605.2" y2="260" stroke="rgba(120,220,170,0.18)" stroke-width="1"/>
+    <line x1="620.4" y1="66" x2="620.4" y2="260" stroke="rgba(120,220,170,0.18)" stroke-width="1"/>
+    <line x1="635.6" y1="66" x2="635.6" y2="260" stroke="rgba(120,220,170,0.18)" stroke-width="1"/>
+    <line x1="650.8" y1="66" x2="650.8" y2="260" stroke="rgba(120,220,170,0.18)" stroke-width="1"/>
+    <line x1="666.0" y1="66" x2="666.0" y2="260" stroke="rgba(120,220,170,0.35)" stroke-width="1.2"/>
+    <text x="666.0" y="182" text-anchor="middle" font-family="Inter,sans-serif" font-size="10" fill="#7fd4a8">20</text>
+    <line x1="681.2" y1="66" x2="681.2" y2="260" stroke="rgba(120,220,170,0.18)" stroke-width="1"/>
+    <line x1="696.4" y1="66" x2="696.4" y2="260" stroke="rgba(120,220,170,0.18)" stroke-width="1"/>
+    <line x1="711.6" y1="66" x2="711.6" y2="260" stroke="rgba(120,220,170,0.18)" stroke-width="1"/>
+    <line x1="726.8" y1="66" x2="726.8" y2="260" stroke="rgba(120,220,170,0.18)" stroke-width="1"/>
+    <line x1="742.0" y1="66" x2="742.0" y2="260" stroke="rgba(120,220,170,0.35)" stroke-width="1.2"/>
+    <text x="742.0" y="182" text-anchor="middle" font-family="Inter,sans-serif" font-size="10" fill="#7fd4a8">25</text>
+    <line x1="362" y1="85" x2="742" y2="85" stroke="rgba(120,220,170,.15)" stroke-width="1"/>
+    <line x1="362" y1="111" x2="742" y2="111" stroke="rgba(120,220,170,.15)" stroke-width="1"/>
+    <line x1="362" y1="137" x2="742" y2="137" stroke="rgba(120,220,170,.15)" stroke-width="1"/>
+    <line x1="362" y1="189" x2="742" y2="189" stroke="rgba(120,220,170,.15)" stroke-width="1"/>
+    <line x1="362" y1="215" x2="742" y2="215" stroke="rgba(120,220,170,.15)" stroke-width="1"/>
+    <line x1="362" y1="241" x2="742" y2="241" stroke="rgba(120,220,170,.15)" stroke-width="1"/>
+    <line x1="330" y1="163" x2="770" y2="163" stroke="rgba(160,255,190,.5)" stroke-width="1.5"/>
+    <line x1="362" y1="66" x2="362" y2="260" stroke="#5fd7f5" stroke-width="1.6" stroke-dasharray="6 5" opacity=".85"/>
+    <line x1="742" y1="66" x2="742" y2="260" stroke="#5fd7f5" stroke-width="1.6" stroke-dasharray="6 5" opacity=".85"/>
+    <text x="758" y="182" font-family="Inter,sans-serif" font-size="10" fill="#7fd4a8">мс</text>
+    <text x="552" y="206" text-anchor="middle" font-family="Inter,sans-serif" font-size="11" fill="#7fd4a8">час, мс</text>
+    <text x="344" y="163" text-anchor="middle" font-family="Inter,sans-serif" font-size="11" fill="#7fd4a8" transform="rotate(-90 344 163)">амплітуда</text>
+    <path id="tracePath" d="M330 163 L770 163" fill="none" stroke="#7CFC9A" stroke-width="2.5"/>
+    <circle id="scopeLed" cx="322" cy="282" r="5" fill="#4a5a63"/>
+    <text x="334" y="286" font-family="Inter,sans-serif" font-size="10" fill="#9fc0ce">сигнал</text>
+    <text x="788" y="286" text-anchor="end" font-family="Inter,sans-serif" font-size="9.5" fill="#7fa8b8">клік по екрану — фіксація кадру</text>
+  </g>
+
+  <!-- генератор звукової частоти -->
+  <text x="190" y="330" text-anchor="middle" fill="#9fc0ce" font-family="Inter,sans-serif" font-size="12" font-weight="700">генератор</text>
+  <g id="generatorG" class="act" tabindex="0" role="button" aria-label="Генератор звукової частоти">
+    <rect x="64" y="340" width="252" height="150" rx="12" fill="#2b3d4a" stroke="#43586a" stroke-width="1.5"/>
+    <rect x="84" y="362" width="150" height="34" rx="6" fill="#08130d" stroke="#17a05e" stroke-width="1.5"/>
+    <text id="genDisplay" x="94" y="386" font-family="Consolas,monospace" font-size="17" fill="#7CFC9A">--- Гц</text>
+    <text x="92" y="408" font-family="Inter,sans-serif" font-size="10" fill="#9fc0ce">частота</text>
+    <g id="freqSliderG">
+      <rect x="84" y="408" width="224" height="34" fill="transparent" pointer-events="all"/>
+      <rect x="92" y="420" width="200" height="8" rx="4" fill="#16242d" stroke="#43586a"/>
+      <rect id="freqThumb" x="110" y="413" width="14" height="22" rx="4" fill="#ffb84d" stroke="#7a4a12"/>
+    </g>
+    <text x="92" y="450" font-family="Inter,sans-serif" font-size="10" fill="#9fc0ce">гучність</text>
+    <g id="volSliderG">
+      <rect x="84" y="440" width="224" height="34" fill="transparent" pointer-events="all"/>
+      <rect x="92" y="454" width="200" height="8" rx="4" fill="#16242d" stroke="#43586a"/>
+      <rect id="volThumb" x="165" y="447" width="14" height="22" rx="4" fill="#ffb84d" stroke="#7a4a12"/>
+    </g>
+    <g id="genPowerG" class="act" tabindex="0" role="button" aria-label="Живлення генератора">
+      <rect x="244" y="364" width="52" height="22" rx="6" fill="#33505f" stroke="#5fd7f5" stroke-width="1.4"/>
+      <rect id="genSwitchKnob" x="248" y="368" width="20" height="14" rx="4" fill="#7a8a94"/>
+    </g>
+    <text x="270" y="402" text-anchor="middle" font-family="Inter,sans-serif" font-size="9.5" fill="#9fc0ce">живлення</text>
+  </g>
+
+  <!-- мікрофон -->
+  <g id="micG">
+    <ellipse cx="430" cy="470" rx="24" ry="6" fill="#223541" stroke="#5c727f" stroke-width="1.5"/>
+    <rect x="426" y="385" width="8" height="83" fill="#7f9fac"/>
+    <g transform="rotate(-25 430 360)">
+      <rect x="412" y="318" width="36" height="54" rx="17" fill="#33505f" stroke="#5c727f" stroke-width="1.5"/>
+      <line x1="419" y1="334" x2="441" y2="334" stroke="#16242d" stroke-width="2"/>
+      <line x1="419" y1="346" x2="441" y2="346" stroke="#16242d" stroke-width="2"/>
+      <line x1="419" y1="358" x2="441" y2="358" stroke="#16242d" stroke-width="2"/>
+    </g>
+    <text x="430" y="492" text-anchor="middle" fill="#9fc0ce" font-family="Inter,sans-serif" font-size="11">мікрофон</text>
+  </g>
+
+  <!-- камертон -->
+  <g id="forkG">
+    <rect x="505" y="412" width="110" height="58" fill="#a67c4f" stroke="#6b4a26" stroke-width="1.5"/>
+    <line x1="508" y1="432" x2="612" y2="432" stroke="#8a6238" stroke-width="2"/>
+    <line x1="508" y1="450" x2="612" y2="450" stroke="#8a6238" stroke-width="2"/>
+    <rect x="554" y="374" width="12" height="38" fill="#7f9fac"/>
+    <rect id="forkL" x="538" y="262" width="13" height="112" rx="5" fill="url(#steelGrad)" stroke="#6b7885" stroke-width="1.2"/>
+    <rect id="forkR" x="569" y="262" width="13" height="112" rx="5" fill="url(#steelGrad)" stroke="#6b7885" stroke-width="1.2"/>
+    <path d="M544 362 Q560 388 576 362" fill="none" stroke="#aeb9c2" stroke-width="13" stroke-linecap="round"/>
+    <rect x="540" y="358" width="40" height="16" fill="#8d99a3" stroke="#46525c" stroke-width="1.2"/>
+    <text x="560" y="246" text-anchor="middle" fill="#9fc0ce" font-family="Inter,sans-serif" font-size="11">камертон 440 Гц</text>
+  </g>
+  <g id="wavesFork" opacity="0" fill="none" stroke="#ffd75e" stroke-width="3" stroke-linecap="round" pointer-events="none">
+    <path class="waveArc" d="M524 270 A36 36 0 0 1 596 270"/>
+    <path class="waveArc" d="M504 270 A56 56 0 0 1 616 270"/>
+  </g>
+
+  <!-- гумовий молоточок -->
+  <g id="malletG" class="act" tabindex="0" role="button" aria-label="Гумовий молоточок" transform="translate(650 455) rotate(-18)">
+    <rect x="-78" y="-18" width="150" height="36" fill="transparent" pointer-events="all"/>
+    <rect x="-70" y="-4" width="110" height="8" rx="4" fill="#8a6d42"/>
+    <ellipse cx="52" cy="0" rx="20" ry="14" fill="#b0503c" stroke="#7a3325" stroke-width="1.5"/>
+  </g>
+  <text x="650" y="492" text-anchor="middle" fill="#9fc0ce" font-family="Inter,sans-serif" font-size="10.5">молоточок</text>
+</svg>
+      </div>
+      <div class="stage-foot"><span><b>Порада:</b> дотримуйтесь порядку кроків праворуч.</span></div>
+    </section>
+    <aside class="panel">
+      <section class="card pad">
+        <div class="card-head"><h2>Хід роботи</h2><span class="precision">Lab №6</span></div>
+        <ol class="steps" id="steps">
+          <li data-step="1" class="active"><span class="n">1</span><div><b>Генератор 440 Гц</b><span class="s">Увімкніть генератор, налаштуйте частоту 440 Гц, зафіксуйте кадр і порахуйте коливання за 25 мс.</span></div></li>
+          <li data-step="2"><span class="n">2</span><div><b>Зміна гучності</b><span class="s">Не змінюючи частоти, збільште гучність сигналу та повторіть вимірювання.</span></div></li>
+          <li data-step="3"><span class="n">3</span><div><b>Генератор 880 Гц</b><span class="s">Налаштуйте генератор на 880 Гц і знову порахуйте коливання за 25 мс.</span></div></li>
+          <li data-step="4"><span class="n">4</span><div><b>Камертон</b><span class="s">Вдарте молоточком по камертону та виміряйте частоту його звуку.</span></div></li>
+          <li data-step="5"><span class="n">5</span><div><b>Висновок</b><span class="s">Порівняйте частоти й амплітуди в дослідах і сформулюйте висновок.</span></div></li>
+        </ol>
+      </section>
+      <section class="card pad wide-card">
+        <div class="card-head"><h2>Вимірювання</h2><span class="precision" id="stepTag">крок 1 з 5</span></div>
+        <label class="task-label" id="taskLabel">Налаштуйте генератор на 440 Гц</label>
+        <div class="answer-row">
+          <div class="answer-box locked" id="mainBox">
+            <input id="mainInput" type="text" inputmode="decimal" autocomplete="off" placeholder="—" disabled>
+            <span class="unit" id="mainUnit">—</span>
+          </div>
+          <button class="btn" id="mainBtn" type="button" disabled>ОК</button>
+        </div>
+        <p class="task-hint" id="taskHint">Увімкніть генератор (клік по ньому або кнопка в панелі) і налаштуйте частоту 440 Гц.</p>
+        <div class="feedback" id="feedback" aria-live="polite">Почніть із увімкнення генератора та налаштування частоти 440 Гц.</div>
+      </section>
+      <section class="card pad wide-card">
+        <div class="card-head"><h2>Керування</h2><span class="precision">генератор і осцилограф</span></div>
+        <button class="btn wide" id="genPowerBtn" type="button">Увімкнути генератор</button>
+        <div class="ctl-label"><span>Частота генератора</span><b id="freqVal">300 Гц</b></div>
+        <input type="range" id="freqRange" min="200" max="1000" step="5" value="300" aria-label="Частота генератора">
+        <div class="ctl-label"><span>Гучність сигналу</span><b id="volVal">40%</b></div>
+        <input type="range" id="volRange" min="0" max="100" value="40" aria-label="Гучність сигналу">
+        <button class="btn wide" id="freezeBtn" type="button">Зафіксувати кадр</button>
+        <p class="task-hint">Ручки частоти та гучності на генераторі також можна крутити просто на схемі. Кадр фіксується кліком по екрану осцилографа.</p>
+      </section>
+      <section class="card pad wide-card">
+        <div class="card-head"><h2>Результати вимірювань</h2><span class="precision">v = N / t</span></div>
+        <table class="tbl">
+          <tr><th>№</th><th>Дослід</th><th>t, мс</th><th>N</th><th>v, Гц</th></tr>
+          <tr><td>1</td><td>Генератор 440 Гц</td><td id="tt1">—</td><td id="nn1">—</td><td id="vv1">—</td></tr>
+          <tr><td>2</td><td>Генератор 440 Гц, гучніше</td><td id="tt2">—</td><td id="nn2">—</td><td id="vv2">—</td></tr>
+          <tr><td>3</td><td>Генератор 880 Гц</td><td id="tt3">—</td><td id="nn3">—</td><td id="vv3">—</td></tr>
+          <tr><td>4</td><td>Камертон</td><td id="tt4">—</td><td id="nn4">—</td><td id="vv4">—</td></tr>
+        </table>
+      </section>
+      <section class="card pad wide-card result hidden" id="resultCard">
+        <h3>Висновок</h3>
+        <p id="resultText"></p>
+        <button class="btn primary wide" id="newRunBtn" type="button">Новий дослід</button>
+      </section>
+      <p class="footer-note">Частота звукової хвилі v = N/t, де N — кількість коливань за час t. Висота тону залежить від частоти, а гучність — від амплітуди коливань.</p>
+    </aside>
+  </main>
+</div>
+<script>
+(() => {
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const easeIO = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+  const fmtTrim = (n, d = 2) => {
+    let s = Number(n).toFixed(d);
+    if (s.includes(".")) s = s.replace(/0+$/, "").replace(/\.$/, "");
+    return s.replace(".", ",");
+  };
+  function parseNum(raw) {
+    const s = String(raw).trim().replace(/\s+/g, "").replace(",", ".");
+    if (!s) return NaN;
+    const v = Number(s);
+    return Number.isFinite(v) ? v : NaN;
+  }
+  function cleanInput(raw) {
+    const c = String(raw).replace(/[^\d.,]/g, "");
+    const i = c.search(/[.,]/);
+    if (i < 0) return c;
+    return c.slice(0, i + 1) + c.slice(i + 1).replace(/[.,]/g, "");
+  }
+
+  /* ---------- установка ---------- */
+  const PLOT = { x0: 362, y0: 163, pxPerMs: 15.2, wMs: 25 };
+  const S = {
+    phase: "setFreq440", busy: false,
+    genOn: false, genFreq: 300, genVol: 40,
+    srcMode: "gen", frozen: false, frozenFrame: null,
+    forkActive: false, forkStart: 0, phaseCycles: 0, soundOn: false,
+    vals: { t1: null, n1: null, v1: null, t2: null, n2: null, v2: null, t3: null, n3: null, v3: null, t4: null, n4: null, v4: null }
+  };
+  let lastKey = "";
+  let lastLedOn = null, lastTickT = performance.now();
+
+  function tween(dur, fn) {
+    return new Promise(resolve => {
+      const start = performance.now();
+      function frame(now) {
+        const p = clamp((now - start) / dur, 0, 1);
+        fn(easeIO(p), p);
+        if (p < 1) requestAnimationFrame(frame); else resolve(true);
+      }
+      requestAnimationFrame(frame);
+    });
+  }
+  function setFeedback(kind, text) {
+    const el = $("feedback");
+    el.className = "feedback" + (kind ? " " + kind : "");
+    el.textContent = text;
+  }
+  function wrong(text) { setFeedback("error", text); }
+  function focusInput() {
+    const inp = $("mainInput");
+    if (!inp || inp.disabled) return;
+    try { inp.focus({ preventScroll: false }); if (inp.select) inp.select(); }
+    catch (e) { try { inp.focus(); } catch (_) {} }
+  }
+
+  /* ---------- джерела звуку ---------- */
+  function forkAmp() {
+    if (!S.forkActive) return 0;
+    return 55 * Math.exp(-(performance.now() - S.forkStart) / 1100);
+  }
+  function currentSource() {
+    if (S.srcMode === "fork" && S.forkActive) {
+      const amp = forkAmp();
+      return { f: 440, amp, on: amp > 1.5 };
+    }
+    if (S.genOn) return { f: S.genFreq, amp: (S.genVol / 100) * 78, on: true };
+    return { f: 440, amp: 0, on: false };
+  }
+  function tracePoints(f, amp, phaseCyc) {
+    // щонайменше ~32 точки на період: графік виходить гладкою синусоїдою, а не ламаною
+    const periodPx = (1000 / Math.max(f, 1)) * PLOT.pxPerMs;
+    const step = clamp(periodPx / 32, 0.4, 1.2);
+    let d = "";
+    let i = 0;
+    for (let x = 330; x <= 770; x += step, i++) {
+      const tauMs = (x - PLOT.x0) / PLOT.pxPerMs;
+      const y = PLOT.y0 - amp * Math.sin(2 * Math.PI * (f * tauMs / 1000 + phaseCyc));
+      d += (i === 0 ? "M" : "L") + ` ${x.toFixed(1)} ${y.toFixed(1)} `;
+    }
+    const tauEnd = (770 - PLOT.x0) / PLOT.pxPerMs;
+    const yEnd = PLOT.y0 - amp * Math.sin(2 * Math.PI * (f * tauEnd / 1000 + phaseCyc));
+    d += `L 770 ${yEnd.toFixed(1)}`;
+    return d;
+  }
+  function drawFrozenTrace() {
+    const tr = $("tracePath");
+    if (!tr || !S.frozenFrame) return;
+    tr.setAttribute("d", tracePoints(S.frozenFrame.f, S.frozenFrame.amp, 0));
+  }
+  function tick(now) {
+    const dt = Math.min((now - lastTickT) / 1000, 0.1);
+    lastTickT = now;
+    // вібрація виделок камертона
+    const fa = forkAmp();
+    if (S.forkActive && fa <= 1.5) { S.forkActive = false; syncAudio(); }
+    const fl = $("forkL"), fr = $("forkR");
+    if (fl && fr) {
+      const disp = S.forkActive ? Math.sin(now / 16) * 3 * (fa / 55) : 0;
+      fl.setAttribute("transform", `translate(${disp.toFixed(2)} 0)`);
+      fr.setAttribute("transform", `translate(${(-disp).toFixed(2)} 0)`);
+    }
+    if (!S.frozen) {
+      const src = currentSource();
+      const tr = $("tracePath");
+      if (tr) {
+        if (src.on && src.amp > 0.5) {
+          S.phaseCycles += dt * src.f * 0.01;
+          tr.setAttribute("d", tracePoints(src.f, src.amp, S.phaseCycles));
+          setLed(true);
+        } else {
+          tr.setAttribute("d", tracePoints(440, 0, 0));
+          setLed(false);
+        }
+      }
+    } else {
+      setLed(true);
+    }
+    requestAnimationFrame(tick);
+  }
+  function setLed(on) {
+    if (lastLedOn === on) return;
+    lastLedOn = on;
+    const led = $("scopeLed");
+    if (led) led.setAttribute("fill", on ? "#7CFC9A" : "#4a5a63");
+  }
+
+  /* ---------- реальний звук (Web Audio) ---------- */
+  let actx = null, genOsc = null, genGainNode = null, forkOsc = null;
+  function ensureAudio() {
+    if (actx) return actx;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    actx = new AC();
+    genOsc = actx.createOscillator();
+    genOsc.type = "sine";
+    genOsc.frequency.value = S.genFreq;
+    genGainNode = actx.createGain();
+    genGainNode.gain.value = 0;
+    genOsc.connect(genGainNode).connect(actx.destination);
+    genOsc.start();
+    return actx;
+  }
+  function syncAudio() {
+    if (!actx || !genGainNode) return;
+    const t = actx.currentTime;
+    const audible = S.soundOn && S.genOn && S.srcMode === "gen";
+    const target = audible ? Math.pow(S.genVol / 100, 1.5) * 0.15 : 0;
+    genGainNode.gain.setTargetAtTime(target, t, 0.05);
+    if (genOsc) genOsc.frequency.setTargetAtTime(S.genFreq, t, 0.03);
+  }
+  function playForkTone() {
+    if (!S.soundOn || !actx) return;
+    const t = actx.currentTime;
+    if (forkOsc) { try { forkOsc.stop(); } catch (e) {} try { forkOsc.disconnect(); } catch (e) {} }
+    forkOsc = actx.createOscillator();
+    forkOsc.type = "sine";
+    forkOsc.frequency.value = 440;
+    const fg = actx.createGain();
+    fg.gain.setValueAtTime(0.0001, t);
+    fg.gain.exponentialRampToValueAtTime(0.12, t + 0.02);
+    fg.gain.setTargetAtTime(0, t + 0.03, 1.1);
+    forkOsc.connect(fg).connect(actx.destination);
+    forkOsc.start(t);
+    forkOsc.stop(t + 4.5);
+    syncAudio();
+  }
+  function toggleSound() {
+    if (!S.soundOn) {
+      if (!ensureAudio()) { setFeedback("error", "Браузер не підтримує відтворення звуку."); return; }
+      actx.resume();
+      S.soundOn = true;
+    } else {
+      S.soundOn = false;
+    }
+    const btn = $("soundBtn");
+    if (btn) {
+      btn.textContent = S.soundOn ? "Звук: увімкнено" : "Звук: вимкнено";
+      btn.setAttribute("aria-pressed", String(S.soundOn));
+      btn.classList.toggle("on", S.soundOn);
+    }
+    syncAudio();
+    setFeedback("", S.soundOn ? "Звук увімкнено: генератор і камертон звучатимуть на своїй частоті." : "Звук вимкнено: графіки на осцилографі продовжують рухатися без звуку.");
+  }
+
+  /* ---------- керування генератором ---------- */
+  function renderControls() {
+    const disp = $("genDisplay");
+    if (disp) disp.textContent = S.genOn ? `${Math.round(S.genFreq)} Гц` : "--- Гц";
+    const fk = $("freqKnobG");
+    if (fk) fk.setAttribute("transform", `rotate(${(-135 + (S.genFreq - 200) / 800 * 270).toFixed(1)} 252 392)`);
+    const vk = $("volKnobG");
+    if (vk) vk.setAttribute("transform", `rotate(${(-135 + S.genVol / 100 * 270).toFixed(1)} 252 452)`);
+    const sw = $("genSwitchKnob");
+    if (sw) { sw.setAttribute("x", S.genOn ? "268" : "248"); sw.setAttribute("fill", S.genOn ? "#ffb84d" : "#7a8a94"); }
+    const ft = $("freqThumb");
+    if (ft) ft.setAttribute("x", (92 + (S.genFreq - 200) / 800 * 200 - 7).toFixed(1));
+    const vt = $("volThumb");
+    if (vt) vt.setAttribute("x", (92 + S.genVol / 100 * 200 - 7).toFixed(1));
+    const waves = $("wavesGen");
+    if (waves) waves.setAttribute("opacity", S.genOn && S.srcMode === "gen" ? "1" : "0");
+    const fwaves = $("wavesFork");
+    if (fwaves) fwaves.setAttribute("opacity", S.forkActive ? "1" : "0");
+    const fv = $("freqVal"); if (fv) fv.textContent = `${Math.round(S.genFreq)} Гц`;
+    const vv = $("volVal"); if (vv) vv.textContent = `${Math.round(S.genVol)}%`;
+    const pb = $("genPowerBtn"); if (pb) pb.textContent = S.genOn ? "Вимкнути генератор" : "Увімкнути генератор";
+    const fr = $("freqRange"); if (fr && document.activeElement !== fr) fr.value = String(Math.round(S.genFreq));
+    const vr = $("volRange"); if (vr && document.activeElement !== vr) vr.value = String(Math.round(S.genVol));
+    const fz = $("freezeBtn");
+    if (fz) fz.textContent = S.frozen ? "Живий сигнал" : "Зафіксувати кадр";
+    syncAudio();
+  }
+  function togglePower() {
+    if (S.busy || S.phase === "done") return;
+    S.genOn = !S.genOn;
+    if (S.genOn) S.srcMode = "gen";
+    renderControls(); updateUI();
+    if (S.genOn) setFeedback("", "Генератор увімкнено: на осцилографі з’явився сигнал. Налаштуйте частоту на 440 Гц повзунком або ручкою на генераторі.");
+    else setFeedback("", "Генератор вимкнено — сигнал на осцилографі зник.");
+  }
+  function svgPoint(evt) {
+    const scene = $("scene");
+    const r = scene.getBoundingClientRect();
+    return { x: (evt.clientX - r.left) * 820 / r.width, y: (evt.clientY - r.top) * 580 / r.height };
+  }
+  function setupSceneSliders() {
+    const mk = (gid, apply) => {
+      const el = $(gid);
+      if (!el) return;
+      let dragging = false;
+      const onMove = e => {
+        const p = svgPoint(e);
+        apply(clamp((p.x - 92) / 200, 0, 1));
+      };
+      el.addEventListener("pointerdown", e => {
+        if (S.busy || S.phase === "done") return;
+        dragging = true;
+        try { el.setPointerCapture(e.pointerId); } catch (_) {}
+        onMove(e); e.preventDefault();
+      });
+      el.addEventListener("pointermove", e => { if (dragging) onMove(e); });
+      el.addEventListener("pointerup", () => { dragging = false; });
+    };
+    mk("freqSliderG", f => { S.genFreq = clamp(200 + f * 800, 200, 1000); S.srcMode = "gen"; renderControls(); updateUI(); });
+    mk("volSliderG", f => { S.genVol = clamp(f * 100, 0, 100); S.srcMode = "gen"; renderControls(); updateUI(); });
+  }
+  function setupKnobs() {
+    const mk = (gid, cx, cy, apply) => {
+      const el = $(gid);
+      if (!el) return;
+      let dragging = false;
+      const onMove = e => {
+        const p = svgPoint(e);
+        let ang = Math.atan2(p.y - cy, p.x - cx) * 180 / Math.PI; // 0 = праворуч
+        let rel = ang + 90; // -90 (угорі) -> 0
+        if (rel > 180) rel -= 360;
+        rel = clamp(rel, -135, 135);
+        apply((rel + 135) / 270);
+      };
+      el.addEventListener("pointerdown", e => {
+        if (S.busy || S.phase === "done") return;
+        dragging = true;
+        try { el.setPointerCapture(e.pointerId); } catch (_) {}
+        onMove(e); e.preventDefault();
+      });
+      el.addEventListener("pointermove", e => { if (dragging) onMove(e); });
+      el.addEventListener("pointerup", () => { dragging = false; });
+    };
+    mk("freqKnobG", 252, 392, f => { S.genFreq = clamp(200 + f * 800, 200, 1000); S.srcMode = "gen"; renderControls(); updateUI(); });
+    mk("volKnobG", 252, 452, f => { S.genVol = clamp(f * 100, 0, 100); S.srcMode = "gen"; renderControls(); updateUI(); });
+    const fr = $("freqRange");
+    if (fr) fr.addEventListener("input", e => { S.genFreq = clamp(Number(e.target.value), 200, 1000); S.srcMode = "gen"; renderControls(); updateUI(); });
+    const vr = $("volRange");
+    if (vr) vr.addEventListener("input", e => { S.genVol = clamp(Number(e.target.value), 0, 100); S.srcMode = "gen"; renderControls(); updateUI(); });
+  }
+
+  /* ---------- фіксація кадру ---------- */
+  function toggleFreeze() {
+    if (S.busy || S.phase === "done") return;
+    if (S.phase.startsWith("count") || S.phase.startsWith("comp")) {
+      setFeedback("", "Кадр уже зафіксовано — виконайте вимірювання за ним.");
+      return;
+    }
+    if (S.frozen) {
+      S.frozen = false;
+      renderControls(); updateUI();
+      setFeedback("", "Осцилограф знову показує живий сигнал.");
+      return;
+    }
+    const src = currentSource();
+    if (!src.on || src.amp < 8) {
+      wrong(S.srcMode === "fork" ? "Сигнал камертона вже згас — вдарте по ньому молоточком ще раз."
+        : "Немає сигналу: увімкніть генератор або вдарте по камертону.");
+      return;
+    }
+    S.frozen = true;
+    S.frozenFrame = { f: src.f, amp: src.amp };
+    drawFrozenTrace();
+    renderControls(); updateUI();
+    setFeedback("success", "Кадр зафіксовано. Тепер порахуйте коливання між курсорами (0–25 мс) і натисніть «ОК».");
+  }
+
+  /* ---------- текст кроків ---------- */
+  function taskInfo() {
+    switch (S.phase) {
+      case "setFreq440": return { label: "Дослід 1: генератор на 440 Гц", hint: "Увімкніть генератор (клік по ньому або кнопка в панелі) і налаштуйте частоту 440 Гц повзунком або ручкою на генераторі. Коли на екрані з’явиться сигнал із частотою 440 Гц, натисніть «ОК».", status: ["ready", "Налаштуйте 440 Гц"] };
+      case "freeze1": return { label: "Дослід 1: зафіксуйте сигнал", hint: "Клацніть по екрану осцилографа або кнопці «Зафіксувати кадр», щоб зупинити графік для вимірювання.", status: ["ready", "Зафіксуйте кадр"] };
+      case "count1": return { label: "Дослід 1: порахуйте коливання за 25 мс", hint: "Між курсорами на екрані вміщується 25 мс. Порахуйте кількість повних коливань (піків) на зафіксованому графіку за цей час і введіть N.", status: ["measure", "Порахуйте N"] };
+      case "comp1": return { label: "Дослід 1: обчисліть частоту", hint: "Обчисліть частоту звукової хвилі: v = N / t, де t = 25 мс = 0,025 с. Введіть результат у герцах.", status: ["measure", "Обчисліть v"] };
+      case "setVol": return { label: "Дослід 2: змініть гучність", hint: "Не змінюючи частоти 440 Гц, збільште гучність сигналу генератора (повзунок гучності щонайменше до 70%). Зверніть увагу: висота графіка зросла, а частота — ні.", status: ["ready", "Змініть гучність"] };
+      case "freeze2": return { label: "Дослід 2: зафіксуйте сигнал", hint: "Зафіксуйте кадр із новим рівнем гучності (клік по екрану осцилографа).", status: ["ready", "Зафіксуйте кадр"] };
+      case "count2": return { label: "Дослід 2: порахуйте коливання за 25 мс", hint: "Порахуйте кількість повних коливань між курсорами (25 мс) на новому графіку.", status: ["measure", "Порахуйте N"] };
+      case "comp2": return { label: "Дослід 2: обчисліть частоту", hint: "Обчисліть частоту: v = N / t, t = 0,025 с. Частота мала лишитися тією самою.", status: ["measure", "Обчисліть v"] };
+      case "setFreq880": return { label: "Дослід 3: генератор на 880 Гц", hint: "Налаштуйте генератор на частоту 880 Гц (вдвічі більшу). Графік стиснеться: за той самий час уміститься вдвічі більше коливань.", status: ["ready", "Налаштуйте 880 Гц"] };
+      case "freeze3": return { label: "Дослід 3: зафіксуйте сигнал", hint: "Зафіксуйте кадр сигналу 880 Гц (клік по екрану осцилографа).", status: ["ready", "Зафіксуйте кадр"] };
+      case "count3": return { label: "Дослід 3: порахуйте коливання за 25 мс", hint: "Порахуйте кількість повних коливань між курсорами (25 мс) — їх має бути вдвічі більше, ніж за 440 Гц.", status: ["measure", "Порахуйте N"] };
+      case "comp3": return { label: "Дослід 3: обчисліть частоту", hint: "Обчисліть частоту: v = N / t, t = 0,025 с.", status: ["measure", "Обчисліть v"] };
+      case "strikeFork": return { label: "Дослід 4: камертон", hint: "Клацніть по молоточку, щоб вдарте по камертону. Його сигнал з’явиться на осцилографі та поступово згасатиме.", status: ["ready", "Вдарте по камертону"] };
+      case "freeze4": return { label: "Дослід 4: зафіксуйте сигнал камертона", hint: "Поки камертон ще звучить, клацніть по екрану осцилографа, щоб зафіксувати його графік.", status: ["ready", "Зафіксуйте кадр"] };
+      case "count4": return { label: "Дослід 4: порахуйте коливання за 25 мс", hint: "Порахуйте кількість повних коливань камертона між курсорами (25 мс).", status: ["measure", "Порахуйте N"] };
+      case "comp4": return { label: "Дослід 4: обчисліть частоту", hint: "Обчисліть частоту звуку камертона: v = N / t, t = 0,025 с.", status: ["measure", "Обчисліть v"] };
+      default: return { label: "Готово", hint: "Дослід завершено. Порівняйте значення в таблиці та натисніть «Новий дослід».", status: ["correct", "Готово"] };
+    }
+  }
+  function activeStep() {
+    if (S.phase === "done") return 5;
+    if (["setFreq440", "freeze1", "count1", "comp1"].includes(S.phase)) return 1;
+    if (["setVol", "freeze2", "count2", "comp2"].includes(S.phase)) return 2;
+    if (["setFreq880", "freeze3", "count3", "comp3"].includes(S.phase)) return 3;
+    return 4;
+  }
+  function renderTable() {
+    for (let i = 1; i <= 4; i++) {
+      const t = $("tt" + i), n = $("nn" + i), v = $("vv" + i);
+      if (t) t.textContent = S.vals["t" + i] != null ? fmtTrim(S.vals["t" + i], 0) : "—";
+      if (n) n.textContent = S.vals["n" + i] != null ? fmtTrim(S.vals["n" + i], 0) : "—";
+      if (v) v.textContent = S.vals["v" + i] != null ? fmtTrim(S.vals["v" + i], 0) : "—";
+    }
+  }
+  function updateUI() {
+    const t = taskInfo();
+    const step = activeStep();
+    document.querySelectorAll("#steps li").forEach(li => {
+      const n = Number(li.dataset.step);
+      li.classList.toggle("active", S.phase !== "done" && n === step);
+      li.classList.toggle("done", n < step || S.phase === "done");
+    });
+    $("stepTag").textContent = `крок ${step} з 5`;
+    $("taskLabel").textContent = t.label;
+    $("taskHint").textContent = t.hint;
+    $("statusChip").className = "status " + (S.busy ? "busy" : t.status[0]);
+    $("statusText").textContent = S.busy ? "Зачекайте…" : t.status[1];
+    if (S.phase !== lastKey) {
+      lastKey = S.phase;
+      const inp0 = $("mainInput"); if (inp0) inp0.value = "";
+    }
+    const isCount = S.phase.startsWith("count");
+    const isComp = S.phase.startsWith("comp");
+    const isMeas = isCount || isComp;
+    $("mainUnit").textContent = isCount ? "—" : (isComp ? "Гц" : "—");
+    const inp = $("mainInput");
+    inp.disabled = !isMeas || S.busy;
+    $("mainBox").classList.toggle("locked", !(isMeas && !S.busy));
+    $("mainBox").classList.toggle("awaiting", isMeas && !S.busy);
+    let btnOk = false;
+    if (!S.busy && S.phase !== "done") {
+      if (S.phase === "setFreq440") btnOk = S.genOn && Math.abs(S.genFreq - 440) <= 15;
+      else if (S.phase === "setVol") btnOk = S.genOn && Math.abs(S.genFreq - 440) <= 15 && S.genVol >= 70;
+      else if (S.phase === "setFreq880") btnOk = S.genOn && Math.abs(S.genFreq - 880) <= 20;
+      else if (S.phase.startsWith("freeze")) btnOk = S.frozen;
+      else if (isMeas) btnOk = true;
+    }
+    $("mainBtn").disabled = !btnOk;
+    const live = (id, on) => { const el = $(id); if (el) el.classList.toggle("live", !S.busy && on); };
+    live("generatorG", S.phase === "setFreq440" || S.phase === "setVol" || S.phase === "setFreq880");
+    live("scopeG", S.phase.startsWith("freeze"));
+    live("malletG", S.phase === "strikeFork" || S.phase === "freeze4");
+    const fz = $("freezeBtn");
+    if (fz) fz.disabled = S.busy;
+    renderControls();
+    renderTable();
+  }
+  function enterPhase(p, keepFrozen) {
+    S.phase = p;
+    if (!keepFrozen) S.frozen = false;
+    updateUI();
+  }
+
+  /* ---------- камертон ---------- */
+  async function strikeFork() {
+    if (S.busy || (S.phase !== "strikeFork" && S.phase !== "freeze4")) return;
+    S.busy = true; updateUI();
+    try {
+      const m = $("malletG");
+      const home = "translate(650 455) rotate(-18)";
+      await tween(260, e => { if (m) m.setAttribute("transform", `translate(${lerp(650, 543, e).toFixed(1)} ${lerp(455, 252, e).toFixed(1)}) rotate(${lerp(-18, 35, e).toFixed(1)})`); });
+      S.forkActive = true;
+      S.forkStart = performance.now();
+      S.srcMode = "fork";
+      playForkTone();
+      S.frozen = false;
+      await tween(550, e => { if (m) m.setAttribute("transform", `translate(${lerp(543, 650, e).toFixed(1)} ${lerp(252, 455, e).toFixed(1)}) rotate(${lerp(35, -18, e).toFixed(1)})`); });
+      if (m) m.setAttribute("transform", home);
+      if (S.phase === "strikeFork") S.phase = "freeze4";
+      setFeedback("success", "Камертон звучить: на осцилографі видно його сигнал, що поступово згасає. Швидко зафіксуйте кадр (клік по екрану).");
+    } finally {
+      S.busy = false; updateUI();
+    }
+  }
+
+  /* ---------- перевірка ---------- */
+  function finishAll() {
+    S.phase = "done";
+    const v = S.vals;
+    $("resultText").innerHTML =
+      `Дослід 1: N = ${fmtTrim(v.n1, 0)} за 25 мс → v = ${fmtTrim(v.v1, 0)} Гц (задано 440 Гц).<br>` +
+      `Дослід 2 (інша гучність): N = ${fmtTrim(v.n2, 0)} → v = ${fmtTrim(v.v2, 0)} Гц — частота не змінилася, змінилась лише амплітуда (гучність).<br>` +
+      `Дослід 3: N = ${fmtTrim(v.n3, 0)} → v = ${fmtTrim(v.v3, 0)} Гц (задано 880 Гц — вдвічі більше коливань за той самий час).<br>` +
+      `Дослід 4: камертон дав N = ${fmtTrim(v.n4, 0)} → v = ${fmtTrim(v.v4, 0)} Гц, як і генератор на 440 Гц.<br>` +
+      `<span style="opacity:.85">Висновок: висота тону визначається частотою коливань (більша частота — вищий тон), а гучність — амплітудою (більша амплітуда — гучніший звук). Похибки виникають через неточність підрахунку коливань і вибору межі відліку часу.</span>`;
+    $("resultCard").classList.remove("hidden");
+    $("doneCount").textContent = String(Number($("doneCount").textContent || "0") + 1);
+    updateUI();
+  }
+  function trueFreqFor(phase) {
+    if (phase.endsWith("3")) return 880;
+    return 440;
+  }
+  function checkAnswer() {
+    if (S.busy || S.phase === "done") return;
+    const ph = S.phase;
+    if (ph === "setFreq440") {
+      if (!S.genOn) { wrong("Спочатку увімкніть генератор (клік по ньому або кнопка в панелі)."); return; }
+      if (Math.abs(S.genFreq - 440) > 15) { wrong("Налаштуйте ручкою або повзунком частоту саме 440 Гц — подивіться на дисплей генератора."); return; }
+      enterPhase("freeze1");
+      setFeedback("success", "Частоту 440 Гц установлено. Тепер зафіксуйте кадр сигналу на осцилографі.");
+      return;
+    }
+    if (ph === "setVol") {
+      if (S.genVol < 70) { wrong("Збільште гучність сигналу щонайменше до 70% (частота при цьому лишається 440 Гц)."); return; }
+      enterPhase("freeze2");
+      setFeedback("success", "Гучність змінено, частота та сама. Зафіксуйте новий кадр.");
+      return;
+    }
+    if (ph === "setFreq880") {
+      if (!S.genOn) { wrong("Спочатку увімкніть генератор."); return; }
+      if (Math.abs(S.genFreq - 880) > 20) { wrong("Налаштуйте частоту 880 Гц за дисплеєм генератора."); return; }
+      enterPhase("freeze3");
+      setFeedback("success", "Частоту 880 Гц установлено. Зафіксуйте кадр.");
+      return;
+    }
+    if (ph.startsWith("freeze")) {
+      if (!S.frozen) { wrong("Спочатку зафіксуйте кадр сигналу (клік по екрану осцилографа або кнопка в панелі)."); return; }
+      const idx = ph.slice(-1);
+      enterPhase("count" + idx, true);
+      setFeedback("success", "Кадр зафіксовано. Порахуйте повні коливання між курсорами (0–25 мс) і введіть N.");
+      focusInput(); return;
+    }
+    if (ph.startsWith("count")) {
+      const idx = Number(ph.slice(-1));
+      const v = parseNum($("mainInput").value);
+      if (!Number.isFinite(v)) { wrong("Введіть кількість коливань за 25 мс."); return; }
+      const nTrue = Math.round(trueFreqFor(ph) * 0.025);
+      if (Math.abs(v - nTrue) > 1) { wrong("Неправильно. Ще раз порахуйте піки графіка між курсорами 0 і 25 мс."); return; }
+      S.vals["n" + idx] = Math.round(v);
+      S.vals["t" + idx] = 25;
+      enterPhase("comp" + idx, true);
+      setFeedback("success", `N = ${fmtTrim(v, 0)} коливань за 25 мс — записано. Обчисліть частоту v = N/t.`);
+      focusInput(); return;
+    }
+    if (ph.startsWith("comp")) {
+      const idx = Number(ph.slice(-1));
+      const v = parseNum($("mainInput").value);
+      if (!Number.isFinite(v)) { wrong("Введіть частоту в герцах."); return; }
+      const fTrue = trueFreqFor(ph);
+      const nEnt = S.vals["n" + idx];
+      const consistent = nEnt != null ? Math.abs(v - nEnt * 40) <= 25 : false;
+      if (Math.abs(v - fTrue) > fTrue * 0.09 && !consistent) { wrong("Неправильно. Обчисліть v = N/t, де t = 0,025 с (v = N·40)."); return; }
+      S.vals["v" + idx] = Math.round(v);
+      if (idx === 1) { enterPhase("setVol"); setFeedback("success", `v = ${fmtTrim(v, 0)} Гц — записано. Тепер змініть гучність, не змінюючи частоти.`); }
+      else if (idx === 2) { enterPhase("setFreq880"); setFeedback("success", `v = ${fmtTrim(v, 0)} Гц — частота та сама. Тепер налаштуйте генератор на 880 Гц.`); }
+      else if (idx === 3) { enterPhase("strikeFork"); setFeedback("success", `v = ${fmtTrim(v, 0)} Гц — записано. Тепер візьміть камертон: вдарте по ньому молоточком.`); }
+      else { setFeedback("success", `v = ${fmtTrim(v, 0)} Гц — записано. Усі досліди виконано.`); finishAll(); }
+      return;
+    }
+  }
+
+  /* ---------- події ---------- */
+  function onActivate(el, fn) {
+    if (!el) return;
+    el.addEventListener("click", fn);
+    el.addEventListener("keydown", e => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); }
+    });
+  }
+  onActivate($("genPowerG"), togglePower);
+  const pb = $("genPowerBtn");
+  if (pb) pb.addEventListener("click", togglePower);
+  onActivate($("scopeG"), toggleFreeze);
+  const fz = $("freezeBtn");
+  if (fz) fz.addEventListener("click", toggleFreeze);
+  onActivate($("malletG"), strikeFork);
+  $("mainBtn").addEventListener("click", checkAnswer);
+  $("mainInput").addEventListener("input", e => { e.target.value = cleanInput(e.target.value); });
+  $("mainInput").addEventListener("keydown", e => { if (e.key === "Enter" && !$("mainBtn").disabled) checkAnswer(); });
+  const sbtn = $("soundBtn");
+  if (sbtn) sbtn.addEventListener("click", toggleSound);
+  $("resetBtn").addEventListener("click", () => location.reload());
+  const nr = $("newRunBtn");
+  if (nr) nr.addEventListener("click", () => location.reload());
+  setupKnobs();
+  setupSceneSliders();
+
+  renderControls();
+  updateUI();
+  requestAnimationFrame(tick);
+})();
+
+</script>
+</body>
+</html>

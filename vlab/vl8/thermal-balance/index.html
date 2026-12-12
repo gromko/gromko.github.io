@@ -1,0 +1,1405 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Тепловий баланс під час змішування води — онлайн-симулятор</title>
+<style>
+  :root{
+    --bg0:#061016; --bg1:#0a1820;
+    --brd:rgba(255,255,255,.09);
+    --text:#e9f2f6; --muted:#92a8b4;
+    --cyan:#5fd7f5; --cyan2:#a9edff;
+    --green:#7fe3b0; --red:#ff9187; --amber:#ffc776;
+    --warm:#ffb08f;
+    --shadow:0 24px 60px rgba(0,0,0,.5);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    min-height:100vh; color:var(--text);
+    font-family:"Inter","Segoe UI",Roboto,system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+    background:
+      radial-gradient(1100px 620px at 14% -14%, #173441 0%, transparent 60%),
+      radial-gradient(950px 620px at 104% 2%, #102a38 0%, transparent 58%),
+      linear-gradient(180deg,var(--bg1),var(--bg0) 62%);
+    background-attachment:fixed;
+  }
+  .wrap{max-width:1240px;margin:0 auto;padding:28px 22px 44px}
+  header.top{display:flex;align-items:flex-start;justify-content:space-between;gap:22px;margin-bottom:20px}
+  .eyebrow{display:flex;align-items:center;gap:9px;font-size:10.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--cyan);font-weight:650}
+  .eyebrow::before{content:"";width:24px;height:1px;background:linear-gradient(90deg,transparent,var(--cyan))}
+  h1{font-size:clamp(23px,2.6vw,34px);line-height:1.14;letter-spacing:-.02em;margin:9px 0 8px;font-weight:760}
+  h1 em{font-style:normal;color:var(--cyan2)}
+  .sub{margin:0;max-width:700px;font-size:13.5px;line-height:1.6;color:var(--muted)}
+  .top-actions{display:flex;align-items:center;gap:9px;flex-shrink:0;padding-top:6px;flex-wrap:wrap;justify-content:flex-end}
+  .counter{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:#9db2bd;border:1px solid var(--brd);background:rgba(255,255,255,.04);border-radius:11px;padding:9px 13px;white-space:nowrap}
+  .counter b{color:#eafbff;font-weight:700;font-variant-numeric:tabular-nums}
+  .btn{
+    appearance:none;border:1px solid var(--brd);border-radius:12px;background:rgba(255,255,255,.06);
+    color:var(--text);font:inherit;font-size:12.5px;font-weight:650;padding:10px 15px;cursor:pointer;
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;
+    transition:transform .15s ease,background .15s ease,border-color .15s ease,box-shadow .15s ease,opacity .15s ease;
+  }
+  .btn:hover{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.18);transform:translateY(-1px)}
+  .btn:active{transform:translateY(0) scale(.985)}
+  .btn:disabled{opacity:.38;cursor:not-allowed;transform:none;box-shadow:none}
+  .btn.primary{
+    background:linear-gradient(180deg,#8ae6fb,#3fc3e6);color:#04242e;border-color:rgba(255,255,255,.35);
+    box-shadow:0 10px 26px rgba(55,190,225,.24),inset 0 1px 0 rgba(255,255,255,.7);
+  }
+  .btn.primary:hover{background:linear-gradient(180deg,#a4efff,#50cdec);box-shadow:0 12px 30px rgba(55,190,225,.32),inset 0 1px 0 rgba(255,255,255,.75)}
+  .btn .ico{width:15px;height:15px;flex:0 0 auto}
+  .btn.wide{width:100%}
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) 372px;gap:18px;align-items:start}
+  .stage{
+    position:relative;border:1px solid var(--brd);border-radius:22px;padding:14px;
+    background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.02));
+    box-shadow:var(--shadow);overflow:hidden;
+  }
+  .stage-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:2px 4px 12px}
+  .status{display:inline-flex;align-items:center;gap:9px;font-size:11.5px;font-weight:600;color:var(--muted)}
+  .status .dot{width:8px;height:8px;border-radius:50%;background:#7f95a3;box-shadow:0 0 0 4px rgba(127,149,163,.1);transition:all .25s ease}
+  .status.ready .dot{background:var(--cyan);box-shadow:0 0 0 4px rgba(95,215,245,.12),0 0 12px rgba(95,215,245,.5)}
+  .status.busy .dot{background:var(--amber);box-shadow:0 0 0 4px rgba(255,199,118,.12),0 0 12px rgba(255,199,118,.55);animation:blink 1s ease infinite}
+  .status.measure .dot{background:var(--cyan2);box-shadow:0 0 0 4px rgba(169,237,255,.12),0 0 12px rgba(169,237,255,.6)}
+  .status.correct .dot{background:var(--green);box-shadow:0 0 0 4px rgba(127,227,176,.14),0 0 14px rgba(127,227,176,.7)}
+  @keyframes blink{0%,100%{opacity:1}50%{opacity:.45}}
+  .stage-note{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#6f8794;white-space:nowrap}
+  .scene-wrap{border-radius:16px;overflow:hidden;background:radial-gradient(720px 520px at 48% 36%,#12303e 0%,#0a1b24 58%,#071219 100%);border:1px solid rgba(255,255,255,.05)}
+  .scene{display:block;width:100%;height:auto;user-select:none}
+  .stage-foot{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 5px 2px;font-size:11.5px;color:#718895}
+  .stage-foot b{color:#a9c2ce;font-weight:650}
+  .panel{display:flex;flex-direction:column;gap:14px}
+  .card{border:1px solid var(--brd);border-radius:18px;background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.022));box-shadow:0 16px 34px rgba(0,0,0,.28)}
+  .pad{padding:16px}
+  .card h2{margin:0;font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);font-weight:650}
+  .card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+  .precision{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:#758d9a;text-align:right}
+  .steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}
+  .steps li{display:flex;gap:10px;align-items:flex-start;padding:8px 9px;border-radius:10px;border:1px solid transparent;transition:background .2s ease,border-color .2s ease}
+  .steps .n{
+    flex:0 0 auto;width:21px;height:21px;border-radius:50%;display:grid;place-items:center;
+    font-size:11px;font-weight:700;color:#8ba1ad;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);
+    font-variant-numeric:tabular-nums;transition:all .2s ease;
+  }
+  .steps b{display:block;font-size:12px;color:#cfe2ea;font-weight:650;line-height:1.3}
+  .steps .s{display:block;font-size:11px;color:#7d95a2;line-height:1.45;margin-top:2px}
+  .steps li.active{background:rgba(95,215,245,.075);border-color:rgba(95,215,245,.26)}
+  .steps li.active .n{background:linear-gradient(180deg,#8ae6fb,#3fc3e6);color:#05242e;border-color:rgba(255,255,255,.35);box-shadow:0 4px 12px rgba(63,195,230,.35)}
+  .steps li.active b{color:#eafbff}
+  .steps li.done .n{background:rgba(127,227,176,.16);color:#9ff0c8;border-color:rgba(127,227,176,.35)}
+  .steps li.done .s{color:#6d8794}
+  .task-label{display:block;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:#7f95a2;margin-bottom:8px}
+  .task-hint{font-size:11px;line-height:1.5;color:#7e95a1;margin:8px 0 0}
+  .answer-row{display:flex;align-items:stretch;gap:8px;margin-bottom:9px}
+  .answer-row.two .answer-box{flex:1}
+  .answer-box{
+    flex:1;display:flex;align-items:center;gap:6px;border:1px solid rgba(95,215,245,.24);
+    background:rgba(4,26,34,.55);border-radius:12px;padding:2px 12px;
+    transition:border-color .2s ease,box-shadow .2s ease,opacity .2s ease;
+  }
+  .answer-box:focus-within{border-color:rgba(95,215,245,.7);box-shadow:0 0 0 3px rgba(95,215,245,.12)}
+  .answer-box.locked{opacity:.45}
+  .answer-box.awaiting{animation:awaitPulse 2s ease-in-out infinite}
+  @keyframes awaitPulse{
+    0%,100%{border-color:rgba(95,215,245,.28);box-shadow:0 0 0 0 rgba(95,215,245,0)}
+    50%{border-color:rgba(95,215,245,.65);box-shadow:0 0 0 4px rgba(95,215,245,.1)}
+  }
+  .answer-box input{width:100%;min-width:0;border:0;background:transparent;color:#eafbff;font:inherit;font-size:22px;font-weight:700;padding:6px 0;outline:none;font-variant-numeric:tabular-nums}
+  .answer-box.small input{font-size:17px}
+  .answer-box input::placeholder{color:#4f6d7a}
+  .answer-box input:disabled{color:#8fb3c1}
+  .answer-box .unit{font-size:11px;font-weight:650;color:#7f9fac;white-space:nowrap}
+  .answer-row .btn{flex:0 0 auto;padding:0 16px;font-size:12.5px}
+  .feedback{margin-top:2px;border-radius:10px;padding:9px 11px;font-size:11.5px;line-height:1.5;color:#9db2bd;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.06)}
+  .feedback.error{color:#ffb7b1;background:rgba(255,90,80,.09);border-color:rgba(255,120,110,.25)}
+  .feedback.success{color:#baf3d8;background:rgba(70,210,140,.1);border-color:rgba(110,230,170,.28)}
+  .meta-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:11px;font-size:11px;color:#7e95a1}
+  .link{appearance:none;border:0;background:none;color:var(--cyan);font:inherit;font-size:11.5px;font-weight:600;padding:4px 0;cursor:pointer}
+  .link:hover{color:var(--cyan2);text-decoration:underline}
+  .hidden{display:none!important}
+  .tbl{width:100%;border-collapse:collapse;font-size:11.5px;font-variant-numeric:tabular-nums}
+  .tbl th{font-size:9px;letter-spacing:.07em;text-transform:uppercase;color:#7a919e;font-weight:650;padding:0 3px 7px;text-align:right;white-space:nowrap}
+  .tbl th:first-child{text-align:left;padding-left:0}
+  .tbl td{padding:7px 3px;border-top:1px solid rgba(255,255,255,.07);text-align:right;color:#e3f1f7;white-space:nowrap}
+  .tbl td:first-child{text-align:left;color:#a9bec9;padding-left:0}
+  .tbl td.na{color:#4b636f}
+  .tbl tr.mix td{color:#d9f3ff}
+  .tbl tr.mix td:first-child{color:#d9f3ff}
+  .tbl .wdot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;vertical-align:1px}
+  .tbl .wdot.cold{background:#79c9e6;box-shadow:0 0 6px rgba(121,201,230,.6)}
+  .tbl .wdot.hot{background:#f0a07c;box-shadow:0 0 6px rgba(240,160,124,.6)}
+  .tbl .wdot.mix{background:#b8d8c9;box-shadow:0 0 6px rgba(184,216,201,.6)}
+  .result{
+    border:1px solid rgba(127,227,176,.32);border-radius:14px;padding:13px;
+    background:linear-gradient(180deg,rgba(70,210,140,.12),rgba(70,210,140,.04));
+  }
+  .result h3{margin:0 0 7px;font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:#9ff0c8;font-weight:700}
+  .result p{margin:0 0 9px;font-size:11.5px;line-height:1.55;color:#c6e8d7}
+  .result .ratio{font-size:11.5px;color:#9ff0c8;font-weight:650}
+  details.rules{padding:0;overflow:hidden}
+  details.rules summary{list-style:none;cursor:pointer;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:650}
+  details.rules summary::-webkit-details-marker{display:none}
+  .chev{width:8px;height:8px;border-right:1.6px solid #8fa6b2;border-bottom:1.6px solid #8fa6b2;transform:rotate(45deg);transition:transform .2s ease;margin-right:3px}
+  details[open] .chev{transform:rotate(-135deg)}
+  .rules-body{padding:0 16px 15px;font-size:12px;line-height:1.6;color:#a9bcc6}
+  .rules-body ol{margin:0;padding-left:18px}
+  .rules-body li{margin:0 0 7px}
+  .rules-body b{color:#e3f3f9;font-weight:650}
+  .formula{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .formula span{border:1px solid rgba(95,215,245,.22);background:rgba(95,215,245,.07);border-radius:8px;padding:4px 9px;font-size:11.5px;color:#bfe9f6;font-weight:600}
+  .footer-note{font-size:10.5px;line-height:1.55;color:#5f7682;margin:0;padding:0 4px}
+  ::selection{background:rgba(95,215,245,.28)}
+  #scene .obj{cursor:pointer;outline:none}
+  #scene .obj:focus-visible .glowable{filter:drop-shadow(0 0 7px #fff)}
+  #scene .selected .glowable{animation:none;filter:drop-shadow(0 0 5px #ffc776) drop-shadow(0 0 12px #ffc776)}
+  #scene .obj:not(.selected):hover .glowable{filter:drop-shadow(0 0 7px rgba(95,215,245,.75))}
+  #scene .act .glowable{animation:objGlow 2.4s ease-in-out infinite}
+  @keyframes objGlow{
+    0%,100%{filter:drop-shadow(0 0 1px rgba(95,215,245,.3))}
+    50%{filter:drop-shadow(0 0 8px rgba(95,215,245,.8))}
+  }
+  @media (max-width:1080px){
+    .layout{grid-template-columns:1fr}
+    .panel{display:grid;grid-template-columns:1fr 1fr;align-items:start}
+    .panel .rules,.panel .footer-note,.panel .wide-card{grid-column:1/-1}
+  }
+  @media (max-width:720px){
+    .wrap{padding:18px 14px 30px}
+    header.top{flex-direction:column;gap:12px}
+    .top-actions{width:100%;justify-content:flex-start}
+    .stage{padding:10px;border-radius:18px}
+    .stage-note{display:none}
+    .stage-foot{flex-direction:column;align-items:flex-start;gap:4px}
+    .panel{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div>
+      <div class="eyebrow">Теплові явища ·</div>
+      <h1>Тепловий баланс <em>під час змішування води</em></h1>
+      <p class="sub">Налийте холодну воду в мірний циліндр, виміряйте її об'єм і температуру, злийте з гарячою водою в калориметрі та перевірте, чи кількість теплоти, віддана гарячою водою, дорівнює кількості теплоти, одержаній холодною.</p>
+    </div>
+    <div class="top-actions">
+      <span class="counter">Дослідів: <b id="doneCount">0</b></span>
+      <button class="btn" id="resetBtn" type="button">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 12a9 9 0 1 0 2.6-6.4"/><path d="M3 3v6h6"/>
+        </svg>
+        Скинути
+      </button>
+    </div>
+  </header>
+
+  <main class="layout">
+
+    <section class="stage">
+      <div class="stage-bar">
+        <div class="status ready" id="statusChip"><span class="dot"></span><span id="statusText">Налийте холодну воду</span></div>
+        <span class="stage-note">мірний циліндр · термометр · калориметр</span>
+      </div>
+
+      <div class="scene-wrap">
+        <svg class="scene" id="scene" viewBox="0 0 820 580" role="img" aria-label="Мірний циліндр, термометр, калориметр, склянки з холодною та гарячою водою на лабораторному столі">
+
+          <defs>
+            <radialGradient id="spotBg" cx="50%" cy="36%" r="68%">
+              <stop offset="0" stop-color="#173a49"/>
+              <stop offset=".56" stop-color="#0c2029"/>
+              <stop offset="1" stop-color="#071219"/>
+            </radialGradient>
+            <linearGradient id="benchTop" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#38505c"/>
+              <stop offset=".5" stop-color="#223541"/>
+              <stop offset="1" stop-color="#15252e"/>
+            </linearGradient>
+            <linearGradient id="basePlate" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#4a626f"/>
+              <stop offset=".45" stop-color="#2b3f4a"/>
+              <stop offset="1" stop-color="#122029"/>
+            </linearGradient>
+            <linearGradient id="glassFill" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#dff4fb" stop-opacity=".22"/>
+              <stop offset=".22" stop-color="#eafaff" stop-opacity=".08"/>
+              <stop offset=".78" stop-color="#bfe6f5" stop-opacity=".06"/>
+              <stop offset="1" stop-color="#dff4fb" stop-opacity=".2"/>
+            </linearGradient>
+            <linearGradient id="waterCold" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#a5e2f4" stop-opacity=".9"/>
+              <stop offset="1" stop-color="#4fa8c8" stop-opacity=".85"/>
+            </linearGradient>
+            <linearGradient id="waterHot" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#ffcfb4" stop-opacity=".92"/>
+              <stop offset="1" stop-color="#e08a63" stop-opacity=".88"/>
+            </linearGradient>
+            <linearGradient id="metalGrad" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#96acb8"/>
+              <stop offset=".3" stop-color="#5c727f"/>
+              <stop offset=".62" stop-color="#3c505b"/>
+              <stop offset="1" stop-color="#22323b"/>
+            </linearGradient>
+            <linearGradient id="metalTop" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#c3d5df"/>
+              <stop offset=".55" stop-color="#8ea4b0"/>
+              <stop offset="1" stop-color="#5d737f"/>
+            </linearGradient>
+            <linearGradient id="woodHolder" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#b08254"/>
+              <stop offset=".4" stop-color="#96683d"/>
+              <stop offset="1" stop-color="#6e4a2c"/>
+            </linearGradient>
+            <linearGradient id="mercuryGrad" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#ff8d70"/>
+              <stop offset=".5" stop-color="#e94f33"/>
+              <stop offset="1" stop-color="#a92a17"/>
+            </linearGradient>
+            <linearGradient id="streamGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#bfe9f7" stop-opacity=".95"/>
+              <stop offset="1" stop-color="#7fc9e2" stop-opacity=".75"/>
+            </linearGradient>
+            <linearGradient id="streamHot" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#ffddc8" stop-opacity=".95"/>
+              <stop offset="1" stop-color="#f0a07c" stop-opacity=".8"/>
+            </linearGradient>
+            <filter id="softBlur" x="-70%" y="-70%" width="240%" height="240%">
+              <feGaussianBlur stdDeviation="2.6"/>
+            </filter>
+            <clipPath id="cylClip">
+              <path d="M -30 -210 L -30 -14 Q -30 -8 -22 -8 L 22 -8 Q 30 -8 30 -14 L 30 -210 Z"/>
+            </clipPath>
+            <clipPath id="calClip">
+              <path d="M -52 -122 L -52 -32 Q -52 -30 -44 -30 L 44 -30 Q 52 -30 52 -32 L 52 -122 Z"/>
+            </clipPath>
+            <clipPath id="coldClip">
+              <path d="M -25 -74 L -21 -6 Q -21 0 -13 0 L 13 0 Q 21 0 21 -6 L 25 -74 Z"/>
+            </clipPath>
+            <clipPath id="hotClip">
+              <path d="M -25 -74 L -21 -6 Q -21 0 -13 0 L 13 0 Q 21 0 21 -6 L 25 -74 Z"/>
+            </clipPath>
+          </defs>
+
+          <rect width="820" height="580" fill="url(#spotBg)"/>
+          <ellipse cx="410" cy="320" rx="360" ry="225" fill="#0d2833" opacity=".5"/>
+          <g opacity=".12" stroke="#8fdcf1" stroke-width=".7">
+            <path d="M 46 150 H 196"/><path d="M 46 178 H 164"/>
+            <path d="M 630 130 H 782"/><path d="M 660 158 H 788"/>
+          </g>
+
+          <rect x="16" y="470" width="788" height="16" rx="8" fill="url(#benchTop)"/>
+          <rect x="16" y="484" width="788" height="12" rx="6" fill="#0a151c"/>
+          <path d="M 28 474 H 792" stroke="#bfe2ef" opacity=".16"/>
+
+          <!-- склянка з холодною водою -->
+          <g id="coldGlass" class="obj" tabindex="0" role="button" aria-label="Склянка з холодною водою" transform="translate(64 470)">
+            <g class="glowable">
+              <rect x="-34" y="-92" width="68" height="98" fill="transparent"/>
+              <ellipse cx="0" cy="2" rx="29" ry="5" fill="#04090c" opacity=".45"/>
+              <g clip-path="url(#coldClip)">
+                <g id="coldWaterG">
+                  <rect id="coldWater" x="-160" y="-64" width="320" height="120" fill="url(#waterCold)"/>
+                  <ellipse id="coldSurface" cx="0" cy="-64" rx="25" ry="4.5" fill="#cdf1fc" opacity=".75"/>
+                </g>
+              </g>
+              <path d="M -25 -74 L -21 -6 Q -21 0 -13 0 L 13 0 Q 21 0 21 -6 L 25 -74" fill="url(#glassFill)" stroke="#bfe6f5" stroke-width="1.2"/>
+              <ellipse cx="0" cy="-74" rx="25" ry="5" fill="none" stroke="#d6f0fa" stroke-width="1.2" opacity=".65"/>
+              <path d="M -21 -20 L -18 -70" stroke="#ffffff" stroke-width="2" opacity=".25" stroke-linecap="round"/>
+            </g>
+          </g>
+
+          <!-- склянка з гарячою водою -->
+          <g id="hotGlass" class="obj" tabindex="0" role="button" aria-label="Склянка з гарячою водою" transform="translate(140 470)">
+            <g class="glowable">
+              <rect x="-34" y="-92" width="68" height="98" fill="transparent"/>
+              <g id="hotSteam" opacity=".55">
+                <path d="M -10 -86 q -7 -11 1 -20 q 8 -9 1 -18" fill="none" stroke="#ffd9c2" stroke-width="2.2" stroke-linecap="round"/>
+                <path d="M 4 -90 q -7 -11 1 -20 q 8 -9 1 -16" fill="none" stroke="#ffe6d6" stroke-width="1.8" stroke-linecap="round"/>
+                <path d="M 14 -84 q -6 -9 1 -17" fill="none" stroke="#ffd9c2" stroke-width="1.6" stroke-linecap="round"/>
+              </g>
+              <ellipse cx="0" cy="2" rx="29" ry="5" fill="#04090c" opacity=".45"/>
+              <g clip-path="url(#hotClip)">
+                <g id="hotWaterG">
+                  <rect id="hotWater" x="-160" y="-60" width="320" height="120" fill="url(#waterHot)"/>
+                  <ellipse id="hotSurface" cx="0" cy="-60" rx="25" ry="4.5" fill="#ffe0cc" opacity=".8"/>
+                </g>
+              </g>
+              <path d="M -25 -74 L -21 -6 Q -21 0 -13 0 L 13 0 Q 21 0 21 -6 L 25 -74" fill="url(#glassFill)" stroke="#ffd7c2" stroke-width="1.2" stroke-opacity=".8"/>
+              <ellipse cx="0" cy="-74" rx="25" ry="5" fill="none" stroke="#ffe3d1" stroke-width="1.2" opacity=".6"/>
+              <path d="M -21 -20 L -18 -70" stroke="#ffffff" stroke-width="2" opacity=".22" stroke-linecap="round"/>
+            </g>
+          </g>
+
+          <!-- мірний циліндр -->
+          <g id="cylG" class="obj" tabindex="0" role="button" aria-label="Мірний циліндр" transform="translate(290 478)">
+            <g class="glowable">
+              <ellipse cx="0" cy="-7" rx="34" ry="4" fill="#04090c" opacity=".45"/>
+              <g clip-path="url(#cylClip)">
+                <g id="cylWaterG">
+                  <rect id="cylWater" x="-160" y="0" width="320" height="300" fill="url(#waterCold)"/>
+                  <ellipse id="cylSurface" cx="0" cy="0" rx="31" ry="4.5" fill="#cdf1fc" opacity="0"/>
+                </g>
+              </g>
+              <path d="M -32 -212 L -32 -14 Q -32 -8 -24 -8 L 24 -8 Q 32 -8 32 -14 L 32 -212" fill="url(#glassFill)" stroke="#bfe6f5" stroke-width="1.3"/>
+              <ellipse cx="0" cy="-212" rx="32" ry="5.5" fill="none" stroke="#d6f0fa" stroke-width="1.3" opacity=".7"/>
+              <path d="M 24 -215.5 Q 35 -214 44 -219 Q 40 -210 32 -205 L 32 -212 Z" fill="#cfeaf5" fill-opacity=".35" stroke="#d6f0fa" stroke-width="1.6" stroke-linejoin="round"/>
+              <path d="M -24 -24 L -24 -196" stroke="#ffffff" stroke-width="2.5" opacity=".14" stroke-linecap="round"/>
+              <g id="cylTicks"></g>
+              <text x="9" y="-188" text-anchor="middle" font-family="Inter,sans-serif" font-size="12" font-weight="650" fill="#f2fbff">мл</text>
+            </g>
+          </g>
+
+          <!-- калориметр (розріз) -->
+          <g id="calG" class="obj" tabindex="0" role="button" aria-label="Калориметр" transform="translate(560 466)">
+            <g class="glowable">
+              <ellipse cx="0" cy="4" rx="82" ry="8" fill="#04090c" opacity=".5" filter="url(#softBlur)"/>
+              <path d="M -78 -130 L -78 -12 Q -78 -2 -64 -2 L 64 -2 Q 78 -2 78 -12 L 78 -130"
+                    fill="none" stroke="url(#metalGrad)" stroke-width="13" stroke-linejoin="round"/>
+              <!-- два підвищення під внутрішньою посудиною -->
+              <rect x="-42" y="-23" width="16" height="15" rx="2" fill="url(#metalGrad)" stroke="#8ea4b0" stroke-width=".8"/>
+              <rect x="26" y="-23" width="16" height="15" rx="2" fill="url(#metalGrad)" stroke="#8ea4b0" stroke-width=".8"/>
+              <path d="M -56 -124 L -56 -34 Q -56 -26 -46 -26 L 46 -26 Q 56 -26 56 -34 L 56 -124"
+                    fill="none" stroke="#c3d5de" stroke-width="8" stroke-linejoin="round" opacity=".92"/>
+              <path d="M -52 -122 L -52 -32 Q -52 -30 -44 -30 L 44 -30 Q 52 -30 52 -32 L 52 -122 Z" fill="#0a1c25"/>
+              <g clip-path="url(#calClip)">
+                <g id="calWaterG">
+                  <rect id="calWater" x="-180" y="-34" width="360" height="300" fill="url(#waterHot)"/>
+                  <ellipse id="calSurface" cx="0" cy="-34" rx="52" ry="5" fill="#ffd9c4" opacity="0"/>
+                </g>
+              </g>
+              <g id="swirlG"></g>
+              <path d="M -86 -130 A 86 14 0 1 0 86 -130 A 86 14 0 1 0 -86 -130 Z M -72 -130 A 72 10 0 1 1 72 -130 A 72 10 0 1 1 -72 -130 Z"
+                    fill="url(#metalTop)" fill-rule="evenodd" stroke="#0a141b" stroke-width="1"/>
+              <path d="M -66 -124 A 66 9 0 0 0 66 -124" fill="none" stroke="#ffffff" opacity=".28" stroke-width="1.4"/>
+            </g>
+          </g>
+
+          <!-- мішалка -->
+          <g id="stirG" aria-hidden="true" pointer-events="none" transform="translate(570 304)">
+            <g class="glowable">
+              <path d="M 0 4 L 0 122" stroke="#d7eef7" stroke-width="4.5" stroke-linecap="round" opacity=".9"/>
+              <path d="M 0 4 L 0 122" stroke="#8fd3ea" stroke-width="1.6" stroke-linecap="round" opacity=".8"/>
+              <ellipse cx="0" cy="0" rx="12" ry="8" fill="none" stroke="#d7eef7" stroke-width="3.4" opacity=".9"/>
+              <ellipse cx="0" cy="0" rx="12" ry="8" fill="none" stroke="#8fd3ea" stroke-width="1.2" opacity=".7"/>
+            </g>
+          </g>
+
+          <!-- підставка термометра -->
+          <g id="thermoStand">
+            <ellipse cx="430" cy="472" rx="20" ry="4" fill="#04090c" opacity=".45"/>
+            <rect x="412" y="448" width="36" height="22" rx="4" fill="url(#woodHolder)" stroke="#3a2410" stroke-width="1.1"/>
+            <rect x="418" y="444" width="24" height="6" rx="3" fill="#6e4a2c" stroke="#3a2410" stroke-width=".8"/>
+            <ellipse cx="430" cy="447" rx="6" ry="2.4" fill="#2a1810"/>
+          </g>
+
+          <!-- струмінь під час переливання -->
+          <g id="streamG" pointer-events="none" opacity="0">
+            <path id="streamPath" d="" fill="none" stroke-width="6" stroke-linecap="round"/>
+            <path id="streamPath2" d="" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" opacity=".55"/>
+          </g>
+
+          <!-- назви предметів -->
+          <g font-family="Inter,sans-serif" font-size="11" fill="#9fc0ce" text-anchor="middle" pointer-events="none">
+            <text x="64" y="516">холодна</text><text x="140" y="516">гаряча</text>
+            <text x="290" y="516">мірний циліндр</text><text x="430" y="516">термометр</text>
+            <text x="560" y="516">калориметр</text>
+          </g>
+
+          <!-- термометр -->
+          <g id="thermoG" class="obj" tabindex="0" role="button" aria-label="Термометр" transform="translate(430 447)">
+            <g class="glowable">
+              <rect x="-18" y="-268" width="36" height="276" fill="transparent"/>
+              <!-- скляний корпус -->
+              <path d="M -4 -5 L -4 -66 C -4 -73 -11 -72 -11 -80 L -11 -256 Q -11 -264 0 -264 Q 11 -264 11 -256 L 11 -80 C 11 -72 4 -73 4 -66 L 4 -5 Q 4 0 0 0 Q -4 0 -4 -5 Z"
+                    fill="#dcedf4" fill-opacity=".34" stroke="#d3ecf7" stroke-width="1.2"/>
+              <!-- шкальна пластинка -->
+              <rect x="-8.5" y="-257" width="17" height="178" rx="3" fill="#f7fbfd" opacity=".95"/>
+              <g id="thermoTicks"></g>
+              <!-- капіляр, стовпчик і резервуар -->
+              <path d="M 0 -254 V -18" stroke="#9fb6c2" stroke-width="3" opacity=".55"/>
+              <rect id="mercury" x="-1.4" y="-119" width="2.8" height="103" fill="url(#mercuryGrad)"/>
+              <rect x="-2.8" y="-23" width="5.6" height="20" rx="2.8" fill="url(#mercuryGrad)" stroke="#8f1f10" stroke-width=".6"/>
+              <path d="M -8.6 -84 V -250 M -2.4 -8 V -62" stroke="#ffffff" stroke-width="1.2" opacity=".6" stroke-linecap="round"/>
+              <rect x="-5" y="-269" width="10" height="7" rx="2" fill="#8ea4b0"/>
+            </g>
+          </g>
+
+          <!-- лупа: збільшена шкала під час вимірювання -->
+          <g id="lensG" class="hidden" transform="translate(656 34)" pointer-events="none"></g>
+
+        </svg>
+      </div>
+
+      <div class="stage-foot">
+        <span><b>Як діяти:</b> спочатку візьміть предмет (склянку, термометр чи посудину з водою), потім укажіть, куди його перелити або помістити. Під час вимірювання з'являється лупа зі збільшеною шкалою.</span>
+      </div>
+    </section>
+
+    <aside class="panel">
+
+      <section class="card pad wide-card">
+        <div class="card-head">
+          <h2>Вимірювання</h2>
+          <span class="precision" id="stepTag">крок 1 з 8</span>
+        </div>
+        <label class="task-label" id="taskLabel" for="mainInput">Об'єм холодної води V₁</label>
+        <div class="answer-row">
+          <div class="answer-box locked" id="mainBox">
+            <input id="mainInput" type="text" inputmode="decimal" autocomplete="off" placeholder="—" disabled aria-label="Введіть результат вимірювання">
+            <span class="unit" id="mainUnit">мл</span>
+          </div>
+          <button class="btn" id="mainBtn" type="button" disabled>ОК</button>
+        </div>
+        <p class="task-hint" id="taskHint">Перелийте холодну воду зі склянки в мірний циліндр.</p>
+        <div class="feedback" id="feedback" aria-live="polite">Спершу налийте холодну воду в мірний циліндр.</div>
+      </section>
+
+      <section class="card pad">
+        <div class="card-head">
+          <h2>Хід роботи</h2>
+          <span class="precision">тепловий баланс</span>
+        </div>
+        <ol class="steps" id="steps">
+          <li data-step="1" class="active"><span class="n">1</span><div><b>Холодна вода</b><span class="s">Перелийте холодну воду зі склянки в мірний циліндр. Запишіть V₁.</span></div></li>
+          <li data-step="2"><span class="n">2</span><div><b>Температура холодної води</b><span class="s">Помістіть термометр у мірний циліндр. Запишіть t₁.</span></div></li>
+          <li data-step="3"><span class="n">3</span><div><b>Гаряча вода</b><span class="s">Налийте гарячу воду в калориметр (приблизно ⅓).</span></div></li>
+          <li data-step="4"><span class="n">4</span><div><b>Температура гарячої води</b><span class="s">Помістіть термометр у калориметр. Запишіть t₂.</span></div></li>
+          <li data-step="5"><span class="n">5</span><div><b>Доливання холодної води</b><span class="s">Долийте в калориметр холодну воду з мірного циліндра.</span></div></li>
+          <li data-step="6"><span class="n">6</span><div><b>Температура суміші</b><span class="s">Дочекайтеся, доки температура знизиться, і запишіть t.</span></div></li>
+          <li data-step="7"><span class="n">7</span><div><b>Об'єм суміші</b><span class="s">Перелийте суміш у мірний циліндр. Запишіть V.</span></div></li>
+          <li data-step="8"><span class="n">8</span><div><b>Тепловий баланс</b><span class="s">Обчисліть Q₁ і Q₂ та порівняйте.</span></div></li>
+        </ol>
+      </section>
+
+      <section class="card pad">
+        <div class="card-head">
+          <h2>Таблиця результатів</h2>
+        </div>
+        <table class="tbl">
+          <thead>
+            <tr><th>Вода</th><th>V, мл</th><th>m, кг</th><th>t, °C</th><th>Q, Дж</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="wdot cold"></span>Холодна</td>
+              <td id="cellV1" class="na">—</td>
+              <td id="cellM1" class="na">—</td>
+              <td id="cellT1" class="na">—</td>
+              <td id="cellQ1" class="na">—</td>
+            </tr>
+            <tr>
+              <td><span class="wdot hot"></span>Гаряча</td>
+              <td id="cellV2" class="na">—</td>
+              <td id="cellM2" class="na">—</td>
+              <td id="cellT2" class="na">—</td>
+              <td id="cellQ2" class="na">—</td>
+            </tr>
+            <tr class="mix">
+              <td><span class="wdot mix"></span>Суміш</td>
+              <td id="cellV" class="na">—</td>
+              <td class="na">—</td>
+              <td id="cellT" class="na">—</td>
+              <td class="na">—</td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="task-hint">V₂ = V − V₁, а маса води m = ρ·V, де ρ = 1000 кг/м³ = 1 г/мл.</p>
+      </section>
+
+      <section class="card pad wide-card hidden" id="computeCard">
+        <div class="card-head">
+          <h2>Обчислення</h2>
+          <span class="precision">c = 4200 Дж/(кг·°C)</span>
+        </div>
+        <label class="task-label" for="q1Input">Кількість теплоти, одержана холодною водою Q₁</label>
+        <div class="answer-row two">
+          <div class="answer-box small" id="q1Box">
+            <input id="q1Input" type="text" inputmode="decimal" autocomplete="off" placeholder="—" aria-label="Введіть Q1 у джоулях">
+            <span class="unit">Дж</span>
+          </div>
+        </div>
+        <label class="task-label" for="q2Input">Кількість теплоти, віддана гарячою водою Q₂</label>
+        <div class="answer-row two">
+          <div class="answer-box small" id="q2Box">
+            <input id="q2Input" type="text" inputmode="decimal" autocomplete="off" placeholder="—" aria-label="Введіть Q2 у джоулях">
+            <span class="unit">Дж</span>
+          </div>
+        </div>
+        <button class="btn primary wide" id="qBtn" type="button">Перевірити Q₁ і Q₂</button>
+        <p class="task-hint">Скористайтеся даними таблиці: Q₁ = c·m₁·(t − t₁), Q₂ = c·m₂·(t₂ − t).</p>
+      </section>
+
+      <section class="card pad result hidden wide-card" id="resultCard">
+        <h3>Висновок</h3>
+        <p id="resultText"></p>
+        <p class="ratio" id="resultRatio"></p>
+        <button class="btn primary wide" id="newRunBtn" type="button">Новий дослід</button>
+      </section>
+
+      <details class="card rules">
+        <summary><span>Теорія та формули</span><span class="chev"></span></summary>
+        <div class="rules-body">
+          <p><b>Калориметр</b> — дві посудини, розділені повітряним прошарком. Теплообмін із довкіллям у ньому малий, тому вважають, що гаряча вода віддає всю теплоту холодній.</p>
+          <ol>
+            <li>Маса води: <b>m = ρ·V</b>, де ρ = 1000 кг/м³ (1 г/мл), V — у мл, m — у кг (V/1000).</li>
+            <li>Холодна вода одержує: <b>Q₁ = c·m₁·(t − t₁)</b>.</li>
+            <li>Гаряча вода віддає: <b>Q₂ = c·m₂·(t₂ − t)</b>.</li>
+            <li>За тепловим балансом <b>Q₁ ≈ Q₂</b>. Невелика розбіжність — через нагрівання калориметра, мішалки й термометра та втрати теплоти в довкілля.</li>
+          </ol>
+          <div class="formula">
+            <span>c = 4200 Дж/(кг·°C)</span><span>m = ρV</span><span>Q₁ ≈ Q₂</span>
+          </div>
+        </div>
+      </details>
+
+      <p class="footer-note">Гаряча вода віддає теплоту холодній доти, доки температури не зрівняються. Частина теплоти витрачається на нагрівання калориметра й довкілля, тому Q₁ трохи менша за Q₂.</p>
+    </aside>
+  </main>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  const $ = id => document.getElementById(id);
+  const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
+  const lerp = (a,b,t) => a + (b-a)*t;
+  const easeIO = t => t < .5 ? 2*t*t : 1 - Math.pow(-2*t + 2, 2) / 2;
+  const easeOut = t => 1 - Math.pow(1 - t, 3);
+
+  const C_W = 4200;
+  const K_LOSS = 0.97;
+  const CYL0 = -18, CYLPX = 1.86;
+  const CAL0 = -34, CALPX = 0.7;
+
+  const TP = { stand:{x:430,y:447}, cyl:{x:300,y:450}, cal:{x:596,y:432} };
+  const HOME = {
+    cold:{x:64,y:470}, hot:{x:140,y:470},
+    cyl:{x:290,y:478}, cal:{x:560,y:466}, stir:{x:570,y:304}
+  };
+
+  const S = {
+    V1:0, t1:0, V2:0, t2:0, tExact:0, tRead:0,
+    phase:"cold-pour", busy:false, selected:null,
+    cylV:0, calV:0, cylHot:0, calHot:0,
+    thermoP:{...TP.stand}, mercury:20,
+    meas:{V1:null,t1:null,t2:null,t:null,V:null},
+    done:0, tries:{V1:0,t1:0,t2:0,t:0,V:0,Q:0}
+  };
+  let animToken = 0;
+
+  const fmtComma = (n, d=1) => n.toFixed(d).replace(".", ",");
+  const fmtInt = n => String(Math.round(n));
+  const rnd = (a,b) => a + Math.random()*(b-a);
+  const pick = arr => arr[Math.floor(Math.random()*arr.length)];
+
+  function parseNum(raw){
+    const s = String(raw).trim().replace(/\s+/g, "").replace(",", ".");
+    if (!s) return NaN;
+    const v = Number(s);
+    return Number.isFinite(v) && v > 0 ? v : NaN;
+  }
+
+  function makeRun(){
+    const V1 = pick([42,43,45,46,47,49,51,52]);
+    const t1 = Math.round(rnd(18,22));
+    const V2 = pick([34,36,37,39,41,43,44]);
+    const t2 = Math.round(rnd(77,84));
+    const m1 = V1/1000, m2 = V2/1000;
+    const tExact = (m1*t1 + K_LOSS*m2*t2) / (m1 + K_LOSS*m2);
+    return {V1, t1, V2, t2, tExact, tRead: Math.floor(tExact)};
+  }
+
+  /* ---------- шкали ---------- */
+
+  function buildCylTicks(){
+    let out = "";
+    for (let ml = 0; ml <= 100; ml++){
+      const y = CYL0 - CYLPX*ml;
+      const len = ml % 10 === 0 ? 14 : ml % 5 === 0 ? 9 : 5;
+      out += `<line x1="-30" y1="${y.toFixed(1)}" x2="${(-30+len).toFixed(1)}" y2="${y.toFixed(1)}" stroke="#f2fbff" stroke-width="${ml%10===0?1.1:ml%5===0?.8:.55}" opacity="${ml%10===0?1:.85}"/>`;
+    }
+    $("cylTicks").innerHTML = out;
+  }
+
+  const T0 = -86, TPX = 1.62;   /* положення 0 °C і пікселів на градус */
+
+  function buildThermoTicks(){
+    let out = "";
+    for (let T = 0; T <= 100; T += 2){
+      const y = (T0 - TPX*T).toFixed(1);
+      const len = T % 10 === 0 ? 7 : 4.5;
+      out += `<line x1="1.5" y1="${y}" x2="${1.5+len}" y2="${y}" stroke="#16303d" stroke-width="${T%10===0?1:.6}"/>`;
+    }
+    out += `<text x="-4.8" y="-246" text-anchor="middle" font-family="Inter,sans-serif" font-size="6.5" font-weight="700" fill="#2b5060">°C</text>`;
+    $("thermoTicks").innerHTML = out;
+  }
+
+  /* ---------- вода ---------- */
+
+  function waterColor(hotFrac, alpha=.86){
+    const f = clamp(hotFrac, 0, 1);
+    const r = Math.round(lerp(121, 240, f));
+    const g = Math.round(lerp(201, 160, f));
+    const b = Math.round(lerp(230, 124, f));
+    return `rgba(${r},${g},${b},${alpha})`;
+  }
+  function surfaceColor(hotFrac){
+    const f = clamp(hotFrac, 0, 1);
+    const r = Math.round(lerp(205, 255, f));
+    const g = Math.round(lerp(241, 224, f));
+    const b = Math.round(lerp(252, 196, f));
+    return `rgb(${r},${g},${b})`;
+  }
+
+  function setLevels(){
+    const cylTop = CYL0 - CYLPX*S.cylV;
+    const cy = $("cylWater");
+    cy.setAttribute("y", cylTop.toFixed(1));
+    cy.setAttribute("height", S.cylV > .4 ? "300" : "0");
+    cy.setAttribute("fill", waterColor(S.cylV > 0 ? S.cylHot/S.cylV : 0));
+    $("cylSurface").setAttribute("cy", cylTop.toFixed(1));
+    $("cylSurface").setAttribute("fill", surfaceColor(S.cylV > 0 ? S.cylHot/S.cylV : 0));
+    $("cylSurface").setAttribute("opacity", S.cylV > .4 ? .8 : 0);
+
+    const calTop = CAL0 - CALPX*S.calV;
+    const cw = $("calWater");
+    cw.setAttribute("y", calTop.toFixed(1));
+    cw.setAttribute("height", S.calV > .4 ? "300" : "0");
+    cw.setAttribute("fill", waterColor(S.calV > 0 ? S.calHot/S.calV : 0));
+    $("calSurface").setAttribute("cy", calTop.toFixed(1));
+    $("calSurface").setAttribute("fill", surfaceColor(S.calV > 0 ? S.calHot/S.calV : 0));
+    $("calSurface").setAttribute("opacity", S.calV > .4 ? .85 : 0);
+    levelWater();
+  }
+
+  function setMercury(T){
+    const v = clamp(T, 0, 100);
+    S.mercury = v;
+    const top = T0 - TPX*v;
+    $("mercury").setAttribute("y", top.toFixed(1));
+    $("mercury").setAttribute("height", (-16 - top).toFixed(1));
+  }
+
+  function setXf(el, x, y, rot){
+    if (VESSELS[el.id]){ TILT[el.id] = rot || 0; levelWater(); }
+    el.setAttribute("transform", `translate(${x.toFixed(2)} ${y.toFixed(2)})` + (rot ? ` rotate(${rot.toFixed(2)})` : ""));
+  }
+
+  function rp(x, y, deg, lx, ly){
+    const a = deg*Math.PI/180, c = Math.cos(a), s = Math.sin(a);
+    return { x: x + lx*c - ly*s, y: y + lx*s + ly*c };
+  }
+
+  /* вертикальний струмінь: x, верх, дно; k — яку частину шляху вже пролетів */
+  function showStream(x, top, bottom, color, k){
+    $("streamG").style.opacity = "1";
+    const d = `M ${x} ${top} V ${lerp(top, bottom, clamp(k, 0, 1)).toFixed(1)}`;
+    $("streamPath").setAttribute("d", d);
+    $("streamPath").setAttribute("stroke", color);
+    $("streamPath2").setAttribute("d", d);
+  }
+  function hideStream(){
+    $("streamG").style.opacity = "0";
+  }
+
+  /* поверхня води лишається горизонтальною, коли посудину нахиляють */
+  const TILT = {};
+  const VESSELS = {
+    coldGlass:["coldWaterG","coldWater","coldSurface"], hotGlass:["hotWaterG","hotWater","hotSurface"],
+    cylG:["cylWaterG","cylWater","cylSurface"], calG:["calWaterG","calWater","calSurface"]
+  };
+  function levelWater(){
+    Object.entries(VESSELS).forEach(([id, [group, rect, surf]]) => {
+      const rot = TILT[id] || 0;
+      $(group).setAttribute("transform", rot ? `rotate(${(-rot).toFixed(2)} 0 ${$(rect).getAttribute("y")})` : "");
+      $(surf).style.display = rot ? "none" : "";
+    });
+  }
+
+  /* положення посудини, за якого її носик опиняється в точці (x, y) */
+  function pourPose(x, y, deg, lipX, lipY){
+    const lip = rp(0, 0, deg, lipX, lipY);
+    return { x: x - lip.x, y: y - lip.y, rot: deg };
+  }
+  function moveVessel(id, home, pose, e){
+    setXf($(id), lerp(home.x, pose.x, e), lerp(home.y, pose.y, e), pose.rot*e);
+  }
+
+  /* ---------- анімація ---------- */
+
+  function tween(dur, fn){
+    return new Promise(resolve => {
+      const my = animToken;
+      const t0 = performance.now();
+      function frame(now){
+        if (my !== animToken) { resolve(false); return; }
+        const p = clamp((now - t0)/dur, 0, 1);
+        fn(easeIO(p), p);
+        if (p < 1) requestAnimationFrame(frame);
+        else resolve(true);
+      }
+      requestAnimationFrame(frame);
+    });
+  }
+
+  $("swirlG").innerHTML =
+    `<ellipse id="sw1" cx="0" cy="0" rx="30" ry="4" fill="none" stroke="#e6f8ff" stroke-width="1.6" opacity="0"/>` +
+    `<ellipse id="sw2" cx="0" cy="0" rx="20" ry="3" fill="none" stroke="#c8ecfa" stroke-width="1.3" opacity="0"/>`;
+
+  function drawSwirl(p){
+    const y = CAL0 - CALPX*S.calV;
+    const k = Math.sin(Math.PI * clamp(p, 0, 1));
+    const sw1 = $("sw1"), sw2 = $("sw2");
+    if (!sw1) return;
+    sw1.setAttribute("cy", (y - 2).toFixed(1));
+    sw1.setAttribute("cx", (-10 + Math.sin(p*Math.PI*6)*8).toFixed(1));
+    sw1.setAttribute("opacity", (k*.8).toFixed(2));
+    sw2.setAttribute("cy", (y + 5).toFixed(1));
+    sw2.setAttribute("cx", (16 - Math.sin(p*Math.PI*6)*8).toFixed(1));
+    sw2.setAttribute("opacity", (k*.6).toFixed(2));
+  }
+  function clearSwirl(){
+    ["sw1","sw2"].forEach(id => { const e = $(id); if (e) e.setAttribute("opacity","0"); });
+  }
+
+  /* ---------- інтерфейс ---------- */
+
+  const INPUT_PHASES = {
+    "read-v1": { label:"Об'єм холодної води V₁", unit:"мл", hint:"Прочитайте рівень води на лупі: одна поділка — 1 мл." },
+    "read-t1": { label:"Температура холодної води t₁", unit:"°C", hint:"Термометр у циліндрі. Прочитайте показ на лупі: одна поділка — 1 °C." },
+    "read-t2": { label:"Температура гарячої води t₂", unit:"°C", hint:"Термометр у калориметрі з гарячою водою. Прочитайте показ на лупі." },
+    "read-t":  { label:"Температура суміші t", unit:"°C", hint:"Покази термометра перестали змінюватися — прочитайте температуру на лупі." },
+    "read-v":  { label:"Загальний об'єм води V", unit:"мл", hint:"Суміш перелито в мірний циліндр. Прочитайте загальний об'єм на лупі." }
+  };
+
+  const TASKS = {
+    "cold-pour": { label:"Налийте холодну воду", hint:"Перелийте холодну воду зі склянки в мірний циліндр." },
+    "insert-t1": { label:"Виміряйте температуру холодної води", hint:"Помістіть термометр у мірний циліндр." },
+    "hot-pour":  { label:"Налийте гарячу воду", hint:"Налийте гарячу воду в калориметр (приблизно ⅓ посудини)." },
+    "insert-t2": { label:"Виміряйте температуру гарячої води", hint:"Помістіть термометр у калориметр." },
+    "mix-pour":  { label:"Долийте холодну воду", hint:"Долийте в калориметр холодну воду з мірного циліндра." },
+    "out-pour":  { label:"Перелийте суміш у циліндр", hint:"Перелийте суміш із калориметра в мірний циліндр." },
+    "compute":   { label:"Обчисліть Q₁ і Q₂", hint:"Скористайтеся таблицею та формулами Q₁ = c·m₁·(t − t₁), Q₂ = c·m₂·(t₂ − t)." },
+    "done":      { label:"Дослід завершено", hint:"Порівняйте Q₁ і Q₂ у висновку. Натисніть «Новий дослід», щоб повторити з іншими значеннями." }
+  };
+
+  const STATUS = {
+    "cold-pour": ["ready","Налийте холодну воду"],
+    "read-v1":   ["measure","Виміряйте об'єм V₁"],
+    "insert-t1": ["ready","Опустіть термометр"],
+    "read-t1":   ["measure","Виміряйте t₁"],
+    "hot-pour":  ["ready","Налийте гарячу воду"],
+    "insert-t2": ["ready","Опустіть термометр"],
+    "read-t2":   ["measure","Виміряйте t₂"],
+    "mix-pour":  ["ready","Злийте воду в калориметр"],
+    "read-t":    ["measure","Виміряйте t суміші"],
+    "out-pour":  ["ready","Перелийте суміш"],
+    "read-v":    ["measure","Виміряйте об'єм V"],
+    "compute":   ["measure","Обчисліть Q₁ і Q₂"],
+    "done":      ["correct","Готово"]
+  };
+
+  const STEP_OF = {
+    "cold-pour":1, "read-v1":1, "insert-t1":2, "read-t1":2, "hot-pour":3,
+    "insert-t2":4, "read-t2":4, "mix-pour":5, "read-t":6, "out-pour":7, "read-v":7,
+    "compute":8, "done":8
+  };
+  const activeStep = () => STEP_OF[S.phase];
+
+  /* який предмет беремо → куди */
+  const ACTIONS = {
+    "cold-pour": ["coldGlass","cylG", () => pourColdIntoCylinder()],
+    "insert-t1": ["thermoG","cylG",   () => moveThermoTo("cyl")],
+    "hot-pour":  ["hotGlass","calG",  () => pourHotIntoCal()],
+    "insert-t2": ["thermoG","calG",   () => moveThermoTo("cal")],
+    "mix-pour":  ["cylG","calG",      () => pourMixIntoCal()],
+    "out-pour":  ["calG","cylG",      () => pourOutToCylinder()]
+  };
+  const OBJECTS = ["coldGlass","hotGlass","cylG","calG","thermoG"];
+
+  function clickObject(id){
+    if (S.busy) return;
+    const a = ACTIONS[S.phase];
+    if (!a){
+      if (INPUT_PHASES[S.phase]){
+        setFeedback("error", "Спочатку запишіть результат вимірювання в поле та натисніть «ОК».");
+        $("mainInput").focus({preventScroll:true});
+      }
+      return;
+    }
+    const [from, to, run] = a;
+    if (!S.selected){
+      if (id !== from){ setFeedback("error", `Зараз інша дія. ${TASKS[S.phase].hint}`); return; }
+      S.selected = id;
+      updateUI();
+      setFeedback("", `${from === "thermoG" ? "Термометр узято. Помістіть його в посудину з водою." : "Посудину з водою взято. Перелийте воду."}`);
+    } else if (id === to){
+      S.selected = null;
+      run();
+    } else if (id === from){
+      S.selected = null;
+      updateUI();
+      setFeedback("", TASKS[S.phase].hint);
+    } else {
+      setFeedback("error", `Не та посудина. ${TASKS[S.phase].hint}`);
+    }
+  }
+
+  /* ---------- лупа ---------- */
+
+  function renderLens(){
+    const p = S.phase, el = $("lensG");
+    const isT = ["read-t1","read-t2","read-t"].includes(p);
+    const isV = ["read-v1","read-v"].includes(p);
+    el.classList.toggle("hidden", !(isT || isV));
+    if (!isT && !isV) return;
+    const val = p === "read-t1" ? S.t1 : p === "read-t2" ? S.t2 : p === "read-t" ? S.tRead
+              : p === "read-v1" ? S.V1 : S.V1 + S.V2;
+    const div = 1;                      /* ціна поділки */
+    const lo = Math.floor(val/10)*10 - 10, hi = Math.min(lo + 30, 100);
+    const base = 262;
+    const y = v => base - (v - lo)*7.4;
+    let out = `<rect width="148" height="292" rx="14" fill="#eef8fc" stroke="#5fd7f5" stroke-width="2"/>`
+            + `<text x="74" y="19" text-anchor="middle" font-size="11" font-weight="700" fill="#2b5060" font-family="Inter,sans-serif">${isT ? "°C" : "мл"}</text>`;
+    out += isT
+      ? `<rect x="38" y="${y(val)}" width="12" height="${280 - y(val)}" fill="#e94f33"/><rect x="36" y="30" width="16" height="250" rx="6" fill="none" stroke="#7f9fac"/>`
+      : `<rect x="16" y="${y(val)}" width="62" height="${280 - y(val)}" fill="#79c9e6" opacity=".75"/><path d="M 16 30 V 280 M 78 30 V 280" stroke="#7f9fac" fill="none"/>`;
+    for (let v = lo; v <= hi; v += div){
+      const major = v % 10 === 0, mid = v % 5 === 0;
+      const x = isT ? 58 : 46;
+      out += `<line x1="${x}" x2="${x + (major ? 32 : mid ? 24 : 16)}" y1="${y(v)}" y2="${y(v)}" stroke="#16303d" stroke-width="${major ? 1.8 : 1}"/>`;
+      if (mid) out += `<text x="${x+38}" y="${y(v)+4}" font-size="12" font-weight="700" fill="#16303d" font-family="Inter,sans-serif">${v}</text>`;
+    }
+    el.innerHTML = out;
+  }
+
+  function setFeedback(kind, text){
+    const el = $("feedback");
+    el.className = "feedback" + (kind ? " " + kind : "");
+    el.textContent = text;
+  }
+
+  function setStatus(kind, text){
+    $("statusChip").className = "status " + kind;
+    $("statusText").textContent = text;
+  }
+
+  function cell(id, txt){
+    const el = $(id);
+    el.textContent = txt;
+    el.classList.toggle("na", txt === "—");
+  }
+
+  function renderTable(){
+    const m = S.meas;
+    cell("cellV1", m.V1 == null ? "—" : String(m.V1));
+    cell("cellT1", m.t1 == null ? "—" : String(m.t1));
+    cell("cellM1", m.V1 == null ? "—" : fmtComma(m.V1/1000, 3));
+    cell("cellT2", m.t2 == null ? "—" : String(m.t2));
+    cell("cellV", m.V == null ? "—" : String(m.V));
+    cell("cellT", m.t == null ? "—" : fmtComma(m.t, Number.isInteger(m.t) ? 0 : 1));
+    let v2 = null;
+    if (m.V != null && m.V1 != null && m.V > m.V1) v2 = m.V - m.V1;
+    cell("cellV2", v2 == null ? "—" : String(v2));
+    cell("cellM2", v2 == null ? "—" : fmtComma(v2/1000, 3));
+    cell("cellQ1", m.q1 == null ? "—" : fmtInt(m.q1));
+    cell("cellQ2", m.q2 == null ? "—" : fmtInt(m.q2));
+  }
+
+  function updateUI(){
+    const step = activeStep();
+    document.querySelectorAll(".steps li").forEach(li => {
+      const s = Number(li.dataset.step);
+      li.classList.toggle("active", s === step && S.phase !== "done");
+      li.classList.toggle("done", s < step || S.phase === "done");
+    });
+    $("stepTag").textContent = `крок ${step} з 8`;
+
+    const st = STATUS[S.phase] || ["ready","Зачекайте…"];
+    setStatus(S.busy ? "busy" : st[0], S.busy ? (S.busyText || "Зачекайте…") : st[1]);
+
+    const isInput = !!INPUT_PHASES[S.phase];
+    const isQ = S.phase === "compute";
+    const info = isInput ? INPUT_PHASES[S.phase] : (TASKS[S.phase] || TASKS["done"]);
+
+    $("taskLabel").textContent = info.label;
+    $("mainUnit").textContent = isInput ? info.unit : "—";
+    $("taskHint").textContent = info.hint;
+
+    const inp = $("mainInput");
+    inp.disabled = !isInput;
+    $("mainBtn").disabled = !isInput;
+    $("mainBox").classList.toggle("locked", !isInput);
+    $("mainBox").classList.toggle("awaiting", isInput && !S.busy);
+    $("mainInput").placeholder = isInput ? "—" : "·";
+
+    $("computeCard").classList.toggle("hidden", !(isQ || S.phase === "done"));
+    const qOn = isQ;
+    $("q1Input").disabled = !qOn;
+    $("q2Input").disabled = !qOn;
+    $("qBtn").disabled = !qOn;
+    $("q1Box").classList.toggle("locked", !qOn);
+    $("q1Box").classList.toggle("awaiting", qOn && !S.busy);
+    $("q2Box").classList.toggle("locked", !qOn);
+    $("q2Box").classList.toggle("awaiting", qOn && !S.busy);
+    $("resultCard").classList.toggle("hidden", S.phase !== "done");
+
+    const a = S.busy ? null : ACTIONS[S.phase];
+    const next = a ? (S.selected ? a[1] : a[0]) : null;
+    OBJECTS.forEach(id => {
+      $(id).classList.toggle("act", id === next);
+      $(id).classList.toggle("selected", !S.busy && id === S.selected);
+    });
+    /* термометр у посудині не перехоплює кліки по ній */
+    $("thermoG").style.pointerEvents =
+      (S.thermoP.x !== TP.stand.x && !(a && a[0] === "thermoG" && !S.selected)) ? "none" : "";
+    renderLens();
+
+    $("doneCount").textContent = String(S.done);
+    renderTable();
+  }
+
+  /* ---------- сценарій ---------- */
+
+  function busyOn(text){
+    S.busy = true;
+    S.busyText = text;
+    updateUI();
+    setFeedback("", text);
+  }
+  function busyOff(){
+    S.busy = false;
+    S.busyText = "";
+  }
+
+  function bringToFront(el){ if (el && el.parentNode) el.parentNode.appendChild(el); }
+  function waterTilt(id, deg){
+    const el = $(id);
+    if (el) el.setAttribute("transform", Math.abs(deg) < .01 ? "" : `rotate(${deg.toFixed(2)} 0 0)`);
+  }
+  function focusInputSoft(){
+    const inp = $("mainInput");
+    if (!inp || inp.disabled) return;
+    try { inp.focus({ preventScroll: false }); if (inp.select) inp.select(); } catch(e) { try{ inp.focus(); } catch(_){} }
+  }
+
+  async function pourColdIntoCylinder(){
+    if (S.busy || S.phase !== "cold-pour") return;
+    busyOn("Наливаємо холодну воду в мірний циліндр…");
+    const g = $("coldGlass");
+    const LIFT = { x: 338, y: 250, a: -55 };
+    try {
+      bringToFront(g);
+      let ok = await tween(650, e => {
+        setXf(g, lerp(64, LIFT.x, e), lerp(468, LIFT.y, e), LIFT.a*e);
+        waterTilt("coldWaterG", -LIFT.a*e);
+      });
+      if (!ok) return;
+      const LIP = rp(LIFT.x, LIFT.y, LIFT.a, -25, -74);
+      showStream({ x: LIP.x, y: LIP.y + 2 }, { x: 292, y: 252 }, false);
+      ok = await tween(1200, e => {
+        S.cylV = S.V1*e;
+        const ys = lerp(-64, -56, e);
+        $("coldWater").setAttribute("y", ys.toFixed(1));
+        $("coldSurface").setAttribute("cy", ys.toFixed(1));
+        $("coldSurface").setAttribute("opacity", "0");
+        setLevels();
+      });
+      hideStream();
+      if (!ok) return;
+      await tween(650, e => {
+        setXf(g, lerp(LIFT.x, 64, e), lerp(LIFT.y, 468, e), LIFT.a*(1-e));
+        waterTilt("coldWaterG", -LIFT.a*(1-e));
+      });
+      S.cylV = S.V1;
+      setLevels();
+      $("coldWater").setAttribute("y", "-56");
+      $("coldSurface").setAttribute("cy", "-56");
+      $("coldSurface").setAttribute("opacity", ".75");
+      S.phase = "read-v1";
+      setFeedback("", "Холодна вода в циліндрі. Прочитайте об'єм V₁ за шкалою та введіть його в поле.");
+    } finally {
+      hideStream();
+      busyOff();
+      updateUI();
+      if (S.phase === "read-v1") focusInputSoft();
+    }
+  }
+
+  async function pourHotIntoCal(){
+    if (S.busy || S.phase !== "hot-pour") return;
+    busyOn("Наливаємо гарячу воду в калориметр…");
+    const g = $("hotGlass");
+    const LIFT = { x: 610, y: 330, a: -52 };
+    try {
+      bringToFront(g);
+      let ok = await tween(650, e => {
+        setXf(g, lerp(140, LIFT.x, e), lerp(468, LIFT.y, e), LIFT.a*e);
+        waterTilt("hotWaterG", -LIFT.a*e);
+      });
+      if (!ok) return;
+      const LIP = rp(LIFT.x, LIFT.y, LIFT.a, -25, -74);
+      showStream({ x: LIP.x, y: LIP.y + 2 }, { x: 556, y: 344 }, true);
+      ok = await tween(1150, e => {
+        S.calV = S.V2*e;
+        S.calHot = S.V2*e;
+        const ys = lerp(-60, -52, e);
+        $("hotWater").setAttribute("y", ys.toFixed(1));
+        $("hotSurface").setAttribute("cy", ys.toFixed(1));
+        $("hotSurface").setAttribute("opacity", "0");
+        setLevels();
+      });
+      hideStream();
+      if (!ok) return;
+      await tween(650, e => {
+        setXf(g, lerp(LIFT.x, 140, e), lerp(LIFT.y, 468, e), LIFT.a*(1-e));
+        waterTilt("hotWaterG", -LIFT.a*(1-e));
+      });
+      S.calV = S.V2;
+      S.calHot = S.V2;
+      setLevels();
+      $("hotWater").setAttribute("y", "-52");
+      $("hotSurface").setAttribute("cy", "-52");
+      $("hotSurface").setAttribute("opacity", ".8");
+      S.phase = "insert-t2";
+      setFeedback("", "Гаряча вода в калориметрі (приблизно третина посудини). Клацніть по термометру, щоб переставити його з циліндра в калориметр.");
+    } finally {
+      hideStream();
+      busyOff();
+      updateUI();
+    }
+  }
+
+  async function moveThermoTo(where){
+    if (S.busy) return;
+    if (where === "cyl" && S.phase !== "insert-t1") return;
+    if (where === "cal" && S.phase !== "insert-t2") return;
+    busyOn(where === "cyl" ? "Опускаємо термометр у холодну воду…" : "Переставляємо термометр у калориметр…");
+    const from = { ...S.thermoP }, to = TP[where];
+    try {
+      let ok = await tween(650, e => setXf($("thermoG"), lerp(from.x,to.x,e), lerp(from.y,to.y,e) - Math.sin(Math.PI*e)*30));
+      if (!ok) return;
+      S.thermoP = { ...to };
+      const targetT = where === "cyl" ? S.t1 : S.t2;
+      const startT = S.mercury;
+      ok = await tween(650, e => setMercury(lerp(startT, targetT, e)));
+      if (!ok) return;
+      setMercury(targetT);
+      S.phase = where === "cyl" ? "read-t1" : "read-t2";
+      setFeedback("", where === "cyl"
+        ? "Термометр у холодній воді. Прочитайте температуру t₁ і введіть її."
+        : "Термометр у гарячій воді. Прочитайте температуру t₂ і введіть її.");
+    } finally {
+      busyOff();
+      updateUI();
+      if (S.phase === "read-t1" || S.phase === "read-t2") focusInputSoft();
+    }
+  }
+
+  async function pourMixIntoCal(){
+    if (S.busy || S.phase !== "mix-pour") return;
+    busyOn("Зливаємо холодну воду в калориметр…");
+    const g = $("cylG");
+    const LIFT = { x: 352, y: 430, a: 54 };
+    try {
+      bringToFront(g);
+      let ok = await tween(700, e => {
+        setXf(g, lerp(290, LIFT.x, e), lerp(456, LIFT.y, e), LIFT.a*e);
+        waterTilt("cylWaterG", -LIFT.a*e);
+      });
+      if (!ok) return;
+      const LIP = rp(LIFT.x, LIFT.y, LIFT.a, 0, -212);
+      showStream({ x: LIP.x, y: LIP.y + 4 }, { x: 556, y: 352 }, false);
+      ok = await tween(1150, e => {
+        S.cylV = S.V1*(1-e);
+        S.calV = S.V2 + S.V1*e;
+        S.mercury = lerp(S.t2, S.tExact + 3.2, Math.min(1, e*1.1));
+        setMercury(S.mercury);
+        setLevels();
+      });
+      hideStream();
+      if (!ok) return;
+      await tween(700, e => {
+        setXf(g, lerp(LIFT.x, 290, e), lerp(LIFT.y, 456, e), LIFT.a*(1-e));
+        waterTilt("cylWaterG", -LIFT.a*(1-e));
+      });
+      S.cylV = 0; S.calV = S.V1 + S.V2; S.calHot = S.V2;
+      setLevels();
+      setMercury(S.tExact + 3.2);
+      S.phase = "stir";
+      setFeedback("", "Холодна вода в калориметрі. Клацніть по мішалці й перемішайте суміш.");
+    } finally {
+      hideStream();
+      busyOff();
+      updateUI();
+    }
+  }
+
+  async function doStir(){
+    if (S.busy || S.phase !== "stir") return;
+    busyOn("Перемішуємо суміш…");
+    const startT = S.mercury, endT = S.tExact;
+    try {
+      const ok = await tween(1750, e => {
+        setXf($("stirG"), 586, 300, Math.sin(e*Math.PI*9)*9);
+        setMercury(lerp(startT, endT, Math.min(1, e*1.12)));
+        drawSwirl(e);
+      });
+      if (!ok) return;
+      setMercury(S.tExact);
+      S.phase = "read-t";
+      setFeedback("", "Покази термометра перестали змінюватися — це температура суміші t. Введіть її.");
+    } finally {
+      setXf($("stirG"), 586, 300, 0);
+      clearSwirl();
+      busyOff();
+      updateUI();
+      if (S.phase === "read-t") focusInputSoft();
+    }
+  }
+
+  async function pourOutToCylinder(){
+    if (S.busy || S.phase !== "out-pour") return;
+    busyOn("Переливаємо суміш у мірний циліндр…");
+    const th = $("thermoG"), st = $("stirG"), cal = $("calG");
+    const LIFT = { x: 396, y: 262, a: -55 };
+    try {
+      const ok1 = (await Promise.all([
+        tween(560, e => setXf(th, lerp(538,430,e), lerp(428,444,e) - Math.sin(Math.PI*e)*18)),
+        tween(560, e => setXf(st, lerp(586,760,e), lerp(300,468,e), 90*e))
+      ])).every(Boolean);
+      if (!ok1) return;
+      S.thermoP = { ...TP.stand };
+      tween(700, e => setMercury(lerp(S.mercury, 24, e)));
+      bringToFront(cal);
+      let ok = await tween(700, e => {
+        setXf(cal, lerp(560, LIFT.x, e), lerp(456, LIFT.y, e), LIFT.a*e);
+        waterTilt("calWaterG", -LIFT.a*e);
+      });
+      if (!ok) return;
+      const LIP = rp(LIFT.x, LIFT.y, LIFT.a, -52, -122);
+      showStream({ x: LIP.x, y: LIP.y + 4 }, { x: 292, y: 262 }, true);
+      const startCal = S.calV, totalV = S.V1 + S.V2;
+      ok = await tween(1200, e => {
+        S.calV = startCal*(1-e);
+        S.cylV = totalV*e;
+        S.cylHot = S.V2*e;
+        setLevels();
+      });
+      hideStream();
+      if (!ok) return;
+      await tween(700, e => {
+        setXf(cal, lerp(LIFT.x, 560, e), lerp(LIFT.y, 456, e), LIFT.a*(1-e));
+        waterTilt("calWaterG", -LIFT.a*(1-e));
+      });
+      S.calV = 0; S.calHot = 0; S.cylV = totalV; S.cylHot = S.V2;
+      setLevels();
+      S.phase = "read-v";
+      setFeedback("", "Суміш у мірному циліндрі. Прочитайте загальний об'єм V і введіть його.");
+    } finally {
+      hideStream();
+      busyOff();
+      updateUI();
+      if (S.phase === "read-v") focusInputSoft();
+    }
+  }
+
+  /* ---------- перевірка вимірювань ---------- */
+
+  const HINTS = {
+    V1: "Знайдіть на лупі найближче число під рівнем води й порахуйте поділки по 1 мл.",
+    t1: "Знайдіть на лупі найближче число під кінцем стовпчика й порахуйте поділки по 1 °C.",
+    t2: "Знайдіть на лупі найближче число під кінцем стовпчика й порахуйте поділки по 1 °C.",
+    t: "Знайдіть на лупі найближче число під кінцем стовпчика й порахуйте поділки по 1 °C.",
+    V: "Знайдіть на лупі найближче число під рівнем суміші й порахуйте поділки по 1 мл."
+  };
+
+  function checkMain(){
+    if (S.busy) return;
+    const v = parseNum($("mainInput").value);
+    if (!Number.isFinite(v)){
+      setFeedback("error", "Введіть число — результат вимірювання.");
+      $("mainInput").focus({preventScroll:true});
+      return;
+    }
+    const p = S.phase;
+    let key = null, target = 0, tol = 0;
+    if (p === "read-v1"){ key = "V1"; target = S.V1; tol = 1; }
+    else if (p === "read-t1"){ key = "t1"; target = S.t1; tol = 1; }
+    else if (p === "read-t2"){ key = "t2"; target = S.t2; tol = 1; }
+    else if (p === "read-t"){ key = "t"; target = S.tRead; tol = 1; }
+    else if (p === "read-v"){ key = "V"; target = S.V1 + S.V2; tol = 1; }
+    if (!key) return;
+
+    S.tries[key]++;
+    if (Math.abs(v - target) > tol){
+      let msg = "Неправильно. " + HINTS[key];
+      if (S.tries[key] >= 2){
+        const shown = String(Math.round(target));
+        msg += ` Підказка: правильне значення — ${shown}.`;
+      }
+      setFeedback("error", msg);
+      $("mainInput").select();
+      return;
+    }
+
+    S.meas[key] = v;
+    $("mainInput").value = "";
+    renderTable();
+
+    if (key === "V1"){
+      S.phase = "insert-t1";
+      updateUI();
+      setFeedback("success", `V₁ = ${v} мл — правильно. Помістіть термометр у мірний циліндр.`);
+    } else if (key === "t1"){
+      S.phase = "hot-pour";
+      updateUI();
+      setFeedback("success", `t₁ = ${v} °C — правильно. Налийте гарячу воду в калориметр (приблизно ⅓ посудини).`);
+    } else if (key === "t2"){
+      S.phase = "mix-pour";
+      updateUI();
+      setFeedback("success", `t₂ = ${v} °C — правильно. Долийте в калориметр холодну воду з мірного циліндра.`);
+    } else if (key === "t"){
+      S.phase = "out-pour";
+      updateUI();
+      setFeedback("success", `t = ${v} °C — правильно. Перелийте суміш із калориметра в мірний циліндр.`);
+    } else if (key === "V"){
+      S.phase = "compute";
+      updateUI();
+      setFeedback("success", `V = ${v} мл — правильно. Тепер обчисліть Q₁ і Q₂ та введіть їх у полях нижче.`);
+      $("q1Input").focus();
+    }
+  }
+
+  function checkQ(){
+    if (S.phase !== "compute" || S.busy) return;
+    const q1 = parseNum($("q1Input").value);
+    const q2 = parseNum($("q2Input").value);
+    if (!Number.isFinite(q1) || !Number.isFinite(q2)){
+      setFeedback("error", "Введіть обидва значення — Q₁ і Q₂ у джоулях.");
+      (!Number.isFinite(q1) ? $("q1Input") : $("q2Input")).focus();
+      return;
+    }
+    const m = S.meas;
+    const V2s = m.V - m.V1;
+    if (V2s <= 0){
+      setFeedback("error", "Перевірте об'єми: V має бути більшим за V₁.");
+      return;
+    }
+    const m1 = m.V1/1000, m2 = V2s/1000;
+    const e1 = C_W * m1 * (m.t - m.t1);
+    const e2 = C_W * m2 * (m.t2 - m.t);
+    const t1ok = Math.abs(q1 - e1) <= Math.max(150, e1*0.08);
+    const t2ok = Math.abs(q2 - e2) <= Math.max(150, e2*0.08);
+
+    if (t1ok && t2ok){
+      S.meas.q1 = q1;
+      S.meas.q2 = q2;
+      S.done++;
+      S.phase = "done";
+      renderTable();
+      updateUI();
+      setFeedback("success", "Q₁ і Q₂ обчислено правильно. Порівняйте їх у висновку.");
+      const ratio = q1/q2;
+      $("resultText").textContent =
+        `Q₁ = ${fmtInt(q1)} Дж — кількість теплоти, яку одержала холодна вода; ` +
+        `Q₂ = ${fmtInt(q2)} Дж — кількість теплоти, яку віддала гаряча вода. ` +
+        `Ці значення майже однакові, отже, у калориметрі виконується тепловий баланс.`;
+      $("resultRatio").textContent =
+        `Q₁ / Q₂ = ${ratio.toFixed(2).replace(".", ",")}. ` +
+        `Невелика розбіжність пояснюється нагріванням калориметра, мішалки й термометра та втратами теплоти в довкілля.`;
+      $("resultCard").classList.remove("hidden");
+      return;
+    }
+
+    S.tries.Q++;
+    let msg = "Неправильно. ";
+    if (!t1ok && t2ok) msg += "Перевірте Q₁ = c·m₁·(t − t₁): маса m₁ = V₁/1000 кг.";
+    else if (t1ok && !t2ok) msg += "Перевірте Q₂ = c·m₂·(t₂ − t): маса m₂ = V₂/1000 кг, а V₂ = V − V₁.";
+    else msg += "Перевірте обидва розрахунки: Q₁ = c·m₁·(t − t₁), Q₂ = c·m₂·(t₂ − t).";
+    if (S.tries.Q >= 2){
+      msg += ` Підказка: Q₁ ≈ ${fmtInt(e1)} Дж, Q₂ ≈ ${fmtInt(e2)} Дж.`;
+    }
+    setFeedback("error", msg);
+  }
+
+  /* ---------- запуск і скидання ---------- */
+
+  function startRun(){
+    animToken++;
+    busyOff();
+    const r = makeRun();
+    S.V1 = r.V1; S.t1 = r.t1; S.V2 = r.V2; S.t2 = r.t2;
+    S.tExact = r.tExact; S.tRead = r.tRead;
+    S.phase = "cold-pour";
+    S.selected = null;
+    $("stirG").style.opacity = "";
+    S.cylV = 0; S.calV = 0; S.cylHot = 0; S.calHot = 0;
+    S.meas = { V1:null, t1:null, t2:null, t:null, V:null };
+    S.tries = { V1:0, t1:0, t2:0, t:0, V:0, Q:0 };
+    S.thermoP = { ...TP.stand };
+
+    setXf($("thermoG"), TP.stand.x, TP.stand.y, 0);
+    setXf($("coldGlass"), HOME.cold.x, HOME.cold.y, 0);
+    setXf($("hotGlass"), HOME.hot.x, HOME.hot.y, 0);
+    setXf($("cylG"), HOME.cyl.x, HOME.cyl.y, 0);
+    setXf($("calG"), HOME.cal.x, HOME.cal.y, 0);
+    setXf($("stirG"), HOME.stir.x, HOME.stir.y, 0);
+    hideStream();
+    clearSwirl();
+    $("coldWater").setAttribute("y", "-64"); $("coldSurface").setAttribute("cy", "-64");
+    $("hotWater").setAttribute("y", "-60"); $("hotSurface").setAttribute("cy", "-60");
+    setMercury(20);
+    setLevels();
+
+    $("mainInput").value = "";
+    $("q1Input").value = "";
+    $("q2Input").value = "";
+    $("resultCard").classList.add("hidden");
+    updateUI();
+    renderTable();
+    setFeedback("", "Перелийте холодну воду зі склянки в мірний циліндр.");
+  }
+
+  /* ---------- події ---------- */
+
+  const clickAct = (el, fn) => {
+    el.addEventListener("click", fn);
+    el.addEventListener("keydown", e => {
+      if (e.key === "Enter" || e.key === " "){ e.preventDefault(); fn(); }
+    });
+  };
+
+  OBJECTS.forEach(id => clickAct($(id), () => clickObject(id)));
+
+  $("mainBtn").addEventListener("click", checkMain);
+  $("mainInput").addEventListener("keydown", e => {
+    if (e.key === "Enter"){ e.preventDefault(); checkMain(); }
+  });
+  $("qBtn").addEventListener("click", checkQ);
+  [$("q1Input"), $("q2Input")].forEach(inp => {
+    inp.addEventListener("keydown", e => {
+      if (e.key === "Enter"){ e.preventDefault(); checkQ(); }
+    });
+  });
+  $("resetBtn").addEventListener("click", () => { S.done = 0; startRun(); });
+  $("newRunBtn").addEventListener("click", startRun);
+
+  document.querySelectorAll("input[type=text]").forEach(inp => {
+    inp.addEventListener("input", e => {
+      const clean = e.target.value.replace(/[^\d.,]/g, "").replace(/([.,].*)[.,]/g, "$1");
+      if (clean !== e.target.value) e.target.value = clean;
+    });
+  });
+
+  buildCylTicks();
+  buildThermoTicks();
+  startRun();
+})();
+</script>
+</body>
+</html>

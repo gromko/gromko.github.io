@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Віртуальні лабораторні роботи — Фізика, 7–9 класи</title>
+<style>
+  :root{
+    --bg0:#061016; --bg1:#0a1820;
+    --brd:rgba(255,255,255,.09);
+    --text:#e9f2f6; --muted:#92a8b4;
+    --cyan:#5fd7f5; --cyan2:#a9edff;
+    --green:#7fe3b0;
+    --shadow:0 24px 60px rgba(0,0,0,.5);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    min-height:100vh; color:var(--text);
+    font-family:"Inter","Segoe UI",Roboto,system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+    background:
+      radial-gradient(1100px 620px at 14% -14%, #173441 0%, transparent 60%),
+      radial-gradient(950px 620px at 104% 2%, #102a38 0%, transparent 58%),
+      linear-gradient(180deg,var(--bg1),var(--bg0) 62%);
+    background-attachment:fixed;
+  }
+  .wrap{max-width:1240px;margin:0 auto;padding:30px 22px 46px}
+
+  header.top{margin-bottom:22px}
+  .eyebrow{display:flex;align-items:center;gap:9px;font-size:10.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--cyan);font-weight:650}
+  .eyebrow::before{content:"";width:24px;height:1px;background:linear-gradient(90deg,transparent,var(--cyan))}
+  h1{font-size:clamp(26px,3vw,38px);line-height:1.12;letter-spacing:-.02em;margin:10px 0 9px;font-weight:760}
+  h1 em{font-style:normal;color:var(--cyan2)}
+  .sub{margin:0;max-width:720px;font-size:13.5px;line-height:1.65;color:var(--muted)}
+
+  .toolbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:20px 0 16px}
+  .search{
+    flex:1;min-width:min(320px,100%);display:flex;align-items:center;gap:10px;
+    border:1px solid rgba(95,215,245,.24);background:rgba(4,26,34,.55);
+    border-radius:13px;padding:11px 15px;transition:border-color .2s ease,box-shadow .2s ease;
+  }
+  .search:focus-within{border-color:rgba(95,215,245,.7);box-shadow:0 0 0 3px rgba(95,215,245,.12)}
+  .search svg{flex:0 0 auto;color:#7f9fac}
+  .search input{width:100%;min-width:0;border:0;background:transparent;color:#eafbff;font:inherit;font-size:14px;outline:none}
+  .search input::placeholder{color:#4f6d7a}
+  .count{font-size:11.5px;color:#9db2bd;border:1px solid var(--brd);background:rgba(255,255,255,.04);border-radius:11px;padding:10px 14px;white-space:nowrap}
+  .count b{color:#eafbff;font-weight:700;font-variant-numeric:tabular-nums}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(262px,1fr));gap:14px}
+  .card{
+    display:flex;flex-direction:column;gap:11px;text-decoration:none;color:inherit;
+    border:1px solid var(--brd);border-radius:18px;padding:18px 18px 15px;
+    background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.022));
+    box-shadow:0 16px 34px rgba(0,0,0,.28);
+    transition:transform .16s ease,background .16s ease,border-color .16s ease,box-shadow .16s ease;
+  }
+  .card:hover,.card:focus-visible{
+    background:linear-gradient(180deg,rgba(95,215,245,.1),rgba(255,255,255,.03));
+    border-color:rgba(95,215,245,.45);transform:translateY(-3px);
+    box-shadow:0 22px 42px rgba(0,0,0,.38),0 0 0 3px rgba(95,215,245,.08);
+    outline:none;
+  }
+  .card:active{transform:translateY(-1px) scale(.995)}
+  .card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+  .icon{
+    width:46px;height:46px;flex:0 0 auto;display:grid;place-items:center;border-radius:13px;color:var(--cyan);
+    border:1px solid rgba(95,215,245,.26);background:rgba(95,215,245,.08);
+  }
+  .card:hover .icon{color:var(--cyan2);border-color:rgba(95,215,245,.5)}
+  .tag{font-size:9.5px;letter-spacing:.09em;text-transform:uppercase;color:#7fa3b3;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);border-radius:999px;padding:4px 9px;white-space:nowrap}
+  .card h2{margin:0;font-size:16px;line-height:1.3;font-weight:700;color:#eef7fb}
+  .card p{margin:0;font-size:12.5px;line-height:1.55;color:#93a8b4;flex:1}
+  .open{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:650;color:var(--cyan)}
+  .open svg{transition:transform .16s ease}
+  .card:hover .open svg{transform:translateX(3px)}
+
+  .empty{
+    display:none;border:1px dashed rgba(255,255,255,.16);border-radius:18px;padding:34px 20px;
+    text-align:center;color:var(--muted);font-size:13.5px;line-height:1.6;
+  }
+  .empty.show{display:block}
+  .empty b{color:#e3f3f9}
+  .footer-note{font-size:11px;line-height:1.6;color:#5f7682;margin:22px 0 0}
+  ::selection{background:rgba(95,215,245,.28)}
+
+  @media (max-width:640px){
+    .wrap{padding:20px 14px 34px}
+    .grid{grid-template-columns:1fr}
+    .count{width:100%}
+  }
+
+  .hidden{display:none!important}
+  .view-toggle{display:flex;gap:6px;background:rgba(4,26,34,.55);border:1px solid rgba(95,215,245,.24);border-radius:13px;padding:5px}
+  .view-btn{appearance:none;border:0;background:transparent;color:#9db2bd;font:inherit;font-size:12.5px;font-weight:650;padding:8px 16px;border-radius:9px;cursor:pointer}
+  .view-btn.active{background:rgba(95,215,245,.18);color:#eafbff;box-shadow:inset 0 0 0 1px rgba(95,215,245,.45)}
+  .grade-chips{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 20px}
+  .grade-chip{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:138px;padding:13px 16px;border-radius:15px;border:1px solid rgba(255,255,255,.09);background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.022));color:var(--muted);font:inherit;cursor:pointer;text-align:left}
+  .grade-chip b{font-size:16px;font-weight:750;color:#eef7fb}
+  .grade-chip span{font-size:11px}
+  .grade-chip:hover{border-color:rgba(95,215,245,.45)}
+  .grade-chip.active{border-color:rgba(95,215,245,.65);background:rgba(95,215,245,.12)}
+  .grade-chip.active span{color:var(--cyan2)}
+  .grade-section{margin-bottom:28px}
+  .grade-section>h2{display:flex;align-items:baseline;gap:12px;font-size:20px;font-weight:760;margin:0 0 12px;color:#eef7fb}
+  .grade-section>h2 span{font-size:12px;font-weight:600;color:var(--muted)}
+  .lab-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+  .lab-item a{display:flex;align-items:center;gap:13px;text-decoration:none;color:inherit;border:1px solid rgba(255,255,255,.09);border-radius:13px;padding:11px 15px;background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.02))}
+  .lab-item a:hover,.lab-item a:focus-visible{border-color:rgba(95,215,245,.45);background:rgba(95,215,245,.08);outline:none}
+  .li-num{flex:0 0 auto;width:30px;height:30px;display:grid;place-items:center;border-radius:50%;background:rgba(95,215,245,.13);color:var(--cyan);font-size:13px;font-weight:700;border:1px solid rgba(95,215,245,.3)}
+  .li-title{font-size:14.5px;font-weight:650;color:#eef7fb}
+  .li-tag{margin-left:auto;flex:0 0 auto;font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:#7fa3b3}
+  @media (max-width:640px){.grade-chip{min-width:calc(50% - 5px)}.li-tag{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="eyebrow">Фізика · віртуальні лабораторні роботи</div>
+    <h1>Лабораторні роботи <em>онлайн</em></h1>
+    <p class="sub">Оберіть потрібну роботу за класом: плиткою або списком. Кожен симулятор відкриється в новій вкладці.</p>
+  </header>
+
+  <div class="toolbar">
+    <label class="search">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-3.6-3.6"/></svg>
+      <input id="searchInput" type="search" autocomplete="off" placeholder="Пошук роботи, наприклад: терези, калориметр, лінза…" aria-label="Пошук лабораторної роботи">
+    </label>
+    <div class="view-toggle" role="group" aria-label="Вигляд каталогу">
+      <button class="view-btn active" id="viewTilesBtn" type="button">Плитки</button>
+      <button class="view-btn" id="viewListBtn" type="button">Список</button>
+    </div>
+    <span class="count">Показано робіт: <b id="shownCount">28</b> з 28</span>
+  </div>
+
+  <nav class="grade-chips" aria-label="Клас">
+    <button class="grade-chip active" type="button" data-grade="all"><b>Усі класи</b><span>28 робіт</span></button>
+    <button class="grade-chip" type="button" data-grade="7"><b>7 клас</b><span>13 робіт</span></button>
+    <button class="grade-chip" type="button" data-grade="8"><b>8 клас</b><span>8 робіт</span></button>
+    <button class="grade-chip" type="button" data-grade="9"><b>9 клас</b><span>7 робіт</span></button>
+  </nav>
+
+  <div id="tilesView">
+    <main class="grid" id="grid">
+<a class="card" data-grade="7" href="vl7/small-bodies/index.html" target="_blank" rel="noopener" data-text="вимірювання розмірів малих тіл спосіб рядів пшоно горох дріт олівець">
+      <span class="card-top">
+        <span class="icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="2.5" y="9" width="19" height="6" rx="1"/><path d="M6 9v3M10 9v3M14 9v3M18 9v3"/></svg></span>
+        <span class="tag">7 клас · Вимірювання</span>
+      </span>
+      <h2>Вимірювання розмірів малих тіл</h2>
+      <p>Ряд зерен пшона й горошин та витки дроту на олівці: виміряйте діаметр малих тіл способом рядів.</p>
+      <span class="open">Відкрити симулятор <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span>
+    </a>
+<a class="card" data-grade="7" href="vl7/volume-cylinder/index.html" target="_blank" rel="noopener" data-text="вимірювання об'єму мірний циліндр мензурка рідина тіло">
+      <span class="card-top">
+        <span class="icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M8 3h8M9 3v5.2L5.8 19a2 2 0 0 0 1.8 3h8.8a2 2 0 0 0 1.8-3L15 8.2V3"/><path d="M7.6 14h8.8M8.8 17.5h6.4"/></svg></span>
+        <span class="tag">7 клас · Вимірювання</span>
+      </span>
+      <h2>Вимірювання об'єму мірним циліндром</h2>
+      <p>Визначте об'єм рідини та твердого тіла за шкалою мірного циліндра.</p>
+      <span class="open">Відкрити симулятор <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span>
+    </a>
+<a class="card" data-grade="7" href="vl7/balance-weight/index.html" target="_blank" rel="noopener" data-text="терези зважування маса тіла важки">
+      <span class="card-top">
+        <span class="icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v3M5 7h14M12 7v13M8 20h8"/><path d="M5 7 2.8 12a2.6 2.6 0 0 0 4.4 0L5 7ZM19 7l-2.2 5a2.6 2.6 0 0 0 4.4 0L19 7Z"/></svg></span>
+        <span class="tag">7 клас · Вимірювання</span>
+      </span>
+      <h2>Терези: вимірювання маси тіл</h2>
+      <p>Зважте тіла на лабораторних терезах, дібравши різнокаліберні важки.</p>
+      <span class="open">Відкрити симулятор <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span>
+    </a>
+<a class="card" data-grade="7" href="vl7/density-body/index.html" target="_blank" rel="noopener" data-text="визначення густини твердого тіла маса об'єм речовина таблиця">
+      <span class="card-top">
+        <span class="icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 3 20 7v10l-8 4-8-4V7l8-4Z"/><path d="M4 7l8 4 8-4M12 11v10"/></svg></span>
+        <span class="tag">7 клас · Вимірювання</span>
+      </span>
+      <h2>Визначення густини твердого тіла</h2>
+      <p>Виміряйте масу та об'єм тіла, обчисліть густину і визначте речовину за таблицею.</p>
+      <span class="open">Відкрити симулятор <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span>
+    </a>
+<a class="card" data-grade="7" href="vl7/vernier-caliper/index.html" target="_blank" rel="noopener" data-text="штангенциркуль ноній вимірювання розмірів точність циліндр кулька монета шайба">
+      <span class="card-top">
+        <span class="icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18M3 5v4h6V5M21 5v9h-6V5M9 9v3h6V9"/><path d="M6 12v3M12 12v3M18 12v3"/></svg></span>
+        <span class="tag">7 клас · Вимірювання</span>
+      </span>
+      <h2>Штангенциркуль</h2>
+      <p>Виміряйте зовнішні та внутрішні розміри тіл за основною шкалою й нонієм із точністю до 0,1 мм.</p>
+      <span class="open">Відкрити симулятор <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span>
+    </a>
+<a class="card" data-grade="7" href="vl7/pendulum/index.html" target="_blank" rel="noopener" data-text="дослідження коливань нитяного маятника період частота довжина нити нитка секундомір">
+      <span class="card-top">
+        <span class="icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 4h16"/><path d="M12 4 7.5 15"/><circle cx="7.5" cy="17.5" r="2.8"/></svg></span>
+        <span class="tag">7 клас · Механіка</span>
+      </span>
+      <h2>Дослідження коливань нитяного маятника</h2>
+      <p>Відхиліть маятник, запустіть коливання та виміряйте період, частоту й амплітуду.</p>
+      <span class="open">Відкрити симулятор <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span>
+    </a>
+<a class="card" data-grade="7" href="vl7/spring-constant/index.html" target="_blank" rel="noopener" data-text="визначення коефіцієнта пружності жорсткість гумова стрічка видовження тягарці штатив">
+      <span class="card-top">
+        <span class="icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3M9 6h6M9.5 9l5 2-5 2 5 2-5 2M12 17v2"/><rect x="8" y="19" width="8" height="3" rx="1"/></svg></span>
+        <span class="tag">7 клас · Механіка</span>
+      </span>
+      <h2>Визначення коефіцієнта пружності гумової стрічки</h2>
+      <p>Виміряйте видовження стрічки під дією тягарців і обчисліть її жорсткість.</p>
+      <span class="open">Відкрити симулятор <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span>
+    </a>
+<a class="card" data-grade="7" href="vl7/sliding-friction/index.html" target="_blank" rel="noopener" data-text="коефіцієнт тертя ковзання динамометр брусок сила тертя поверхня">
+      <span class="card-top">
+        <span class="icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19h18M6 19v-5h11v5"/><path d="M6 14 4 11M17 11h3M17 11l2-2.5"/><path d="M9 16.5h.01M13 16.5h.01"/></svg></span>
+        <span class="tag">7 клас · Механіка</span>
+      </span>
+      <h2>Визначення коефіцієнта тертя ковзання</h2>
+      <p>Тягнучи брусок динамометром, знайдіть силу тертя та коефіцієнт тертя μ.</p>
+      <span class="open">Відкрити симулятор <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span>
+    </a>
+<a class="card" data-grade="7" href="vl7/pressure-block/index.html" target="_blank" rel="noopener" data-text="вимірювання тиску твердого тіла на опору брусок площа грані сила">
+      <span class="card-top">
+        <span class="icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="8" width="14" height="7" rx="1"/><path d="M8 15v2M12 15v2M16 15v2M5 21h14"/></svg></span>
+        <span class="tag">7 клас · Тиск</span>
+      </span>
+      <h2>Вимірювання тиску твердого тіла на опору</h2>
+      <p>Покладіть брусок на різні грані, змініть вагу тягарцями та обчисліть тиск на опору.</p>
+      <span class="open">Відкрити симулятор <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span>
+    </a>
+<a class="card" data-grade="7" href="vl7/lever-equilibrium/index.html" target="_blank" rel="noopener" data-text="умова рівноваги важеля момент сили плече гачки тягарці штатив">
+      <span class="card-top">
+        <span class="icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h18M12 3v4"/><path d="M12 7 8 18h8L12 7Z"/><path d="M5 20h14"/></svg></span>
+        <span class="tag">7 клас · Прості механізми</span>
+      </span>
+      <h2>Умова рівноваги важеля</h2>
+      <p>Перевірте правило моментів, переміщуючи гачки з тягарцями вздовж лінійки важеля.</p>
+      <span class="open">Відкрити симулятор <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span>
+    </a>
+<a class="card" data-grade="7" href="vl7/incline-efficiency/index.html" target="_blank" rel="noopener" data-text="визначення ккд похилої площини дошка брусок динамометр корисна повна робота висота довжина">
+      <span class="card-top">
+        <span class="icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20 20 6v14H3Z"/><rect x="6.5" y="13" width="6" height="3.2" rx=".6" transform="rotate(-38 9.5 14.6)"/></svg></span>
+        <span class="tag">7 клас · Прості механізми</span>
+      </span>
+      <h2>Визначення ККД похилої площини</h2>
+      <p>Піднімайте брусок похилою дошкою, вимірюйте силу тяги та обчислюйте корисну й повну роботу.</p>
+      <span class="open">Відкрити симулятор <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span>
+    </a>
+<a class="card" data-grade="7" href="vl7/hydrostatic-weighing/index.html" target="_blank" rel="noopener" data-text="гідростатичне зважування тіла вага у воді архімедова сила об'єм витісненої води пружина">
+      <span class="card-top">
+        <span class="icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h8M9 3v4l-1 3M15 7h.01M12 10v3.5"/><path d="M7 21c1.7-1.4 3.3-1.4 5 0s3.3 1.4 5 0M7 17.5c1.7-1.4 3.3-1.4 5 0s3.3 1.4 5 0"/><rect x="10" y="13.5" width="4" height="3.6" rx=".7"/></svg></span>
+        <span class="tag">7 клас · Гідростатика</span>
+      </span>
+      <h2>Гідростатичне зважування тіла</h2>
+      <p>Виміряйте вагу тіла в повітрі та у воді, щоб за видовженням пружини визначити його масу.</p>
+      <span class="open">Відкрити симулятор <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span>
+    </a>
+<a class="card" data-grade="7" href="vl7/floating-bodies/index.html" target="_blank" rel="noopener" data-text="умови плавання тіл пробірка пісок плавання потопання нейтральна рівновага терези мірний циліндр">
+      <span class="card-top">
+        <span class="icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v9.5a2.2 2.2 0 0 0 4 0V3"/><path d="M4 17c1.7-1.4 3.3-1.4 5 0s3.3 1.4 5 0 3.3-1.4 5 0M4 21c1.7-1.4 3.3-1.4 5 0s3.3 1.4 5 0 3.3-1.4 5 0"/></svg></span>
+        <span class="tag">7 клас · Гідростатика</span>
+      </span>
+      <h2>Умови плавання тіл</h2>
+      <p>Додаючи пісок у пробірку, дослідіть плавання, нейтральну рівновагу та потопання тіла.</p>
+      <span class="open">Відкрити симулятор <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span>
+    </a>
+<a class="card" data-grade="8" href="vl8/thermal-balance/index.html" target="_blank" rel="noopener" data-text="вивчення теплового балансу змішування води різної температури калориметр мірний циліндр термометр гаряча холодна вода кількість теплоти">
+      <span class="card-top">
+        <span class="icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6v13a3 3 0 0 1-6 0V3Z"/><path d="M12 8v9"/><path d="M5 6c1 .8 2 .8 3 0M5 10c1 .8 2 .8 3 0M16 6c1 .8 2 .8 3 0M16 10c1 .8 2 .8 3 0"/></svg></span>
+        <span class="tag">8 клас · Теплові явища</span>
+      </span>
+      <h2>Вивчення теплового балансу за умови змішування води різної температури</h2>
+      <p>Виміряйте об'єм і температуру холодної та гарячої води, змішайте їх у калориметрі та порівняйте кількості теплоти Q₁ і Q₂.</p>
+      <span class="open">Відкрити симулятор <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span>
+    </a>
+<a class="card" data-grade="8" href="vl8/specific-heat/index.html" target="_blank" rel="noopener" data-text="визначення питомої теплоємності речовини металеве тіло кипляча вода калориметр нагрівання тепловий баланс">
+      <span class="card-top">
+        <span class="icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v8"/><path d="M8 6l4-4 4 4"/><path d="M6 14h12v6a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2v-6Z"/><path d="M8 14v-2a4 4 0 0 1 8 0v2"/></svg></span>
+        <span class="tag">8 клас · Теплові явища</span>
+      </span>
+      <h2>Визначення питомої теплоємності речовини</h2>
+      <p>Нагрійте металеве тіло в окропі, опустіть у калориметр з водою кімнатної температури та обчисліть питому теплоємність металу.</p>
+      <span class="open">Відкрити симулятор <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span>
+    </a>
+<a class="card" data-grade="8" href="vl8/melt-ice/index.html" target="_blank" rel="noopener" data-text="визначення питомої теплоти плавлення льоду лід калориметр тепла вода танення">
+      <span class="card-top">
+        <span class="icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M4 6l16 12M20 6L4 18M12 2l-3 3M12 2l3 3M12 22l-3-3M12 22l3-3"/></svg></span>
+        <span class="tag">8 клас · Теплові явища</span>
+      </span>
+      <h2>Визначення питомої теплоти плавлення льоду</h2>
+      <p>Опустіть лід у теплу воду в калориметрі, виміряйте температуру після танення та обчисліть питому теплоту плавлення льоду.</p>
+      <span class="open">Відкрити симулятор <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span>
+    </a>
+<a class="card" data-grade="8" href="vl8/conductor-resistance/index.html" target="_blank" rel="noopener" data-text="вимірювання опору провідника амперметр вольтметр реостат закон Ома">
+      <span class="card-top">
+        <span class="icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8Z"/></svg></span>
+        <span class="tag">8 клас · Електричні явища</span>
+      </span>
+      <h2>Вимірювання опору провідника за допомогою амперметра та вольтметра</h2>
+      <p>Складіть коло з реостатом, вмикайте струм ключем, знімайте покази приладів і обчислюйте опір за законом Ома.</p>
+      <span class="open">Відкрити симулятор <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span>
+    </a>
+<a class="card" data-grade="8" href="vl8/series-connection/index.html" target="_blank" rel="noopener" data-text="дослідження електричного кола послідовне з'єднання провідників резистори амперметр вольтметр">
+      <span class="card-top">
+        <span class="icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="9" width="20" height="6" rx="3"/><path d="M2 12h4M18 12h4M8 9v6M12 9v6M16 9v6" opacity=".0"/></svg></span>
+        <span class="tag">8 клас · Електричні явища</span>
+      </span>
+      <h2>Дослідження електричного кола з послідовним з’єднанням провідників</h2>
+      <p>Виміряйте струм у трьох точках кола, напруги на двох резисторах і перевірте співвідношення I = I₁ = I₂, U = U₁ + U₂, R = R₁ + R₂.</p>
+      <span class="open">Відкрити симулятор <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span>
+    </a>
+<a class="card" data-grade="8" href="vl8/parallel-connection/index.html" target="_blank" rel="noopener" data-text="дослідження електричного кола паралельне з'єднання провідників лампи три амперметри">
+      <span class="card-top">
+        <span class="icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.4 1 2.3h6c0-.9.4-1.8 1-2.3A7 7 0 0 0 12 2Z"/></svg></span>
+        <span class="tag">8 клас · Електричні явища</span>
+      </span>
+      <h2>Дослідження електричного кола з паралельним з’єднанням провідників</h2>
+      <p>Три амперметри вимірюють струм у головній ділянці та в гілках двох ламп: перевірте I = I₁ + I₂ і загальний опір паралельної ділянки.</p>
+      <span class="open">Відкрити симулятор <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span>
+    </a>
+<a class="card" data-grade="8" href="vl8/lamp-power/index.html" target="_blank" rel="noopener" data-text="вимірювання потужності споживача електроенергії лампа амперметр вольтметр реостат номінальна потужність">
+      <span class="card-top">
+        <span class="icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.4 1 2.3h6c0-.9.4-1.8 1-2.3A7 7 0 0 0 12 2Z"/></svg></span>
+        <span class="tag">8 клас · Електричні явища</span>
+      </span>
+      <h2>Вимірювання потужності споживача електроенергії</h2>
+      <p>Виміряйте силу струму й напругу лампи реостатом на середині та за номінальної напруги, обчисліть фактичну й номінальну потужності.</p>
+      <span class="open">Відкрити симулятор <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span>
+    </a>
+<a class="card" data-grade="8" href="vl8/heater-efficiency/index.html" target="_blank" rel="noopener" data-text="визначення коефіцієнта корисної дії ККД електричного нагрівника калориметр спіраль амперметр вольтметр термометр">
+      <span class="card-top">
+        <span class="icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22c4.4-3.6 6-6.4 6-9.5A6 6 0 0 0 12 6a6 6 0 0 0-6 6.5c0 3.1 1.6 5.9 6 9.5Z"/><path d="M12 22c-1.8-2-3-4-3-6.2"/><path d="M12 22c1.8-2 3-4 3-6.2" opacity=".0"/></svg></span>
+        <span class="tag">8 клас · Електричні явища</span>
+      </span>
+      <h2>Визначення коефіцієнта корисної дії (ККД) електричного нагрівника</h2>
+      <p>Нагрійте воду в калориметрі електричною спіраллю протягом 10 хвилин і визначте ККД нагрівника за кількістю теплоти води та витраченої електроенергії.</p>
+      <span class="open">Відкрити симулятор <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span>
+    </a>
+<a class="card" data-grade="9" href="9vl/electromagnet/index.html" target="_blank" rel="noopener" data-text="складання та випробування електромагніта обмотка витки осердя магнітна дія струм компас пробник ошурки">
+      <span class="card-top">
+        <span class="icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3v7a5 5 0 0 0 10 0V3"/><path d="M7 3h4v5H7zM13 3h4v5h-4z" fill="currentColor" stroke="none"/></svg></span>
+        <span class="tag">9 клас · Магнітне поле</span>
+      </span>
+      <h2>Складання та випробування електромагніта</h2>
+      <p>Намотайте 40 і 20 витків на залізні стрижні, замкніть коло, визначте полюси компасом і з’ясуйте, як на магнітну дію впливають струм, витки та осердя.</p>
+      <span class="open">Відкрити симулятор <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span>
+    </a>
+<a class="card" data-grade="9" href="9vl/electromagnetic-induction/index.html" target="_blank" rel="noopener" data-text="спостереження явища електромагнітної індукції котушка міліамперметр магніт індукційний струм">
+      <span class="card-top">
+        <span class="icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M4 12c2-4 4-6 6-6M20 12c-2 4-4 6-6 6" opacity=".65"/><path d="M7 12a5 5 0 0 1 5-5M12 7l5 5M7 12a5 5 0 0 0 5 5" opacity=".0"/><circle cx="12" cy="12" r="2.4"/></svg></span>
+        <span class="tag">9 клас · Магнітне поле</span>
+      </span>
+      <h2>Спостереження явища електромагнітної індукції</h2>
+      <p>Уводьте магніт у котушку та виводьте його, спостерігайте за стрілкою міліамперметра і з’ясуйте, коли виникає індукційний струм і від чого залежать його напрямок і сила.</p>
+      <span class="open">Відкрити симулятор <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span>
+    </a>
+<a class="card" data-grade="9" href="9vl/light-reflection/index.html" target="_blank" rel="noopener" data-text="дослідження відбивання світла плоске дзеркало кут падіння кут відбивання транспортир лампа екран щілина">
+      <span class="card-top">
+        <span class="icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21 3 3M12 21l9-18M5 21h14"/><path d="M12 21V4" stroke-dasharray="2.5 2.5"/></svg></span>
+        <span class="tag">9 клас · Світлові явища</span>
+      </span>
+      <h2>Дослідження відбивання світла за допомогою плоского дзеркала</h2>
+      <p>Увімкніть лампу, повертайте дзеркало з транспортиром, позначайте пучки на аркуші та вимірюйте кути падіння й відбивання.</p>
+      <span class="open">Відкрити симулятор <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span>
+    </a>
+<a class="card" data-grade="9" href="9vl/refraction/index.html" target="_blank" rel="noopener" data-text="дослідження заломлення світла скляна пластинка показник заломлення кут падіння точка o точка m лінійка коло">
+      <span class="card-top">
+        <span class="icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19h18M12 3v16" stroke-dasharray="2.5 2.5"/><path d="M5 3l7 9M19 3l-4.5 5.8"/></svg></span>
+        <span class="tag">9 клас · Світлові явища</span>
+      </span>
+      <h2>Дослідження заломлення світла</h2>
+      <p>Окресліть скляну пластинку, проведіть промінь під заданим кутом, знайдіть крізь скло точку M та виміряйте відрізки a і b, щоб обчислити показник заломлення скла.</p>
+      <span class="open">Відкрити симулятор <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span>
+    </a>
+<a class="card" data-grade="9" href="9vl/thin-lens/index.html" target="_blank" rel="noopener" data-text="визначення фокусної відстані оптичної сили тонкої лінзи збиральна лінза екран зменшене збільшене зображення формула лінзи діоптрії">
+      <span class="card-top">
+        <span class="icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c3 3 3 15 0 18M12 3C9 6 9 18 12 21M12 3v18" opacity=".9"/><path d="M12 21v-3M5 21h14"/></svg></span>
+        <span class="tag">9 клас · Світлові явища</span>
+      </span>
+      <h2>Визначення фокусної відстані та оптичної сили тонкої лінзи</h2>
+      <p>Переміщуйте збиральну лінзу між джерелом світла та екраном, діставайте чіткі зменшене й збільшене зображення та обчислюйте фокусну відстань і оптичну силу.</p>
+      <span class="open">Відкрити симулятор <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span>
+    </a>
+<a class="card" data-grade="9" href="9vl/sound-oscillations/index.html" target="_blank" rel="noopener" data-text="дослідження звукових коливань генератор мікрофон камертон осцилограф частота амплітуда 440 гц 880 гц">
+      <span class="card-top">
+        <span class="icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h3l2-6 3 12 3-9h7"/></svg></span>
+        <span class="tag">9 клас · Звукові явища</span>
+      </span>
+      <h2>Дослідження звукових коливань різноманітних джерел звуку за допомогою сучасних цифрових засобів</h2>
+      <p>Налаштовуйте генератор звукової частоти, зафіксовуйте графік на осцилографі, рахуйте коливання за 25 мс та обчислюйте частоту звуку генератора і камертона.</p>
+      <span class="open">Відкрити симулятор <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span>
+    </a>
+<a class="card" data-grade="9" href="9vl/energy-conservation/index.html" target="_blank" rel="noopener" data-text="вивчення закону збереження механічної енергії динамометр пружина вантаж фіксатор видовження потенціальна енергія">
+      <span class="card-top">
+        <span class="icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3M8 6h8l-2 3 2 3-2 3 2 3H8l2-3-2-3 2-3-2-3Z"/><path d="M12 21v-3"/></svg></span>
+        <span class="tag">9 клас · Закони збереження</span>
+      </span>
+      <h2>Вивчення закону збереження механічної енергії</h2>
+      <p>Відпускайте вантаж на пружині динамометра, вимірюйте максимальне видовження за фіксатором і порівнюйте зменшення потенціальної енергії вантажу зі збільшенням енергії пружини.</p>
+      <span class="open">Відкрити симулятор <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span>
+    </a>
+    </main>
+    <div class="empty" id="emptyBoxTiles">
+      <b>Роботу не знайдено.</b><br>Спробуйте інше слово або інший клас.
+    </div>
+  </div>
+
+  <div id="listView" class="hidden">
+    <section class="grade-section" data-grade="7">
+      <h2>7 клас <span>13 робіт</span></h2>
+      <ol class="lab-list">
+          <li class="lab-item" data-grade="7" data-text="вимірювання розмірів малих тіл спосіб рядів пшоно горох дріт олівець"><a href="vl7/small-bodies/index.html" target="_blank" rel="noopener"><span class="li-num">1</span><span class="li-title">Вимірювання розмірів малих тіл</span><span class="li-tag">Вимірювання</span></a></li>
+          <li class="lab-item" data-grade="7" data-text="вимірювання об'єму мірний циліндр мензурка рідина тіло"><a href="vl7/volume-cylinder/index.html" target="_blank" rel="noopener"><span class="li-num">2</span><span class="li-title">Вимірювання об'єму мірним циліндром</span><span class="li-tag">Вимірювання</span></a></li>
+          <li class="lab-item" data-grade="7" data-text="терези зважування маса тіла важки"><a href="vl7/balance-weight/index.html" target="_blank" rel="noopener"><span class="li-num">3</span><span class="li-title">Терези: вимірювання маси тіл</span><span class="li-tag">Вимірювання</span></a></li>
+          <li class="lab-item" data-grade="7" data-text="визначення густини твердого тіла маса об'єм речовина таблиця"><a href="vl7/density-body/index.html" target="_blank" rel="noopener"><span class="li-num">4</span><span class="li-title">Визначення густини твердого тіла</span><span class="li-tag">Вимірювання</span></a></li>
+          <li class="lab-item" data-grade="7" data-text="штангенциркуль ноній вимірювання розмірів точність циліндр кулька монета шайба"><a href="vl7/vernier-caliper/index.html" target="_blank" rel="noopener"><span class="li-num">5</span><span class="li-title">Штангенциркуль</span><span class="li-tag">Вимірювання</span></a></li>
+          <li class="lab-item" data-grade="7" data-text="дослідження коливань нитяного маятника період частота довжина нити нитка секундомір"><a href="vl7/pendulum/index.html" target="_blank" rel="noopener"><span class="li-num">6</span><span class="li-title">Дослідження коливань нитяного маятника</span><span class="li-tag">Механіка</span></a></li>
+          <li class="lab-item" data-grade="7" data-text="визначення коефіцієнта пружності жорсткість гумова стрічка видовження тягарці штатив"><a href="vl7/spring-constant/index.html" target="_blank" rel="noopener"><span class="li-num">7</span><span class="li-title">Визначення коефіцієнта пружності гумової стрічки</span><span class="li-tag">Механіка</span></a></li>
+          <li class="lab-item" data-grade="7" data-text="коефіцієнт тертя ковзання динамометр брусок сила тертя поверхня"><a href="vl7/sliding-friction/index.html" target="_blank" rel="noopener"><span class="li-num">8</span><span class="li-title">Визначення коефіцієнта тертя ковзання</span><span class="li-tag">Механіка</span></a></li>
+          <li class="lab-item" data-grade="7" data-text="вимірювання тиску твердого тіла на опору брусок площа грані сила"><a href="vl7/pressure-block/index.html" target="_blank" rel="noopener"><span class="li-num">9</span><span class="li-title">Вимірювання тиску твердого тіла на опору</span><span class="li-tag">Тиск</span></a></li>
+          <li class="lab-item" data-grade="7" data-text="умова рівноваги важеля момент сили плече гачки тягарці штатив"><a href="vl7/lever-equilibrium/index.html" target="_blank" rel="noopener"><span class="li-num">10</span><span class="li-title">Умова рівноваги важеля</span><span class="li-tag">Прості механізми</span></a></li>
+          <li class="lab-item" data-grade="7" data-text="визначення ккд похилої площини дошка брусок динамометр корисна повна робота висота довжина"><a href="vl7/incline-efficiency/index.html" target="_blank" rel="noopener"><span class="li-num">11</span><span class="li-title">Визначення ККД похилої площини</span><span class="li-tag">Прості механізми</span></a></li>
+          <li class="lab-item" data-grade="7" data-text="гідростатичне зважування тіла вага у воді архімедова сила об'єм витісненої води пружина"><a href="vl7/hydrostatic-weighing/index.html" target="_blank" rel="noopener"><span class="li-num">12</span><span class="li-title">Гідростатичне зважування тіла</span><span class="li-tag">Гідростатика</span></a></li>
+          <li class="lab-item" data-grade="7" data-text="умови плавання тіл пробірка пісок плавання потопання нейтральна рівновага терези мірний циліндр"><a href="vl7/floating-bodies/index.html" target="_blank" rel="noopener"><span class="li-num">13</span><span class="li-title">Умови плавання тіл</span><span class="li-tag">Гідростатика</span></a></li>
+      </ol>
+    </section>
+    <section class="grade-section" data-grade="8">
+      <h2>8 клас <span>8 робіт</span></h2>
+      <ol class="lab-list">
+          <li class="lab-item" data-grade="8" data-text="вивчення теплового балансу змішування води різної температури калориметр мірний циліндр термометр гаряча холодна вода кількість теплоти"><a href="vl8/thermal-balance/index.html" target="_blank" rel="noopener"><span class="li-num">1</span><span class="li-title">Вивчення теплового балансу за умови змішування води різної температури</span><span class="li-tag">Теплові явища</span></a></li>
+          <li class="lab-item" data-grade="8" data-text="визначення питомої теплоємності речовини металеве тіло кипляча вода калориметр нагрівання тепловий баланс"><a href="vl8/specific-heat/index.html" target="_blank" rel="noopener"><span class="li-num">2</span><span class="li-title">Визначення питомої теплоємності речовини</span><span class="li-tag">Теплові явища</span></a></li>
+          <li class="lab-item" data-grade="8" data-text="визначення питомої теплоти плавлення льоду лід калориметр тепла вода танення"><a href="vl8/melt-ice/index.html" target="_blank" rel="noopener"><span class="li-num">3</span><span class="li-title">Визначення питомої теплоти плавлення льоду</span><span class="li-tag">Теплові явища</span></a></li>
+          <li class="lab-item" data-grade="8" data-text="вимірювання опору провідника амперметр вольтметр реостат закон Ома"><a href="vl8/conductor-resistance/index.html" target="_blank" rel="noopener"><span class="li-num">4</span><span class="li-title">Вимірювання опору провідника за допомогою амперметра та вольтметра</span><span class="li-tag">Електричні явища</span></a></li>
+          <li class="lab-item" data-grade="8" data-text="дослідження електричного кола послідовне з'єднання провідників резистори амперметр вольтметр"><a href="vl8/series-connection/index.html" target="_blank" rel="noopener"><span class="li-num">5</span><span class="li-title">Дослідження електричного кола з послідовним з’єднанням провідників</span><span class="li-tag">Електричні явища</span></a></li>
+          <li class="lab-item" data-grade="8" data-text="дослідження електричного кола паралельне з'єднання провідників лампи три амперметри"><a href="vl8/parallel-connection/index.html" target="_blank" rel="noopener"><span class="li-num">6</span><span class="li-title">Дослідження електричного кола з паралельним з’єднанням провідників</span><span class="li-tag">Електричні явища</span></a></li>
+          <li class="lab-item" data-grade="8" data-text="вимірювання потужності споживача електроенергії лампа амперметр вольтметр реостат номінальна потужність"><a href="vl8/lamp-power/index.html" target="_blank" rel="noopener"><span class="li-num">7</span><span class="li-title">Вимірювання потужності споживача електроенергії</span><span class="li-tag">Електричні явища</span></a></li>
+          <li class="lab-item" data-grade="8" data-text="визначення коефіцієнта корисної дії ККД електричного нагрівника калориметр спіраль амперметр вольтметр термометр"><a href="vl8/heater-efficiency/index.html" target="_blank" rel="noopener"><span class="li-num">8</span><span class="li-title">Визначення коефіцієнта корисної дії (ККД) електричного нагрівника</span><span class="li-tag">Електричні явища</span></a></li>
+      </ol>
+    </section>
+    <section class="grade-section" data-grade="9">
+      <h2>9 клас <span>7 робіт</span></h2>
+      <ol class="lab-list">
+          <li class="lab-item" data-grade="9" data-text="складання та випробування електромагніта обмотка витки осердя магнітна дія струм компас пробник ошурки"><a href="9vl/electromagnet/index.html" target="_blank" rel="noopener"><span class="li-num">1</span><span class="li-title">Складання та випробування електромагніта</span><span class="li-tag">Магнітне поле</span></a></li>
+          <li class="lab-item" data-grade="9" data-text="спостереження явища електромагнітної індукції котушка міліамперметр магніт індукційний струм"><a href="9vl/electromagnetic-induction/index.html" target="_blank" rel="noopener"><span class="li-num">2</span><span class="li-title">Спостереження явища електромагнітної індукції</span><span class="li-tag">Магнітне поле</span></a></li>
+          <li class="lab-item" data-grade="9" data-text="дослідження відбивання світла плоске дзеркало кут падіння кут відбивання транспортир лампа екран щілина"><a href="9vl/light-reflection/index.html" target="_blank" rel="noopener"><span class="li-num">3</span><span class="li-title">Дослідження відбивання світла за допомогою плоского дзеркала</span><span class="li-tag">Світлові явища</span></a></li>
+          <li class="lab-item" data-grade="9" data-text="дослідження заломлення світла скляна пластинка показник заломлення кут падіння точка o точка m лінійка коло"><a href="9vl/refraction/index.html" target="_blank" rel="noopener"><span class="li-num">4</span><span class="li-title">Дослідження заломлення світла</span><span class="li-tag">Світлові явища</span></a></li>
+          <li class="lab-item" data-grade="9" data-text="визначення фокусної відстані оптичної сили тонкої лінзи збиральна лінза екран зменшене збільшене зображення формула лінзи діоптрії"><a href="9vl/thin-lens/index.html" target="_blank" rel="noopener"><span class="li-num">5</span><span class="li-title">Визначення фокусної відстані та оптичної сили тонкої лінзи</span><span class="li-tag">Світлові явища</span></a></li>
+          <li class="lab-item" data-grade="9" data-text="дослідження звукових коливань генератор мікрофон камертон осцилограф частота амплітуда 440 гц 880 гц"><a href="9vl/sound-oscillations/index.html" target="_blank" rel="noopener"><span class="li-num">6</span><span class="li-title">Дослідження звукових коливань різноманітних джерел звуку за допомогою сучасних цифрових засобів</span><span class="li-tag">Звукові явища</span></a></li>
+          <li class="lab-item" data-grade="9" data-text="вивчення закону збереження механічної енергії динамометр пружина вантаж фіксатор видовження потенціальна енергія"><a href="9vl/energy-conservation/index.html" target="_blank" rel="noopener"><span class="li-num">7</span><span class="li-title">Вивчення закону збереження механічної енергії</span><span class="li-tag">Закони збереження</span></a></li>
+      </ol>
+    </section>
+    <div class="empty" id="emptyBoxList">
+      <b>Роботу не знайдено.</b><br>Спробуйте інше слово або інший клас.
+    </div>
+  </div>
+
+  <p class="footer-note">Кожна картка чи рядок відкриває окремий симулятор у сусідній папці відповідного класу. Повернутися до каталогу можна вкладкою браузера або кнопкою «Назад».</p>
+</div>
+
+<script>
+(() => {
+  "use strict";
+  const input = document.getElementById("searchInput");
+  const cards = Array.from(document.querySelectorAll(".card"));
+  const items = Array.from(document.querySelectorAll(".lab-item"));
+  const sections = Array.from(document.querySelectorAll(".grade-section"));
+  const shown = document.getElementById("shownCount");
+  const tilesView = document.getElementById("tilesView");
+  const listView = document.getElementById("listView");
+  const tilesBtn = document.getElementById("viewTilesBtn");
+  const listBtn = document.getElementById("viewListBtn");
+  const norm = s => String(s).toLowerCase().replace(/[’']/g, "'").replace(/\s+/g, " ").trim();
+  let currentGrade = "all";
+
+  function matches(el, q) {
+    if (!q) return true;
+    const hay = norm(el.textContent + " " + (el.dataset.text || ""));
+    const hayWords = hay.split(/[\s.,;:()«»-]+/).filter(Boolean);
+    const wordMatches = word => {
+      if (hay.includes(word)) return true;
+      if (word.length <= 3) return false;
+      const stem = word.slice(0, Math.max(3, word.length - 2));
+      return hayWords.some(w => w.startsWith(stem));
+    };
+    return q.split(" ").every(wordMatches);
+  }
+  function gradeOk(el) {
+    return currentGrade === "all" || el.dataset.grade === currentGrade;
+  }
+  function applyFilters() {
+    const q = norm(input.value);
+    let visible = 0;
+    cards.forEach(c => {
+      const show = gradeOk(c) && matches(c, q);
+      c.style.display = show ? "" : "none";
+      if (show) visible++;
+    });
+    items.forEach(it => {
+      const show = gradeOk(it) && matches(it, q);
+      it.style.display = show ? "" : "none";
+    });
+    sections.forEach(sec => {
+      const anyVisible = Array.from(sec.querySelectorAll(".lab-item")).some(it => it.style.display !== "none");
+      sec.style.display = anyVisible ? "" : "none";
+    });
+    document.getElementById("emptyBoxTiles").classList.toggle("show", visible === 0);
+    document.getElementById("emptyBoxList").classList.toggle("show", visible === 0);
+    shown.textContent = String(visible);
+  }
+  function setView(mode) {
+    const tiles = mode === "tiles";
+    tilesView.classList.toggle("hidden", !tiles);
+    listView.classList.toggle("hidden", tiles);
+    tilesBtn.classList.toggle("active", tiles);
+    listBtn.classList.toggle("active", !tiles);
+    try { localStorage.setItem("vlab-view", mode); } catch (e) {}
+  }
+  tilesBtn.addEventListener("click", () => setView("tiles"));
+  listBtn.addEventListener("click", () => setView("list"));
+  document.querySelectorAll(".grade-chip").forEach(chip => {
+    chip.addEventListener("click", () => {
+      currentGrade = chip.dataset.grade;
+      document.querySelectorAll(".grade-chip").forEach(c => c.classList.toggle("active", c === chip));
+      applyFilters();
+    });
+  });
+  input.addEventListener("input", applyFilters);
+  let saved = "tiles";
+  try { saved = localStorage.getItem("vlab-view") || "tiles"; } catch (e) {}
+  setView(saved === "list" ? "list" : "tiles");
+  applyFilters();
+})();
+</script>
+</body>
+</html>

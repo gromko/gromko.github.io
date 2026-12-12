@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Вимірювання об'єму мірним циліндром — онлайн-симулятор</title>
+<style>
+  :root{
+    --bg0:#061016; --bg1:#0a1820;
+    --card:rgba(255,255,255,.045);
+    --brd:rgba(255,255,255,.09);
+    --text:#e9f2f6; --muted:#92a8b4;
+    --cyan:#5fd7f5; --cyan2:#a9edff; --cyan-dark:#0f6d88;
+    --green:#7fe3b0; --red:#ff9187; --amber:#ffc776;
+    --shadow:0 24px 60px rgba(0,0,0,.5);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    min-height:100vh;
+    color:var(--text);
+    font-family:"Inter","Segoe UI",Roboto,system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+    background:
+      radial-gradient(1100px 620px at 14% -14%, #173441 0%, transparent 60%),
+      radial-gradient(950px 620px at 104% 2%, #102a38 0%, transparent 58%),
+      linear-gradient(180deg,var(--bg1),var(--bg0) 62%);
+    background-attachment:fixed;
+  }
+  .wrap{max-width:1240px;margin:0 auto;padding:28px 22px 44px}
+  header.top{display:flex;align-items:flex-start;justify-content:space-between;gap:22px;margin-bottom:20px}
+  .eyebrow{display:flex;align-items:center;gap:9px;font-size:10.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--cyan);font-weight:650}
+  .eyebrow::before{content:"";width:24px;height:1px;background:linear-gradient(90deg,transparent,var(--cyan))}
+  h1{font-size:clamp(23px,2.6vw,34px);line-height:1.12;letter-spacing:-.02em;margin:9px 0 8px;font-weight:760}
+  h1 em{font-style:normal;color:var(--cyan2)}
+  .sub{margin:0;max-width:650px;font-size:13.5px;line-height:1.6;color:var(--muted)}
+  .top-actions{display:flex;gap:9px;flex-shrink:0;padding-top:6px}
+  .btn{
+    appearance:none;border:1px solid var(--brd);border-radius:12px;background:rgba(255,255,255,.06);
+    color:var(--text);font:inherit;font-size:12.5px;font-weight:650;padding:10px 15px;cursor:pointer;
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    transition:transform .15s ease,background .15s ease,border-color .15s ease,box-shadow .15s ease,opacity .15s ease;
+    white-space:nowrap;
+  }
+  .btn:hover{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.18);transform:translateY(-1px)}
+  .btn:active{transform:translateY(0) scale(.985)}
+  .btn:disabled{opacity:.4;cursor:not-allowed;transform:none;box-shadow:none}
+  .btn.primary{
+    background:linear-gradient(180deg,#8ae6fb,#3fc3e6);color:#04242e;border-color:rgba(255,255,255,.35);
+    box-shadow:0 10px 26px rgba(55,190,225,.24),inset 0 1px 0 rgba(255,255,255,.7);
+  }
+  .btn.primary:hover{background:linear-gradient(180deg,#a4efff,#50cdec);box-shadow:0 12px 30px rgba(55,190,225,.32),inset 0 1px 0 rgba(255,255,255,.75)}
+  .btn .ico{width:16px;height:16px;flex:0 0 auto}
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:18px;align-items:start}
+  .stage{
+    position:relative;border:1px solid var(--brd);border-radius:22px;padding:14px;
+    background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.02));
+    box-shadow:var(--shadow);overflow:hidden;
+  }
+  .stage-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:2px 4px 12px}
+  .status{display:inline-flex;align-items:center;gap:9px;font-size:11.5px;font-weight:600;color:var(--muted);letter-spacing:.01em}
+  .status .dot{width:8px;height:8px;border-radius:50%;background:#7f95a3;box-shadow:0 0 0 4px rgba(127,149,163,.1);transition:all .25s ease}
+  .status.ready .dot{background:var(--cyan);box-shadow:0 0 0 4px rgba(95,215,245,.12),0 0 12px rgba(95,215,245,.5)}
+  .status.pouring .dot{background:var(--amber);box-shadow:0 0 0 4px rgba(255,199,118,.12),0 0 12px rgba(255,199,118,.55);animation:blink 1s ease infinite}
+  .status.measured .dot{background:var(--cyan2);box-shadow:0 0 0 4px rgba(169,237,255,.12),0 0 12px rgba(169,237,255,.6)}
+  .status.correct .dot{background:var(--green);box-shadow:0 0 0 4px rgba(127,227,176,.14),0 0 14px rgba(127,227,176,.7)}
+  @keyframes blink{0%,100%{opacity:1}50%{opacity:.45}}
+  .stage-note{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#6f8794;white-space:nowrap}
+  .scene-wrap{border-radius:16px;overflow:hidden;background:radial-gradient(720px 500px at 52% 38%,#12303e 0%,#0a1b24 58%,#071219 100%);border:1px solid rgba(255,255,255,.05)}
+  .scene{display:block;width:100%;height:auto;user-select:none}
+  .stage-foot{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 5px 2px;font-size:11.5px;color:#718895}
+  .stage-foot b{color:#a9c2ce;font-weight:650}
+  .panel{display:flex;flex-direction:column;gap:14px}
+  .card{border:1px solid var(--brd);border-radius:18px;background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.022));box-shadow:0 16px 34px rgba(0,0,0,.28)}
+  .pad{padding:16px}
+  .card h2{margin:0;font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);font-weight:650}
+  .card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+  .precision{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#758d9a}
+  .vessel-tabs{display:flex;gap:6px;margin:2px 0 12px}
+  .vtab{
+    flex:1;appearance:none;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.03);
+    color:#a8bcc7;font:inherit;font-size:11.5px;font-weight:600;padding:8px 6px;border-radius:9px;cursor:pointer;
+    transition:all .15s ease;
+  }
+  .vtab:hover{background:rgba(255,255,255,.07);color:#dfeef5}
+  .vtab.active{background:linear-gradient(180deg,rgba(95,215,245,.2),rgba(95,215,245,.08));border-color:rgba(95,215,245,.45);color:#c9f4ff;box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+  .vessel-tabs.locked{pointer-events:none;opacity:.55}
+  .task-text{margin:0 0 12px;font-size:12.5px;line-height:1.6;color:#b9cbd4}
+  .task-text b{color:#e6f6fb}
+  .vessel-meta{display:flex;align-items:center;gap:8px;font-size:11.5px;color:#8fa6b2;padding:9px 11px;border-radius:10px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.055);margin-bottom:12px}
+  .vessel-meta b{color:#dcecf3;font-weight:650}
+  .vessel-meta .spacer{flex:1}
+  .vessel-meta em{font-style:normal;font-size:10px;letter-spacing:.07em;text-transform:uppercase;color:#6f8794}
+  #pourBtn{width:100%;padding:12px 16px;font-size:13px}
+  .answer-label{display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#7f95a2;margin-bottom:8px}
+  .answer-row{display:flex;align-items:stretch;gap:8px}
+  .answer-box{flex:1;display:flex;align-items:center;gap:6px;border:1px solid rgba(95,215,245,.24);background:rgba(4,26,34,.55);border-radius:12px;padding:2px 12px;transition:border-color .2s ease,box-shadow .2s ease}
+  .answer-box:focus-within{border-color:rgba(95,215,245,.7);box-shadow:0 0 0 3px rgba(95,215,245,.12)}
+  .answer-box input{width:100%;min-width:0;border:0;background:transparent;color:#eafbff;font:inherit;font-size:26px;font-weight:700;padding:6px 0;outline:none;font-variant-numeric:tabular-nums}
+  .answer-box input::placeholder{color:#4f6d7a}
+  .answer-box input:disabled{color:#8fb3c1}
+  .answer-box .unit{font-size:12px;font-weight:650;color:#7f9fac}
+  #checkBtn{padding:0 16px;font-size:12.5px}
+  .feedback{margin-top:11px;border-radius:10px;padding:9px 11px;font-size:11.5px;line-height:1.5;color:#9db2bd;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.06)}
+  .feedback.error{color:#ffb7b1;background:rgba(255,90,80,.09);border-color:rgba(255,120,110,.25)}
+  .feedback.success{color:#baf3d8;background:rgba(70,210,140,.1);border-color:rgba(110,230,170,.28)}
+  .meta-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:11px;font-size:11px;color:#7e95a1}
+  .meta-row b{color:#c8dae3;font-weight:650}
+  .link{appearance:none;border:0;background:none;color:var(--cyan);font:inherit;font-size:11.5px;font-weight:600;padding:4px 0;cursor:pointer}
+  .link:hover{color:var(--cyan2);text-decoration:underline}
+  details.rules{padding:0;overflow:hidden}
+  details.rules summary{
+    list-style:none;cursor:pointer;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;
+    font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:650;
+  }
+  details.rules summary::-webkit-details-marker{display:none}
+  .chev{width:8px;height:8px;border-right:1.6px solid #8fa6b2;border-bottom:1.6px solid #8fa6b2;transform:rotate(45deg);transition:transform .2s ease;margin-right:3px}
+  details[open] .chev{transform:rotate(-135deg)}
+  .rules-body{padding:0 16px 15px;font-size:12px;line-height:1.6;color:#a9bcc6}
+  .rules-body ol{margin:0;padding-left:18px}
+  .rules-body li{margin:0 0 7px}
+  .rules-body b{color:#e3f3f9;font-weight:650}
+  .footer-note{font-size:10.5px;line-height:1.55;color:#5f7682;margin:0;padding:0 4px}
+  #resultCard.solved{border-color:rgba(127,227,176,.38);box-shadow:0 16px 34px rgba(0,0,0,.28),inset 0 0 44px rgba(127,227,176,.05)}
+  #cylMeniscus.solved{stroke:#9ff0c8;filter:drop-shadow(0 0 5px rgba(127,227,176,.8))}
+  @keyframes meniscusPulse{0%,100%{stroke-width:1.5;filter:none}50%{stroke-width:3.1;filter:drop-shadow(0 0 5px #9beeff)}}
+  #cylMeniscus.pulse{animation:meniscusPulse 1.05s ease 2}
+  ::selection{background:rgba(95,215,245,.28)}
+  @media (max-width:1080px){
+    .layout{grid-template-columns:1fr}
+    .panel{display:grid;grid-template-columns:1fr 1fr;align-items:start}
+    .panel .rules,.panel .footer-note{grid-column:1/-1}
+  }
+  @media (max-width:720px){
+    .wrap{padding:18px 14px 30px}
+    header.top{flex-direction:column;gap:12px}
+    .top-actions{width:100%}
+    .top-actions .btn{width:100%}
+    .stage{padding:10px;border-radius:18px}
+    .stage-note{display:none}
+    .stage-foot{flex-direction:column;align-items:flex-start;gap:4px}
+    .panel{grid-template-columns:1fr}
+    .vtab{font-size:11px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div>
+      <div class="eyebrow">Лабораторна робота · мірний посуд</div>
+      <h1>Вимірювання об'єму <em>мірним циліндром</em></h1>
+      <p class="sub">Перелийте рідину з посудини в мірний циліндр, прочитайте рівень за шкалою та введіть об'єм у мілілітрах. Пам'ятайте: рівень читають по нижньому краю меніска.</p>
+    </div>
+    <div class="top-actions">
+      <button class="btn primary" id="newTaskBtn">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/>
+        </svg>
+        Нове завдання
+      </button>
+    </div>
+  </header>
+
+  <main class="layout">
+
+    <section class="stage">
+      <div class="stage-bar">
+        <div class="status ready" id="statusChip"><span class="dot"></span><span id="statusText">Рідина в посудині</span></div>
+        <span class="stage-note">мірний циліндр · 0–50 мл · поділка 1 мл</span>
+      </div>
+
+      <div class="scene-wrap">
+        <svg class="scene" id="scene" viewBox="0 0 760 560" role="img" aria-label="Посудина з рідиною та мірний циліндр зі шкалою від 0 до 50 мілілітрів">
+          <defs>
+            <radialGradient id="spotBg" cx="52%" cy="40%" r="62%">
+              <stop offset="0" stop-color="#173a49"/>
+              <stop offset=".58" stop-color="#0c2029"/>
+              <stop offset="1" stop-color="#071219"/>
+            </radialGradient>
+            <linearGradient id="glassShell" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#eaf9ff" stop-opacity=".2"/>
+              <stop offset=".34" stop-color="#c8edfa" stop-opacity=".07"/>
+              <stop offset=".72" stop-color="#ffffff" stop-opacity=".03"/>
+              <stop offset="1" stop-color="#dff6ff" stop-opacity=".16"/>
+            </linearGradient>
+            <linearGradient id="liquidGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#7fe8fb"/>
+              <stop offset=".22" stop-color="#3fc4e2"/>
+              <stop offset=".68" stop-color="#1b93bb"/>
+              <stop offset="1" stop-color="#0d6a8e"/>
+            </linearGradient>
+            <linearGradient id="streamGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#a9efff"/>
+              <stop offset=".5" stop-color="#59d3ee"/>
+              <stop offset="1" stop-color="#2c9fc2"/>
+            </linearGradient>
+            <linearGradient id="benchTop" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#38505c"/>
+              <stop offset=".5" stop-color="#223541"/>
+              <stop offset="1" stop-color="#15252e"/>
+            </linearGradient>
+            <linearGradient id="basePlate" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#4a626f"/>
+              <stop offset=".45" stop-color="#2b3f4a"/>
+              <stop offset="1" stop-color="#122029"/>
+            </linearGradient>
+            <filter id="softBlur" x="-60%" y="-60%" width="220%" height="220%">
+              <feGaussianBlur stdDeviation="2.2"/>
+            </filter>
+            <clipPath id="clipBeaker"><path d="M -50 -6 L -55 -144 L 55 -144 L 50 -6 Q 0 1 -50 -6 Z"/></clipPath>
+            <clipPath id="clipFlask"><path d="M -66 -8 Q -71 -28 -52 -54 L -15 -126 L -15 -160 L 15 -160 L 15 -126 L 52 -54 Q 71 -28 66 -8 Q 34 0 0 0 Q -34 0 -66 -8 Z"/></clipPath>
+            <clipPath id="clipBottle"><path d="M -40 -6 Q -48 -12 -48 -38 L -48 -92 Q -48 -104 -30 -112 L -14 -120 L -14 -154 L 14 -154 L 14 -120 L 30 -112 Q 48 -104 48 -92 L 48 -38 Q 48 -12 40 -6 Q 0 0 -40 -6 Z"/></clipPath>
+          </defs>
+
+          <rect width="760" height="560" fill="url(#spotBg)"/>
+          <ellipse cx="380" cy="330" rx="330" ry="210" fill="#0d2833" opacity=".55"/>
+          <g opacity=".18" stroke="#8fdcf1" stroke-width=".7">
+            <path d="M 64 150 H 214"/><path d="M 64 178 H 184"/><path d="M 596 132 H 706"/><path d="M 626 160 H 716"/>
+          </g>
+
+          <rect x="30" y="486" width="700" height="14" rx="7" fill="url(#benchTop)"/>
+          <rect x="30" y="499" width="700" height="26" rx="10" fill="#0a151c"/>
+          <path d="M 44 489 H 716" stroke="#bfe2ef" opacity=".18" stroke-width="1"/>
+
+          <text x="206" y="548" text-anchor="middle" font-family="Inter,sans-serif" font-size="9.5" letter-spacing="1.6" fill="#69828f">ПОСУДИНА З РІДИНОЮ</text>
+          <text x="546" y="548" text-anchor="middle" font-family="Inter,sans-serif" font-size="9.5" letter-spacing="1.6" fill="#69828f">МІРНИЙ ЦИЛІНДР</text>
+
+          <ellipse id="vesselShadow" cx="206" cy="492" rx="66" ry="8.5" fill="#04090c" opacity=".6" filter="url(#softBlur)"/>
+
+          <g id="cylinder">
+            <ellipse cx="546" cy="492" rx="62" ry="9" fill="#04090c" opacity=".55" filter="url(#softBlur)"/>
+            <rect x="486" y="474" width="120" height="18" rx="8" fill="url(#basePlate)" stroke="#0a141b"/>
+            <rect x="494" y="477" width="104" height="4" rx="2" fill="#ffffff" opacity=".14"/>
+            <path d="M 498 168 L 498 460 Q 498 477 518 477 L 574 477 Q 594 477 594 460 L 594 168 Z" fill="url(#glassShell)" stroke="#a9cadb" stroke-width="1.5"/>
+            <rect x="511" y="180" width="70" height="280" fill="#08202a" opacity=".62"/>
+            <rect x="510" y="181" width="32" height="279" fill="#eaf9ff" opacity=".055"/>
+            <path id="cylLiquid" d="" fill="url(#liquidGrad)"/>
+            <path id="cylMeniscus" d="" fill="none" stroke="#d4f7ff" stroke-width="1.5" opacity=".9" stroke-linecap="round"/>
+            <g id="cylScale"></g>
+            <path d="M 507 184 L 507 452" stroke="#ffffff" opacity=".26" stroke-width="4" stroke-linecap="round"/>
+            <path d="M 587 194 L 587 444" stroke="#ffffff" opacity=".11" stroke-width="2"/>
+            <ellipse cx="546" cy="168" rx="48" ry="7" fill="none" stroke="#d3e9f3" stroke-width="1.7"/>
+            <path d="M 594 167 Q 605 166 606 177 L 591 177" fill="url(#glassShell)" stroke="#d3e9f3" stroke-width="1.3" stroke-linejoin="round"/>
+            <text x="536" y="172" font-family="Inter,sans-serif" font-size="9.5" font-weight="650" fill="#e8f9ff" stroke="#07222c" stroke-width=".6" paint-order="stroke" opacity=".85">мл</text>
+          </g>
+
+          <g id="vesselAnchor" transform="translate(206 488)">
+            <g id="vesselGroup">
+              <g id="vesselArt"></g>
+            </g>
+          </g>
+
+          <path id="stream" d="" fill="none" stroke="url(#streamGrad)" stroke-width="3.4" stroke-linecap="round" opacity="0"/>
+          <path id="streamCore" d="" fill="none" stroke="#d9f9ff" stroke-width="1.1" stroke-linecap="round" opacity="0"/>
+        </svg>
+      </div>
+
+      <div class="stage-foot">
+        <span><b>Порада:</b> око має бути на рівні меніска, інакше рівень здаватиметься вищим або нижчим.</span>
+      </div>
+    </section>
+
+    <aside class="panel">
+
+      <section class="card pad">
+        <div class="card-head">
+          <h2>Завдання</h2>
+          <span class="precision">рідина невідомого об'єму</span>
+        </div>
+        <div class="vessel-tabs" id="vesselTabs">
+          <button class="vtab active" type="button" data-vessel="beaker">Склянка</button>
+          <button class="vtab" type="button" data-vessel="flask">Колба</button>
+          <button class="vtab" type="button" data-vessel="bottle">Пляшечка</button>
+        </div>
+        <p class="task-text" id="taskText">У хімічній склянці невідомий об'єм рідини. Перелийте її в мірний циліндр і визначте об'єм за шкалою.</p>
+        <div class="vessel-meta">
+          <b id="vesselName">Хімічна склянка</b>
+          <span class="spacer"></span>
+          <em>об'єм невідомий</em>
+        </div>
+        <button class="btn primary" id="pourBtn" type="button">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M8 3h8"/><path d="M9 3v6.5L5.5 16a4 4 0 0 0 3.6 5.9h5.8A4 4 0 0 0 18.5 16L15 9.5V3"/><path d="M7 14h10"/>
+          </svg>
+          <span id="pourLabel">Перелити в циліндр</span>
+        </button>
+      </section>
+
+      <section class="card pad" id="resultCard">
+        <div class="card-head">
+          <h2>Ваш результат</h2>
+          <span class="precision">точність 1 мл</span>
+        </div>
+        <label class="answer-label" for="answer">Об'єм рідини</label>
+        <div class="answer-row">
+          <div class="answer-box">
+            <input id="answer" type="text" inputmode="decimal" autocomplete="off" placeholder="—" disabled aria-label="Введіть об'єм рідини в мілілітрах">
+            <span class="unit">мл</span>
+          </div>
+          <button class="btn" id="checkBtn" type="button" disabled>Перевірити</button>
+        </div>
+        <div class="feedback" id="feedback" aria-live="polite">Спочатку перелийте рідину з посудини в мірний циліндр.</div>
+        <div class="meta-row">
+          <span>Спроб у завданні: <b id="attempts">0</b></span>
+          <span>Правильно: <b id="score">0</b></span>
+          <button class="link" id="hintBtn" type="button">Підказка</button>
+        </div>
+      </section>
+
+      <details class="card rules">
+        <summary><span>Як читати об'єм</span><span class="chev"></span></summary>
+        <div class="rules-body">
+          <ol>
+            <li>Поставте циліндр на горизонтальну поверхню.</li>
+            <li>Рівень рідини читайте по <b>нижньому краю меніска</b>.</li>
+            <li>Великі позначки на шкалі — кожні <b>5 мл</b>, малі — по <b>1 мл</b>.</li>
+            <li>Око тримайте на рівні меніска, щоб уникнути похибки.</li>
+            <li>Відповідь записуйте в мілілітрах, наприклад <b>37</b>.</li>
+          </ol>
+        </div>
+      </details>
+
+      <p class="footer-note">Навчальний симулятор: об'єм рідини випадковий, а шкала циліндра відповідає реальному мірному посуду на 50 мл.</p>
+    </aside>
+  </main>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  const $ = id => document.getElementById(id);
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const easeInOut = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+  const easeOut = t => 1 - Math.pow(1 - t, 3);
+
+  const CYL = { left: 511, right: 581, bottom: 460, top: 186, max: 50, cx: 546 };
+  const MENISCUS = 5;
+  const ANCHOR = { x: 206, y: 488 };
+
+  const VESSELS = {
+    beaker: {
+      name: "Хімічна склянка", label: "Склянка", tilt: 35,
+      spout: { x: 58, y: -148 }, bottom: -6, span: 136,
+      text: "У хімічній склянці невідомий об'єм рідини. Перелийте її в мірний циліндр і визначте об'єм за шкалою."
+    },
+    flask: {
+      name: "Конічна колба", label: "Колба", tilt: 40,
+      spout: { x: 22, y: -164 }, bottom: -8, span: 104,
+      text: "У конічній колбі невідомий об'єм рідини. Перелийте її в мірний циліндр і визначте об'єм за шкалою."
+    },
+    bottle: {
+      name: "Пляшечка", label: "Пляшечка", tilt: 38,
+      spout: { x: 20, y: -158 }, bottom: -6, span: 100,
+      text: "У пляшечці невідомий об'єм рідини. Перелийте її в мірний циліндр і визначте об'єм за шкалою."
+    }
+  };
+
+  const state = {
+    vessel: "beaker",
+    volume: 0,
+    phase: "ready",     // ready | pouring | measured | correct
+    attempts: 0,
+    score: 0,
+    raf: 0
+  };
+
+  /* ================= vessel artwork ================= */
+
+  function vesselMarkup(kind) {
+    if (kind === "beaker") {
+      return `
+        <path d="M -53 0 L -58 -148 L 58 -148 L 53 0 Q 0 7 -53 0 Z" fill="url(#glassShell)" stroke="#b7d6e6" stroke-width="1.4"/>
+        <g clip-path="url(#clipBeaker)">
+          <rect id="vesselLiquid" x="-70" y="-140" width="140" height="150" fill="url(#liquidGrad)"/>
+          <rect id="vesselSurface" x="-60" y="-140" width="120" height="2.4" fill="#d9f8ff" opacity=".6"/>
+        </g>
+        <ellipse cx="0" cy="-148" rx="58" ry="7" fill="none" stroke="#d3e9f3" stroke-width="1.6"/>
+        <path d="M 58 -148 Q 70 -151 76 -140 L 61 -137" fill="url(#glassShell)" stroke="#d3e9f3" stroke-width="1.3" stroke-linejoin="round"/>
+        <path d="M -44 -10 L -49 -137" stroke="#ffffff" opacity=".3" stroke-width="3.4" stroke-linecap="round"/>
+        <path d="M 45 -12 L 49 -130" stroke="#ffffff" opacity=".12" stroke-width="2"/>
+        <path d="M -52 -2 L 52 -2" stroke="#ffffff" opacity=".12" stroke-width="1.4"/>`;
+    }
+    if (kind === "flask") {
+      return `
+        <path d="M -72 -4 Q -78 -28 -57 -58 L -19 -130 L -19 -164 L 19 -164 L 19 -130 L 57 -58 Q 78 -28 72 -4 Q 38 8 0 8 Q -38 8 -72 -4 Z" fill="url(#glassShell)" stroke="#b7d6e6" stroke-width="1.4"/>
+        <g clip-path="url(#clipFlask)">
+          <rect id="vesselLiquid" x="-80" y="-130" width="160" height="140" fill="url(#liquidGrad)"/>
+          <rect id="vesselSurface" x="-60" y="-130" width="120" height="2.4" fill="#d9f8ff" opacity=".6"/>
+        </g>
+        <ellipse cx="0" cy="-164" rx="19" ry="5" fill="none" stroke="#d3e9f3" stroke-width="1.5"/>
+        <path d="M 19 -164 Q 27 -166 30 -157 L 21 -156" fill="url(#glassShell)" stroke="#d3e9f3" stroke-width="1.3" stroke-linejoin="round"/>
+        <path d="M -62 -16 Q -66 -34 -48 -58" fill="none" stroke="#ffffff" opacity=".26" stroke-width="3.2" stroke-linecap="round"/>
+        <path d="M -20 -134 L -20 -156" stroke="#ffffff" opacity=".16" stroke-width="2"/>
+        <path d="M 62 -16 Q 66 -34 48 -58" fill="none" stroke="#ffffff" opacity=".1" stroke-width="2"/>`;
+    }
+    return `
+      <path d="M -44 0 Q -54 -8 -54 -36 L -54 -92 Q -54 -106 -34 -114 L -18 -122 L -18 -158 L 18 -158 L 18 -122 L 34 -114 Q 54 -106 54 -92 L 54 -36 Q 54 -8 44 0 Q 0 8 -44 0 Z" fill="url(#glassShell)" stroke="#b7d6e6" stroke-width="1.4"/>
+      <g clip-path="url(#clipBottle)">
+        <rect id="vesselLiquid" x="-64" y="-110" width="128" height="120" fill="url(#liquidGrad)"/>
+        <rect id="vesselSurface" x="-50" y="-110" width="100" height="2.4" fill="#d9f8ff" opacity=".6"/>
+      </g>
+      <ellipse cx="0" cy="-158" rx="18" ry="5" fill="none" stroke="#d3e9f3" stroke-width="1.5"/>
+      <path d="M 18 -158 Q 26 -160 29 -151 L 20 -150" fill="url(#glassShell)" stroke="#d3e9f3" stroke-width="1.3" stroke-linejoin="round"/>
+      <path d="M -40 -8 Q -46 -16 -46 -38" fill="none" stroke="#ffffff" opacity=".3" stroke-width="3.2" stroke-linecap="round"/>
+      <path d="M -20 -126 L -20 -150" stroke="#ffffff" opacity=".16" stroke-width="2"/>`;
+  }
+
+  function renderVessel() {
+    $("vesselArt").innerHTML = vesselMarkup(state.vessel);
+    setVesselLevel(state.volume);
+  }
+
+  function setVesselLevel(v) {
+    const cfg = VESSELS[state.vessel];
+    const rect = $("vesselLiquid");
+    const surf = $("vesselSurface");
+    if (!rect) return;
+    const show = v > 0.01;
+    rect.style.display = show ? "" : "none";
+    if (surf) surf.style.display = show ? "" : "none";
+    if (!show) return;
+    const level = cfg.bottom - (v / CYL.max) * cfg.span;
+    rect.setAttribute("y", level.toFixed(2));
+    rect.setAttribute("height", (4 - level).toFixed(2));
+    if (surf) surf.setAttribute("y", level.toFixed(2));
+  }
+
+  /* ================= cylinder ================= */
+
+  function cylY(v) {
+    return CYL.bottom - (clamp(v, 0, CYL.max) / CYL.max) * (CYL.bottom - CYL.top);
+  }
+
+  function setCylinderLevel(v) {
+    const liquid = $("cylLiquid");
+    const men = $("cylMeniscus");
+    if (v <= 0.015) {
+      liquid.setAttribute("d", "");
+      men.setAttribute("d", "");
+      return;
+    }
+    const y = cylY(v);
+    const l = CYL.left, r = CYL.right, b = CYL.bottom, m = MENISCUS;
+    const edge = y - m;
+    liquid.setAttribute("d",
+      `M ${l} ${edge.toFixed(2)} Q ${CYL.cx} ${y.toFixed(2)} ${r} ${edge.toFixed(2)} L ${r} ${b} L ${l} ${b} Z`);
+    men.setAttribute("d",
+      `M ${l} ${edge.toFixed(2)} Q ${CYL.cx} ${y.toFixed(2)} ${r} ${edge.toFixed(2)}`);
+  }
+
+  function buildScale() {
+    let out = "";
+    for (let i = 0; i <= CYL.max; i++) {
+      const y = cylY(i);
+      const major = i % 5 === 0;
+      out += `<line x1="513" y1="${y.toFixed(2)}" x2="${major ? 532 : 523}" y2="${y.toFixed(2)}" stroke="#eaf9ff" stroke-width="${major ? 1.35 : .85}" opacity="${major ? .95 : .62}" stroke-linecap="round"/>`;
+      if (major) {
+        out += `<text x="536" y="${(y + 3.6).toFixed(2)}" font-family="Inter,sans-serif" font-size="11" font-weight="650" fill="#f4fcff" stroke="#07222c" stroke-width=".75" paint-order="stroke" opacity=".96">${i}</text>`;
+      }
+    }
+    $("cylScale").innerHTML = out;
+  }
+
+  /* ================= task flow ================= */
+
+  function randVolume(prev) {
+    let v = prev;
+    let guard = 0;
+    while ((v === prev || v % 10 === 0) && guard++ < 200) {
+      v = 7 + Math.floor(Math.random() * 41);
+    }
+    return v;
+  }
+
+  function randomVessel(exclude) {
+    const keys = Object.keys(VESSELS).filter(k => k !== exclude);
+    return keys[Math.floor(Math.random() * keys.length)] || "beaker";
+  }
+
+  function setStatus(kind, text) {
+    const chip = $("statusChip");
+    chip.className = "status " + kind;
+    $("statusText").textContent = text;
+  }
+
+  function setFeedback(kind, text) {
+    const el = $("feedback");
+    el.className = "feedback" + (kind ? " " + kind : "");
+    el.textContent = text;
+  }
+
+  function updateTabs() {
+    document.querySelectorAll(".vtab").forEach(b => {
+      b.classList.toggle("active", b.dataset.vessel === state.vessel);
+    });
+  }
+
+  function startTask(vesselId) {
+    if (state.raf) { cancelAnimationFrame(state.raf); state.raf = 0; }
+    if (VESSELS[vesselId]) state.vessel = vesselId;
+    state.phase = "ready";
+    state.attempts = 0;
+    state.volume = randVolume(state.volume);
+
+    $("vesselGroup").setAttribute("transform", "");
+    $("vesselShadow").style.opacity = ".6";
+    $("stream").setAttribute("opacity", "0");
+    $("streamCore").setAttribute("opacity", "0");
+    $("pourBtn").disabled = false;
+    $("pourLabel").textContent = "Перелити в циліндр";
+    $("answer").value = "";
+    $("answer").disabled = true;
+    $("checkBtn").disabled = true;
+    $("resultCard").classList.remove("solved");
+    $("cylMeniscus").classList.remove("pulse", "solved");
+    $("vesselTabs").classList.remove("locked");
+
+    renderVessel();
+    setCylinderLevel(0);
+    updateTabs();
+    $("taskText").textContent = VESSELS[state.vessel].text;
+    $("vesselName").textContent = VESSELS[state.vessel].name;
+    $("attempts").textContent = "0";
+    setStatus("ready", "Рідина в посудині");
+    setFeedback("", "Спочатку перелийте рідину з посудини в мірний циліндр.");
+  }
+
+  /* ================= pouring ================= */
+
+  function startPour() {
+    if (state.phase !== "ready") return;
+    state.phase = "pouring";
+
+    const cfg = VESSELS[state.vessel];
+    const rad = cfg.tilt * Math.PI / 180;
+    const rot = {
+      x: cfg.spout.x * Math.cos(rad) - cfg.spout.y * Math.sin(rad),
+      y: cfg.spout.x * Math.sin(rad) + cfg.spout.y * Math.cos(rad)
+    };
+    const target = { x: CYL.cx - 16, y: 154 };
+    const T = {
+      x: target.x - ANCHOR.x - rot.x,
+      y: target.y - ANCHOR.y - rot.y
+    };
+
+    const volume = state.volume;
+    const group = $("vesselGroup");
+    const stream = $("stream");
+    const streamCore = $("streamCore");
+
+    $("pourBtn").disabled = true;
+    $("pourLabel").textContent = "Переливаємо…";
+    $("vesselTabs").classList.add("locked");
+    setStatus("pouring", "Переливаємо рідину…");
+    setFeedback("", "Зачекайте, рідина переливається в циліндр…");
+
+    const DUR = 1900;
+    const t0 = performance.now();
+
+    function frame(now) {
+      const p = clamp((now - t0) / DUR, 0, 1);
+      const move = easeOut(clamp(p / 0.32, 0, 1));
+      const back = easeInOut(clamp((p - 0.84) / 0.16, 0, 1));
+      const keep = 1 - back;
+      const tx = T.x * move * keep;
+      const ty = T.y * move * keep;
+      const angle = cfg.tilt * easeInOut(clamp((p - 0.16) / 0.30, 0, 1)) * keep;
+      const q = easeInOut(clamp((p - 0.30) / 0.42, 0, 1));
+
+      group.setAttribute("transform", `translate(${tx.toFixed(2)} ${ty.toFixed(2)}) rotate(${angle.toFixed(2)})`);
+      $("vesselShadow").style.opacity = String(0.6 * (1 - move * 0.8));
+      setVesselLevel(volume * (1 - q));
+      setCylinderLevel(volume * q);
+
+      const a = angle * Math.PI / 180;
+      const sx = ANCHOR.x + tx + cfg.spout.x * Math.cos(a) - cfg.spout.y * Math.sin(a);
+      const sy = ANCHOR.y + ty + cfg.spout.x * Math.sin(a) + cfg.spout.y * Math.cos(a);
+      const ey = cylY(volume * q) - 2;
+      const d = `M ${sx.toFixed(1)} ${sy.toFixed(1)} C ${sx.toFixed(1)} ${(sy + 55).toFixed(1)}, ${CYL.cx} ${(ey - 68).toFixed(1)}, ${CYL.cx} ${ey.toFixed(1)}`;
+      const fade = Math.max(0, Math.min(1, (p - 0.305) / 0.06, (0.80 - p) / 0.06));
+
+      stream.setAttribute("d", d);
+      streamCore.setAttribute("d", d);
+      stream.setAttribute("opacity", fade.toFixed(2));
+      streamCore.setAttribute("opacity", (fade * 0.8).toFixed(2));
+
+      if (p >= 1) {
+        group.setAttribute("transform", "");
+        $("vesselShadow").style.opacity = ".6";
+        stream.setAttribute("opacity", "0");
+        streamCore.setAttribute("opacity", "0");
+        setVesselLevel(0);
+        setCylinderLevel(volume);
+        state.phase = "measured";
+        state.raf = 0;
+        $("pourLabel").textContent = "Рідину перелито";
+        $("vesselTabs").classList.remove("locked");
+        $("answer").disabled = false;
+        $("checkBtn").disabled = false;
+        setStatus("measured", "Виміряйте об'єм");
+        setFeedback("", "Рідина в циліндрі. Знайдіть на шкалі поділку, на якій стоїть нижній край меніска.");
+        $("answer").focus();
+        return;
+      }
+      state.raf = requestAnimationFrame(frame);
+    }
+    state.raf = requestAnimationFrame(frame);
+  }
+
+  /* ================= checking ================= */
+
+  function checkAnswer() {
+    if (state.phase !== "measured") return;
+    const raw = $("answer").value.trim().replace(",", ".");
+    const ans = Number(raw);
+    if (!raw || !Number.isFinite(ans)) {
+      setFeedback("error", "Введіть число — об'єм у мілілітрах.");
+      $("answer").focus();
+      return;
+    }
+    state.attempts++;
+    $("attempts").textContent = state.attempts;
+
+    if (Math.abs(ans - state.volume) <= 0.5) {
+      state.phase = "correct";
+      state.score++;
+      $("score").textContent = state.score;
+      $("answer").disabled = true;
+      $("checkBtn").disabled = true;
+      $("resultCard").classList.add("solved");
+      $("cylMeniscus").classList.add("solved");
+      setStatus("correct", "Правильно — об'єм визначено");
+      setFeedback("success", `Правильно! Об'єм рідини — ${state.volume} мл.`);
+    } else {
+      const extra = state.attempts >= 2 ? " Великі позначки — кожні 5 мл, малі — по 1 мл." : "";
+      setStatus("measured", "Спробуйте ще");
+      setFeedback("error", "Неправильно. Перевірте, на якій поділці стоїть нижній край меніска, і спробуйте ще раз." + extra);
+      $("answer").select();
+    }
+  }
+
+  function showHint() {
+    if (state.phase === "ready") {
+      setFeedback("", "Спочатку натисніть «Перелити в циліндр» — тоді з'явиться рівень рідини для вимірювання.");
+      return;
+    }
+    setFeedback("", "Нижній край меніска має збігатися з поділкою шкали. Великі позначки — кожні 5 мл, малі — по 1 мл. Дивіться на рівень меніска збоку.");
+    const m = $("cylMeniscus");
+    m.classList.remove("pulse");
+    void m.getBoundingClientRect();
+    m.classList.add("pulse");
+    setTimeout(() => m.classList.remove("pulse"), 2200);
+  }
+
+  /* ================= events ================= */
+
+  $("pourBtn").addEventListener("click", startPour);
+  $("checkBtn").addEventListener("click", checkAnswer);
+  $("hintBtn").addEventListener("click", showHint);
+  $("newTaskBtn").addEventListener("click", () => startTask(randomVessel(state.vessel)));
+
+  document.querySelectorAll(".vtab").forEach(btn => {
+    btn.addEventListener("click", () => {
+      if (state.phase === "pouring") return;
+      startTask(btn.dataset.vessel);
+    });
+  });
+
+  $("answer").addEventListener("keydown", e => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      checkAnswer();
+    }
+  });
+  $("answer").addEventListener("input", e => {
+    const clean = e.target.value.replace(/[^\d.,]/g, "");
+    if (clean !== e.target.value) e.target.value = clean;
+  });
+
+  buildScale();
+  startTask("beaker");
+})();
+</script>
+</body>
+</html>

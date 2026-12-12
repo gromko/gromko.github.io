@@ -1,0 +1,224 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   width="470.59067"
+   height="528"
+   viewBox="0 0 470.59067 528"
+   role="img"
+   aria-labelledby="title desc"
+   version="1.1"
+   id="svg48"
+   sodipodi:docname="dzherelo_strumu.svg"
+   inkscape:version="1.2.2 (b0a8486541, 2022-12-01)"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg"
+   xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+   xmlns:cc="http://creativecommons.org/ns#"
+   xmlns:dc="http://purl.org/dc/elements/1.1/">
+  <sodipodi:namedview
+     id="namedview50"
+     pagecolor="#ffffff"
+     bordercolor="#000000"
+     borderopacity="0.25"
+     inkscape:showpageshadow="2"
+     inkscape:pageopacity="0.0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#d1d1d1"
+     showgrid="false"
+     inkscape:zoom="0.96520076"
+     inkscape:cx="230.00396"
+     inkscape:cy="263.15769"
+     inkscape:window-width="2560"
+     inkscape:window-height="1020"
+     inkscape:window-x="0"
+     inkscape:window-y="37"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="svg48" />
+  <title
+     id="title">Джерело струму</title>
+  <desc
+     id="desc">Квадратний корпус джерела струму з червоною плюсовою клемою вгорі та синьою мінусовою клемою внизу.</desc>
+  <defs
+     id="defs20">
+    <linearGradient
+       id="case"
+       x1="0"
+       y1="0"
+       x2="1"
+       y2="1">
+      <stop
+         offset="0"
+         stop-color="#f8fafc"
+         id="stop4" />
+      <stop
+         offset="1"
+         stop-color="#dce3eb"
+         id="stop6" />
+    </linearGradient>
+    <linearGradient
+       id="red"
+       x1="217.84883"
+       y1="52.110678"
+       x2="217.84883"
+       y2="140.29798"
+       gradientTransform="scale(1.1452896,0.87314159)"
+       gradientUnits="userSpaceOnUse">
+      <stop
+         offset="0"
+         stop-color="#ff7777"
+         id="stop9" />
+      <stop
+         offset="1"
+         stop-color="#d92732"
+         id="stop11" />
+    </linearGradient>
+    <linearGradient
+       id="blue"
+       x1="217.84883"
+       y1="546.87579"
+       x2="217.84883"
+       y2="635.06309"
+       gradientTransform="scale(1.1452896,0.87314159)"
+       gradientUnits="userSpaceOnUse">
+      <stop
+         offset="0"
+         stop-color="#69b8ff"
+         id="stop14" />
+      <stop
+         offset="1"
+         stop-color="#1766bd"
+         id="stop16" />
+    </linearGradient>
+    <filter
+       id="shadow"
+       x="-0.01025641"
+       y="-0.01025641"
+       width="1.0205128"
+       height="1.0205128">
+      <feDropShadow
+         dx="0"
+         dy="9"
+         stdDeviation="10"
+         flood-color="#182334"
+         flood-opacity=".18" />
+    </filter>
+  </defs>
+  <!-- корпус -->
+  <!-- верхня клема (+) -->
+  <!-- нижня клема (-) -->
+  <!-- напис -->
+  <g
+     id="g1027"
+     transform="translate(-70.03154,-36)">
+    <rect
+       style="fill:#999999;stroke:#fcfcfc;stroke-width:3.66011"
+       id="rect885"
+       width="466.93057"
+       height="462.64044"
+       x="71.861595"
+       y="69.6054"
+       rx="48.908489"
+       ry="53.628181" />
+    <rect
+       x="252"
+       y="48"
+       width="96"
+       height="72"
+       rx="13"
+       fill="url(#red)"
+       stroke="#a91f2a"
+       stroke-width="5"
+       id="rect26"
+       style="fill:url(#red)" />
+    <rect
+       x="266"
+       y="38"
+       width="68"
+       height="20"
+       rx="7"
+       fill="#e94a52"
+       stroke="#a91f2a"
+       stroke-width="4"
+       id="rect28" />
+    <path
+       d="m 300,63 v 42"
+       stroke="#a91f2a"
+       stroke-width="5"
+       opacity="0.35"
+       id="path30" />
+    <text
+       x="300"
+       y="96"
+       text-anchor="middle"
+       font-family="Arial, sans-serif"
+       font-size="48px"
+       font-weight="700"
+       fill="#ffffff"
+       id="text32">+</text>
+    <rect
+       x="252"
+       y="480"
+       width="96"
+       height="72"
+       rx="13"
+       fill="url(#blue)"
+       stroke="#14539a"
+       stroke-width="5"
+       id="rect34"
+       style="fill:url(#blue)" />
+    <rect
+       x="266"
+       y="542"
+       width="68"
+       height="20"
+       rx="7"
+       fill="#3989d8"
+       stroke="#14539a"
+       stroke-width="4"
+       id="rect36" />
+    <text
+       x="300"
+       y="531"
+       text-anchor="middle"
+       font-family="Arial, sans-serif"
+       font-size="52px"
+       font-weight="700"
+       fill="#ffffff"
+       id="text38">−</text>
+    <text
+       x="300"
+       y="286"
+       text-anchor="middle"
+       font-family="Arial, sans-serif"
+       font-size="39px"
+       font-weight="700"
+       fill="#263548"
+       id="text40">Джерело</text>
+    <text
+       x="300"
+       y="337"
+       text-anchor="middle"
+       font-family="Arial, sans-serif"
+       font-size="39px"
+       font-weight="700"
+       fill="#263548"
+       id="text42">струму</text>
+    <circle
+       cx="483.80231"
+       cy="131.04005"
+       fill="#9aa8b8"
+       id="circle46"
+       style="fill:#00ff00;stroke-width:2.49999"
+       r="20" />
+  </g>
+  <metadata
+     id="metadata1029">
+    <rdf:RDF>
+      <cc:Work
+         rdf:about="">
+        <dc:title>Джерело струму</dc:title>
+      </cc:Work>
+    </rdf:RDF>
+  </metadata>
+</svg>

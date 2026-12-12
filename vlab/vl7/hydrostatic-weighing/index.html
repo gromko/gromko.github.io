@@ -1,0 +1,1052 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Гідростатичне зважування тіла — онлайн-симулятор</title>
+<style>
+  :root{
+    --bg0:#061016; --bg1:#0a1820;
+    --brd:rgba(255,255,255,.09);
+    --text:#e9f2f6; --muted:#92a8b4;
+    --cyan:#5fd7f5; --cyan2:#a9edff;
+    --green:#7fe3b0; --red:#ff9187; --amber:#ffc776;
+    --shadow:0 24px 60px rgba(0,0,0,.5);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    min-height:100vh; color:var(--text);
+    font-family:"Inter","Segoe UI",Roboto,system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+    background:
+      radial-gradient(1100px 620px at 14% -14%, #173441 0%, transparent 60%),
+      radial-gradient(950px 620px at 104% 2%, #102a38 0%, transparent 58%),
+      linear-gradient(180deg,var(--bg1),var(--bg0) 62%);
+    background-attachment:fixed;
+  }
+  .wrap{max-width:1240px;margin:0 auto;padding:28px 22px 44px}
+  header.top{display:flex;align-items:flex-start;justify-content:space-between;gap:22px;margin-bottom:20px}
+  .eyebrow{display:flex;align-items:center;gap:9px;font-size:10.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--cyan);font-weight:650}
+  .eyebrow::before{content:"";width:24px;height:1px;background:linear-gradient(90deg,transparent,var(--cyan))}
+  h1{font-size:clamp(23px,2.6vw,34px);line-height:1.12;letter-spacing:-.02em;margin:9px 0 8px;font-weight:760}
+  h1 em{font-style:normal;color:var(--cyan2)}
+  .sub{margin:0;max-width:690px;font-size:13.5px;line-height:1.6;color:var(--muted)}
+  .top-actions{display:flex;align-items:center;gap:9px;flex-shrink:0;padding-top:6px;flex-wrap:wrap;justify-content:flex-end}
+  .counter{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:#9db2bd;border:1px solid var(--brd);background:rgba(255,255,255,.04);border-radius:11px;padding:9px 13px;white-space:nowrap}
+  .counter b{color:#eafbff;font-weight:700;font-variant-numeric:tabular-nums}
+  .btn{
+    appearance:none;border:1px solid var(--brd);border-radius:12px;background:rgba(255,255,255,.06);
+    color:var(--text);font:inherit;font-size:12.5px;font-weight:650;padding:10px 15px;cursor:pointer;
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;
+    transition:transform .15s ease,background .15s ease,border-color .15s ease,box-shadow .15s ease,opacity .15s ease;
+  }
+  .btn:hover{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.18);transform:translateY(-1px)}
+  .btn:active{transform:translateY(0) scale(.985)}
+  .btn:disabled{opacity:.38;cursor:not-allowed;transform:none;box-shadow:none}
+  .btn.primary{
+    background:linear-gradient(180deg,#8ae6fb,#3fc3e6);color:#04242e;border-color:rgba(255,255,255,.35);
+    box-shadow:0 10px 26px rgba(55,190,225,.24),inset 0 1px 0 rgba(255,255,255,.7);
+  }
+  .btn.primary:hover{background:linear-gradient(180deg,#a4efff,#50cdec);box-shadow:0 12px 30px rgba(55,190,225,.32),inset 0 1px 0 rgba(255,255,255,.75)}
+  .btn .ico{width:15px;height:15px;flex:0 0 auto}
+  .btn.wide{width:100%}
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) 372px;gap:18px;align-items:start}
+  .stage{
+    position:relative;border:1px solid var(--brd);border-radius:22px;padding:14px;
+    background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.02));
+    box-shadow:var(--shadow);overflow:hidden;
+  }
+  .stage-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:2px 4px 12px}
+  .status{display:inline-flex;align-items:center;gap:9px;font-size:11.5px;font-weight:600;color:var(--muted)}
+  .status .dot{width:8px;height:8px;border-radius:50%;background:#7f95a3;box-shadow:0 0 0 4px rgba(127,149,163,.1);transition:all .25s ease}
+  .status.ready .dot{background:var(--cyan);box-shadow:0 0 0 4px rgba(95,215,245,.12),0 0 12px rgba(95,215,245,.5)}
+  .status.busy .dot{background:var(--amber);box-shadow:0 0 0 4px rgba(255,199,118,.12),0 0 12px rgba(255,199,118,.55);animation:blink 1s ease infinite}
+  .status.measure .dot{background:var(--cyan2);box-shadow:0 0 0 4px rgba(169,237,255,.12),0 0 12px rgba(169,237,255,.6)}
+  .status.correct .dot{background:var(--green);box-shadow:0 0 0 4px rgba(127,227,176,.14),0 0 14px rgba(127,227,176,.7)}
+  @keyframes blink{0%,100%{opacity:1}50%{opacity:.45}}
+  .stage-note{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#6f8794;white-space:nowrap}
+  .scene-wrap{border-radius:16px;overflow:hidden;background:radial-gradient(720px 520px at 48% 36%,#12303e 0%,#0a1b24 58%,#071219 100%);border:1px solid rgba(255,255,255,.05)}
+  .scene{display:block;width:100%;height:auto;user-select:none}
+  .stage-foot{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 5px 2px;font-size:11.5px;color:#718895}
+  .stage-foot b{color:#a9c2ce;font-weight:650}
+  .panel{display:flex;flex-direction:column;gap:14px}
+  .card{border:1px solid var(--brd);border-radius:18px;background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.022));box-shadow:0 16px 34px rgba(0,0,0,.28)}
+  .pad{padding:16px}
+  .card h2{margin:0;font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);font-weight:650}
+  .card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+  .precision{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:#758d9a;text-align:right}
+  .steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}
+  .steps li{display:flex;gap:10px;align-items:flex-start;padding:8px 9px;border-radius:10px;border:1px solid transparent;transition:background .2s ease,border-color .2s ease}
+  .steps .n{
+    flex:0 0 auto;width:21px;height:21px;border-radius:50%;display:grid;place-items:center;
+    font-size:11px;font-weight:700;color:#8ba1ad;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);
+    font-variant-numeric:tabular-nums;transition:all .2s ease;
+  }
+  .steps b{display:block;font-size:12px;color:#cfe2ea;font-weight:650;line-height:1.3}
+  .steps .s{display:block;font-size:11px;color:#7d95a2;line-height:1.45;margin-top:2px}
+  .steps li.active{background:rgba(95,215,245,.075);border-color:rgba(95,215,245,.26)}
+  .steps li.active .n{background:linear-gradient(180deg,#8ae6fb,#3fc3e6);color:#05242e;border-color:rgba(255,255,255,.35);box-shadow:0 4px 12px rgba(63,195,230,.35)}
+  .steps li.active b{color:#eafbff}
+  .steps li.done .n{background:rgba(127,227,176,.16);color:#9ff0c8;border-color:rgba(127,227,176,.35)}
+  .steps li.done .s{color:#6d8794}
+  .given{
+    border:1px dashed rgba(95,215,245,.3);background:rgba(95,215,245,.06);border-radius:10px;
+    padding:8px 11px;font-size:11.5px;color:#9db2bd;margin-bottom:11px;line-height:1.5;
+  }
+  .given b{color:#eafbff;font-variant-numeric:tabular-nums}
+  .readout{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid rgba(255,255,255,.07);background:rgba(255,255,255,.035);border-radius:11px;padding:9px 12px;margin-bottom:11px}
+  .readout span{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:#7f95a2}
+  .readout b{font-size:16px;font-variant-numeric:tabular-nums;color:#eafbff;font-weight:700}
+  .readout b.empty{color:#5f7682;font-weight:600}
+  .answer-label{display:block;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:#7f95a2;margin-bottom:8px}
+  .answer-row{display:flex;align-items:stretch;gap:8px;margin-bottom:9px}
+  .answer-box{
+    flex:1;display:flex;align-items:center;gap:6px;border:1px solid rgba(95,215,245,.24);
+    background:rgba(4,26,34,.55);border-radius:12px;padding:2px 12px;
+    transition:border-color .2s ease,box-shadow .2s ease,opacity .2s ease;
+  }
+  .answer-box:focus-within{border-color:rgba(95,215,245,.7);box-shadow:0 0 0 3px rgba(95,215,245,.12)}
+  .answer-box.locked{opacity:.45}
+  .answer-box input{width:100%;min-width:0;border:0;background:transparent;color:#eafbff;font:inherit;font-size:22px;font-weight:700;padding:6px 0;outline:none;font-variant-numeric:tabular-nums}
+  .answer-box input::placeholder{color:#4f6d7a}
+  .answer-box input:disabled{color:#8fb3c1}
+  .answer-box .unit{font-size:11px;font-weight:650;color:#7f9fac;white-space:nowrap}
+  #volBtn{padding:0 16px;font-size:12.5px}
+  .answer-row .btn{flex:0 0 auto}
+  .feedback{margin-top:2px;border-radius:10px;padding:9px 11px;font-size:11.5px;line-height:1.5;color:#9db2bd;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.06)}
+  .feedback.error{color:#ffb7b1;background:rgba(255,90,80,.09);border-color:rgba(255,120,110,.25)}
+  .feedback.success{color:#baf3d8;background:rgba(70,210,140,.1);border-color:rgba(110,230,170,.28)}
+  .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:11px}
+  .actions .btn{flex:1}
+  .meta-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:11px;font-size:11px;color:#7e95a1}
+  .link{appearance:none;border:0;background:none;color:var(--cyan);font:inherit;font-size:11.5px;font-weight:600;padding:4px 0;cursor:pointer}
+  .link:hover{color:var(--cyan2);text-decoration:underline}
+  .hidden{display:none!important}
+  details.rules{padding:0;overflow:hidden}
+  details.rules summary{list-style:none;cursor:pointer;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:650}
+  details.rules summary::-webkit-details-marker{display:none}
+  .chev{width:8px;height:8px;border-right:1.6px solid #8fa6b2;border-bottom:1.6px solid #8fa6b2;transform:rotate(45deg);transition:transform .2s ease;margin-right:3px}
+  details[open] .chev{transform:rotate(-135deg)}
+  .rules-body{padding:0 16px 15px;font-size:12px;line-height:1.6;color:#a9bcc6}
+  .rules-body ol{margin:0;padding-left:18px}
+  .rules-body li{margin:0 0 7px}
+  .rules-body b{color:#e3f3f9;font-weight:650}
+  .formula{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .formula span{border:1px solid rgba(95,215,245,.22);background:rgba(95,215,245,.07);border-radius:8px;padding:4px 9px;font-size:11.5px;color:#bfe9f6;font-weight:600}
+  .footer-note{font-size:10.5px;line-height:1.55;color:#5f7682;margin:0;padding:0 4px}
+  ::selection{background:rgba(95,215,245,.28)}
+  #scene .body{cursor:pointer}
+  #scene .body.act .bod{animation:objGlow 2.2s ease-in-out infinite}
+  #scene .body.disabled{cursor:default}
+  #scene .body.is-done{cursor:not-allowed}
+  #scene .body.is-done .bod{opacity:.55}
+  #scene .cylact{cursor:pointer}
+  @keyframes objGlow{
+    0%,100%{filter:drop-shadow(0 0 1px rgba(95,215,245,.3))}
+    50%{filter:drop-shadow(0 0 9px rgba(95,215,245,.8))}
+  }
+  @media (max-width:1080px){
+    .layout{grid-template-columns:1fr}
+    .panel{display:grid;grid-template-columns:1fr 1fr;align-items:start}
+    .panel .rules,.panel .footer-note{grid-column:1/-1}
+  }
+  @media (max-width:720px){
+    .wrap{padding:18px 14px 30px}
+    header.top{flex-direction:column;gap:12px}
+    .top-actions{width:100%;justify-content:flex-start}
+    .stage{padding:10px;border-radius:18px}
+    .stage-note{display:none}
+    .stage-foot{flex-direction:column;align-items:flex-start;gap:4px}
+    .panel{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div>
+      <div class="eyebrow">Лабораторна робота · архімедова сила</div>
+      <h1>Гідростатичне <em>зважування тіла</em></h1>
+      <p class="sub">Виміряйте видовження пружини з тілом у повітрі та у воді, визначте об'єм тіла за рівнем води в циліндрі — і обчисліть масу тіла за зміною видовження пружини.</p>
+    </div>
+    <div class="top-actions">
+      <span class="counter">Досліджено: <b id="doneCount">0</b> з 2</span>
+      <button class="btn" id="resetBtn" type="button">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 12a9 9 0 1 0 2.6-6.4"/><path d="M3 3v6h6"/>
+        </svg>
+        Скинути
+      </button>
+    </div>
+  </header>
+
+  <main class="layout">
+
+    <section class="stage">
+      <div class="stage-bar">
+        <div class="status ready" id="statusChip"><span class="dot"></span><span id="statusText">Виберіть тіло</span></div>
+        <span class="stage-note">штатив · пружина · циліндр</span>
+      </div>
+
+      <div class="scene-wrap">
+        <svg class="scene" id="scene" viewBox="0 0 780 560" role="img" aria-label="Штатив із пружиною та лінійкою, мірний циліндр із водою і два тіла на столі">
+
+          <defs>
+            <radialGradient id="spotBg" cx="50%" cy="36%" r="66%">
+              <stop offset="0" stop-color="#173a49"/>
+              <stop offset=".56" stop-color="#0c2029"/>
+              <stop offset="1" stop-color="#071219"/>
+            </radialGradient>
+            <linearGradient id="benchTop" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#38505c"/>
+              <stop offset=".5" stop-color="#223541"/>
+              <stop offset="1" stop-color="#15252e"/>
+            </linearGradient>
+            <linearGradient id="basePlate" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#4a626f"/>
+              <stop offset=".45" stop-color="#2b3f4a"/>
+              <stop offset="1" stop-color="#122029"/>
+            </linearGradient>
+            <linearGradient id="rodGrad" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#8fa6b3"/>
+              <stop offset=".35" stop-color="#5d737f"/>
+              <stop offset="1" stop-color="#2c3d46"/>
+            </linearGradient>
+            <linearGradient id="glassShell" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#eaf9ff" stop-opacity=".2"/>
+              <stop offset=".34" stop-color="#c8edfa" stop-opacity=".07"/>
+              <stop offset=".72" stop-color="#ffffff" stop-opacity=".03"/>
+              <stop offset="1" stop-color="#dff6ff" stop-opacity=".16"/>
+            </linearGradient>
+            <linearGradient id="glassFront" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#ffffff" stop-opacity=".13"/>
+              <stop offset=".22" stop-color="#ffffff" stop-opacity=".02"/>
+              <stop offset=".78" stop-color="#ffffff" stop-opacity="0"/>
+              <stop offset="1" stop-color="#ffffff" stop-opacity=".09"/>
+            </linearGradient>
+            <linearGradient id="waterGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#7fe8fb"/>
+              <stop offset=".3" stop-color="#3fc4e2"/>
+              <stop offset=".75" stop-color="#1b93bb"/>
+              <stop offset="1" stop-color="#0d6a8e"/>
+            </linearGradient>
+            <linearGradient id="rulerGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#eef5f8"/>
+              <stop offset=".16" stop-color="#cfdee6"/>
+              <stop offset=".62" stop-color="#a8bcc7"/>
+              <stop offset="1" stop-color="#c7d8e1"/>
+            </linearGradient>
+            <linearGradient id="steelGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#93a7b4"/>
+              <stop offset=".35" stop-color="#5a6d7a"/>
+              <stop offset=".75" stop-color="#33424d"/>
+              <stop offset="1" stop-color="#1d2933"/>
+            </linearGradient>
+            <linearGradient id="aluFront" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#eef3f6"/>
+              <stop offset=".4" stop-color="#c3d0d9"/>
+              <stop offset="1" stop-color="#8fa2af"/>
+            </linearGradient>
+            <linearGradient id="aluTop" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#f7fafc"/>
+              <stop offset="1" stop-color="#cfe0ea"/>
+            </linearGradient>
+            <linearGradient id="aluSide" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#aebfca"/>
+              <stop offset="1" stop-color="#7e94a1"/>
+            </linearGradient>
+            <filter id="softBlur" x="-70%" y="-70%" width="240%" height="240%">
+              <feGaussianBlur stdDeviation="2.4"/>
+            </filter>
+            <clipPath id="cylInner">
+              <rect x="392" y="310" width="76" height="142"/>
+            </clipPath>
+          </defs>
+
+          <rect width="780" height="560" fill="url(#spotBg)"/>
+          <ellipse cx="390" cy="310" rx="340" ry="215" fill="#0d2833" opacity=".5"/>
+          <g opacity=".14" stroke="#8fdcf1" stroke-width=".7">
+            <path d="M 40 150 H 186"/><path d="M 40 178 H 154"/>
+            <path d="M 610 132 H 742"/><path d="M 640 160 H 748"/>
+          </g>
+
+          <rect x="16" y="500" width="748" height="14" rx="7" fill="url(#benchTop)"/>
+          <rect x="16" y="513" width="748" height="24" rx="10" fill="#0a151c"/>
+          <path d="M 30 503 H 750" stroke="#bfe2ef" opacity=".18" stroke-width="1"/>
+
+          <g id="standStatic">
+            <ellipse cx="665" cy="502" rx="76" ry="7" fill="#04090c" opacity=".55" filter="url(#softBlur)"/>
+            <rect x="601" y="486" width="128" height="14" rx="6" fill="url(#basePlate)" stroke="#0a141b"/>
+            <rect x="609" y="488" width="112" height="3" rx="1.5" fill="#ffffff" opacity=".16"/>
+            <rect x="659" y="64" width="12" height="424" rx="5" fill="url(#rodGrad)" stroke="#0a141b" stroke-width="1"/>
+            <rect x="661" y="68" width="2.5" height="414" rx="1.2" fill="#ffffff" opacity=".22"/>
+          </g>
+
+          <g id="tray">
+            <rect x="170" y="492" width="160" height="8" rx="3" fill="url(#basePlate)" stroke="#0a141b"/>
+            <rect x="178" y="493.5" width="144" height="2" rx="1" fill="#ffffff" opacity=".16"/>
+            <ellipse cx="250" cy="502" rx="88" ry="5" fill="#04090c" opacity=".45" filter="url(#softBlur)"/>
+          </g>
+
+          <g id="cylBack">
+            <ellipse cx="430" cy="502" rx="70" ry="7" fill="#04090c" opacity=".55" filter="url(#softBlur)"/>
+            <rect x="372" y="466" width="116" height="24" rx="8" fill="url(#basePlate)" stroke="#0a141b"/>
+            <rect x="380" y="469" width="100" height="3" rx="1.5" fill="#ffffff" opacity=".14"/>
+            <path d="M 380 300 L 380 452 Q 380 468 400 468 L 460 468 Q 480 468 480 452 L 480 300 Z" fill="url(#glassShell)" stroke="#a9cadb" stroke-width="1.5"/>
+            <rect x="392" y="310" width="76" height="142" fill="#08202a" opacity=".5"/>
+            <g clip-path="url(#cylInner)">
+              <rect id="waterRect" x="392" y="382" width="76" height="70" fill="url(#waterGrad)"/>
+              <ellipse id="waterTop" cx="430" cy="382" rx="38" ry="3.6" fill="#a9efff" opacity=".75"/>
+            </g>
+            <g id="startMark" class="hidden">
+              <line x1="392" y1="363.3" x2="468" y2="363.3" stroke="#a9edff" stroke-width="1" stroke-dasharray="3 4" opacity=".6"/>
+            </g>
+            <path d="M 386 308 L 386 446" stroke="#ffffff" opacity=".24" stroke-width="4" stroke-linecap="round"/>
+            <path d="M 474 314 L 474 446" stroke="#ffffff" opacity=".1" stroke-width="2"/>
+            <ellipse cx="430" cy="300" rx="50" ry="7" fill="none" stroke="#d3e9f3" stroke-width="1.7"/>
+            <path d="M 480 299 Q 491 298 492 309 L 477 309" fill="url(#glassShell)" stroke="#d3e9f3" stroke-width="1.3" stroke-linejoin="round"/>
+          </g>
+
+          <g id="trayBodies"></g>
+
+          <g id="armG">
+            <rect x="430" y="70" width="241" height="9" rx="4" fill="url(#rodGrad)" stroke="#0a141b" stroke-width="1"/>
+            <rect x="432" y="72" width="233" height="2" rx="1" fill="#ffffff" opacity=".22"/>
+            <rect x="653" y="64" width="24" height="20" rx="4" fill="url(#basePlate)" stroke="#0a141b" stroke-width="1"/>
+            <circle cx="665" cy="69" r="2.6" fill="#8fa6b3" stroke="#0a141b" stroke-width=".8"/>
+            <rect x="423" y="79" width="14" height="12" rx="3" fill="#3a505c" stroke="#0a141b" stroke-width="1"/>
+            <circle cx="430" cy="86" r="2.2" fill="#c9a86a" stroke="#5d4720" stroke-width=".7"/>
+            <g id="rulerRig">
+              <line x1="496" y1="130" x2="665" y2="130" stroke="#5d737f" stroke-width="6" stroke-linecap="round"/>
+              <line x1="498" y1="128.4" x2="663" y2="128.4" stroke="#c8dde7" stroke-width="1.1" stroke-linecap="round" opacity=".5"/>
+              <rect x="656" y="122" width="18" height="16" rx="3" fill="#4a626f" stroke="#0a141b" stroke-width="1"/>
+            </g>
+            <g id="ruler"></g>
+            <path id="springCoil" d="" fill="none" stroke="#dbe8ee" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+            <line id="hookLine" x1="430" y1="200" x2="430" y2="209" stroke="#dbe8ee" stroke-width="1.8" stroke-linecap="round"/>
+            <g id="pointer" pointer-events="none">
+              <line id="readLine" x1="452" y1="200" x2="492" y2="200" stroke="#5fd7f5" stroke-width="1" stroke-dasharray="3 3" opacity=".4"/>
+              <line id="ptrLine" x1="438" y1="200" x2="488" y2="200" stroke="#a9edff" stroke-width="1.6" stroke-linecap="round"/>
+              <path id="ptrTip" d="M 488 196 L 488 204 L 496 200 Z" fill="#a9edff"/>
+            </g>
+          </g>
+
+          <g id="hangBodyG"></g>
+
+          <g id="cylFront" pointer-events="none">
+            <path d="M 380 300 L 380 452 Q 380 468 400 468 L 460 468 Q 480 468 480 452 L 480 300 Z" fill="url(#glassFront)"/>
+            <rect id="waterTint" x="392" y="382" width="76" height="70" fill="#4fc8e6" opacity=".3" clip-path="url(#cylInner)"/>
+            <g id="cylScale"></g>
+            <path d="M 386 308 L 386 446" stroke="#ffffff" opacity=".2" stroke-width="3.4" stroke-linecap="round"/>
+          </g>
+
+          <text x="250" y="548" text-anchor="middle" font-family="Inter,sans-serif" font-size="9.5" letter-spacing="1.6" fill="#69828f">ТІЛА</text>
+          <text x="535" y="548" text-anchor="middle" font-family="Inter,sans-serif" font-size="9.5" letter-spacing="1.6" fill="#69828f">МІРНИЙ ЦИЛІНДР</text>
+          <text x="665" y="548" text-anchor="middle" font-family="Inter,sans-serif" font-size="9.5" letter-spacing="1.6" fill="#69828f">ШТАТИВ</text>
+        </svg>
+      </div>
+
+      <div class="stage-foot">
+        <span><b>Порада:</b> клацайте по тілу, щоб підвісити, занурити й підняти його. Циліндр під тіло підсуває клацок по ньому самому.</span>
+      </div>
+    </section>
+
+    <aside class="panel">
+
+      <section class="card pad">
+        <div class="card-head">
+          <h2>Хід роботи</h2>
+          <span class="precision">2 тіла · 5 кроків</span>
+        </div>
+        <ol class="steps" id="steps">
+          <li data-step="1" class="active"><span class="n">1</span><div><b>Підвісьте тіло на пружину</b><span class="s">У повітрі виміряйте видовження x₁ за лінійкою.</span></div></li>
+          <li data-step="2"><span class="n">2</span><div><b>Підсуньте циліндр під тіло</b><span class="s">Клацніть по мірному циліндру.</span></div></li>
+          <li data-step="3"><span class="n">3</span><div><b>Занурте тіло у воду</b><span class="s">Виміряйте видовження x₂ у воді.</span></div></li>
+          <li data-step="4"><span class="n">4</span><div><b>Визначте об'єм V</b><span class="s">Різниця рівнів води до і після занурення.</span></div></li>
+          <li data-step="5"><span class="n">5</span><div><b>Обчисліть масу m</b><span class="s">m = ρ·V·x₁/(x₁−x₂), ρ води = 1 г/см³.</span></div></li>
+        </ol>
+      </section>
+
+      <section class="card pad">
+        <div class="card-head">
+          <h2>Вимірювання</h2>
+        </div>
+
+        <div class="given">Густина води <b>ρ = 1 г/см³</b> · початковий рівень води <b>50 мл</b></div>
+        <div class="readout"><span>Тіло</span><b id="bodyTag" class="empty">не вибрано</b></div>
+
+        <label class="answer-label" for="volInput">Об'єм тіла V</label>
+        <div class="answer-row">
+          <div class="answer-box locked" id="volBox">
+            <input id="volInput" type="text" inputmode="decimal" autocomplete="off" placeholder="—" disabled aria-label="Введіть об'єм тіла в кубічних сантиметрах за різницею рівнів води">
+            <span class="unit">см³</span>
+          </div>
+          <button class="btn" id="volBtn" type="button" disabled>ОК</button>
+        </div>
+
+        <div class="hidden" id="massBlock">
+          <label class="answer-label" for="massInput">Маса тіла m</label>
+          <div class="answer-row">
+            <div class="answer-box" id="massBox">
+              <input id="massInput" type="text" inputmode="decimal" autocomplete="off" placeholder="—" aria-label="Введіть масу тіла в грамах">
+              <span class="unit">г</span>
+            </div>
+          </div>
+          <button class="btn primary wide" id="massBtn" type="button">Перевірити масу</button>
+        </div>
+
+        <div class="feedback" id="feedback" aria-live="polite">Клацніть по тілу на столі — воно повіситься на пружину.</div>
+
+        <div class="actions">
+          <button class="btn primary hidden" id="nextBtn" type="button">Наступне тіло</button>
+        </div>
+
+        <div class="meta-row">
+          <span>m = ρ·V·x₁/(x₁−x₂)</span>
+          <button class="link" id="hintBtn" type="button">Підказка</button>
+        </div>
+      </section>
+
+      <details class="card rules">
+        <summary><span>Як визначити масу гідростатичним зважуванням</span><span class="chev"></span></summary>
+        <div class="rules-body">
+          <ol>
+            <li>Підвісьте тіло на пружину <b>у повітрі</b> і виміряйте видовження <b>x₁</b> за лінійкою (0 — нижній кінець нерозтягнутої пружини).</li>
+            <li>Підсуньте під тіло мірний циліндр із водою і повністю занурте тіло — пружина скоротиться до <b>x₂</b>.</li>
+            <li>Об'єм тіла <b>V</b> — різниця рівнів води (1 мл = 1 см³).</li>
+            <li>Виштовхувальна сила врівноважує різницю видовжень: за нею вага тіла у повітрі більша за архімедову силу у <b>x₁/(x₁−x₂)</b> разів.</li>
+            <li>Маса тіла: <b>m = ρ·V·x₁/(x₁−x₂)</b>, де ρ = 1 г/см³ — густина води.</li>
+          </ol>
+          <div class="formula">
+            <span>Δx = x₁ − x₂</span><span>m = ρ·V·x₁/Δx</span><span>ρ = 1 г/см³</span>
+          </div>
+        </div>
+      </details>
+
+      <p class="footer-note">Навчальний симулятор: обидва тіла тонуть у воді. Пружина одна й та сама, тому видовження прямо пропорційні силам; тіла мають різні маси та об'єми.</p>
+    </aside>
+  </main>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  const $ = id => document.getElementById(id);
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const easeInOut = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+  const easeOut = t => 1 - Math.pow(1 - t, 3);
+
+  const SPRING_X = 430;
+  const SPRING_TOP = 92;          // верх пружини (локально в armG)
+  const FREE_END = 140;           // нижній кінець нерозтягнутої пружини / нуль лінійки
+  const PXCM = 12;
+  const LOWER = 160;               // наскільки опускається тримач у воду, пкс
+
+  const CYL = { bottom: 452, top: 310, max: 80, pxPerMl: 1.775 };
+  const START_WATER = 50;
+  const CYL_REST_X = 105;         // зсув циліндра праворуч (поза пружиною)
+
+  const BODIES = {
+    iron: { key: "iron", label: "Тіло 1", kind: "cyl",   V: 20, m: 156, rho: 7.8, x1: 7.8,  x2: 6.8,  trayX: 215, H: 44 },
+    alu:  { key: "alu",  label: "Тіло 2", kind: "block", V: 30, m: 81,  rho: 2.7, x1: 4.05, x2: 2.55, trayX: 288, H: 46 }
+  };
+  const ORDER = ["iron", "alu"];
+
+  const state = {
+    sel: null,
+    phase: "pick",      // pick | busy | air | over | immersed | mass | done
+    busyText: "",
+    busyStep: 1,
+    flying: false,
+    animating: false,
+    cylUnder: false,
+    cylX: CYL_REST_X,
+    armOff: 0,
+    extCm: 0,
+    water: START_WATER,
+    pos: {},
+    done: {},
+    tries: { vol: 0, mass: 0 }
+  };
+  let raf = 0, token = 0;
+
+  const fmt = (n, d = 2) => n.toFixed(d).replace(".", ",");
+  function num(raw){
+    const s = String(raw).trim().replace(/\s+/g, "").replace(",", ".");
+    if (!s) return NaN;
+    const v = Number(s);
+    return Number.isFinite(v) && v > 0 ? v : NaN;
+  }
+  const waterY = v => CYL.bottom - clamp(v, 0, CYL.max) * CYL.pxPerMl;
+  const trayTarget = key => ({ x: BODIES[key].trayX, y: 492 - BODIES[key].H });
+  const hangPos = () => ({ x: SPRING_X, y: FREE_END + state.armOff + state.extCm * PXCM + 4 });
+
+  /* ---------- побудова сцени ---------- */
+
+  function buildRuler(){
+    let out =
+      `<rect x="452" y="114" width="44" height="182" rx="4" fill="url(#rulerGrad)" stroke="#14262f" stroke-width="1"/>` +
+      `<rect x="453.5" y="115.1" width="41" height="1.5" rx=".75" fill="#ffffff" opacity=".55"/>` +
+      `<rect x="453.5" y="293.4" width="41" height="1.4" rx=".7" fill="#5d7784" opacity=".5"/>`;
+    for (let half = 0; half <= 24; half++){
+      const cm = half / 2;
+      const y = FREE_END + cm * PXCM;
+      const isZero = half === 0;
+      const isCm = half % 2 === 0;
+      const len = isCm ? 11 : 5.5;
+      const col = isZero ? "#0b7f9e" : isCm ? "#16303d" : "#2c4a58";
+      const w = isZero ? 1.9 : isCm ? .9 : .6;
+      const op = isZero ? 1 : isCm ? .85 : .55;
+      out += `<line x1="496" y1="${y.toFixed(1)}" x2="${(496 - len).toFixed(1)}" y2="${y.toFixed(1)}" stroke="${col}" stroke-width="${w}" opacity="${op}"/>`;
+      if (isCm && half % 4 === 0){
+        out += `<text x="482" y="${(y + 3.4).toFixed(1)}" text-anchor="end" font-family="Inter,sans-serif" font-size="9.5" font-weight="${isZero ? 800 : 650}" fill="${isZero ? "#0b6f8a" : "#16303d"}">${cm}</text>`;
+      }
+    }
+    out += `<circle cx="460" cy="125" r="1.9" fill="#7e94a1" stroke="#46606e" stroke-width=".6"/>`;
+    out += `<circle cx="460" cy="285" r="1.9" fill="#7e94a1" stroke="#46606e" stroke-width=".6"/>`;
+    $("ruler").innerHTML = out;
+  }
+
+  function buildScale(){
+    let out = "";
+    for (let ml = 0; ml <= CYL.max; ml++){
+      const y = waterY(ml);
+      const major = ml % 10 === 0;
+      const mid = !major && ml % 5 === 0;
+      const len = major ? 13 : mid ? 8 : 4;
+      out += `<line x1="382" y1="${y.toFixed(2)}" x2="${(382 + len).toFixed(2)}" y2="${y.toFixed(2)}" stroke="#04141c" stroke-width="${major ? 3 : mid ? 2.4 : 1.8}" opacity=".5" stroke-linecap="round"/>`;
+      out += `<line x1="382" y1="${y.toFixed(2)}" x2="${(382 + len).toFixed(2)}" y2="${y.toFixed(2)}" stroke="#f4fcff" stroke-width="${major ? 1.3 : mid ? .95 : .65}" opacity="${major ? 1 : mid ? .9 : .75}" stroke-linecap="round"/>`;
+      if (major){
+        out += `<text x="398" y="${(y + 3.4).toFixed(2)}" font-family="Inter,sans-serif" font-size="10" font-weight="650" fill="#f4fcff" stroke="#04141c" stroke-width="1" paint-order="stroke">${ml}</text>`;
+      }
+    }
+    out += `<text x="384" y="304" font-family="Inter,sans-serif" font-size="9.5" font-weight="650" fill="#f4fcff" stroke="#04141c" stroke-width=".8" paint-order="stroke">мл</text>`;
+    $("cylScale").innerHTML = out;
+  }
+
+
+  function bodyMarkup(key){
+    const b = BODIES[key];
+    const inner = b.kind === "cyl"
+      ? `<ellipse cx="0" cy="38" rx="20" ry="6" fill="#2b3947" stroke="#0a141b" stroke-width="1.1"/>
+         <rect x="-20" y="14" width="40" height="24" fill="url(#steelGrad)"/>
+         <ellipse cx="0" cy="14" rx="20" ry="6" fill="#aebfca" stroke="#0a141b" stroke-width="1.1"/>
+         <rect x="-13" y="18" width="6" height="20" rx="3" fill="#ffffff" opacity=".16"/>`
+      : `<polygon points="28,14 38,6 38,38 28,46" fill="url(#aluSide)" stroke="#33424d" stroke-width="1" stroke-linejoin="round"/>
+         <polygon points="-28,14 28,14 38,6 -18,6" fill="url(#aluTop)" stroke="#33424d" stroke-width="1" stroke-linejoin="round"/>
+         <rect x="-28" y="14" width="56" height="32" fill="url(#aluFront)" stroke="#33424d" stroke-width="1.1"/>
+         <rect x="-24" y="17" width="48" height="3" rx="1.5" fill="#ffffff" opacity=".35"/>`;
+    return `
+      <g class="body" id="body-${key}" data-key="${key}" tabindex="0" role="button" aria-label="${b.label} — клацніть, щоб підвісити на пружину або зняти">
+        <g class="bod">
+          <circle cx="0" cy="6" r="5" fill="none" stroke="#9fb4c0" stroke-width="2"/>
+          <rect x="-2.5" y="9" width="5" height="6" fill="#5d737f"/>
+          ${inner}
+        </g>
+      </g>`;
+  }
+
+  function renderBodies(){
+    $("trayBodies").innerHTML = ORDER.map(bodyMarkup).join("");
+    document.querySelectorAll(".body").forEach(g => {
+      g.addEventListener("click", e => {
+        e.stopPropagation();
+        onBodyClick(g.dataset.key);
+      });
+      g.addEventListener("keydown", e => {
+        if (e.key === "Enter" || e.key === " "){
+          e.preventDefault();
+          e.stopPropagation();
+          onBodyClick(g.dataset.key);
+        }
+      });
+    });
+  }
+
+  function placeBody(key, x, y){
+    const g = $("body-" + key);
+    if (g) g.setAttribute("transform", `translate(${x.toFixed(2)} ${y.toFixed(2)})`);
+  }
+
+  function springPathD(bot){
+    let d = `M ${SPRING_X} ${SPRING_TOP + 2} L ${SPRING_X} ${SPRING_TOP + 10}`;
+    let y = SPRING_TOP + 10, dir = 1;
+    while (y < bot - 9){
+      const ny = y + 8;
+      d += ` L ${SPRING_X + 8 * dir} ${ny}`;
+      y = ny;
+      dir *= -1;
+    }
+    d += ` L ${SPRING_X} ${bot}`;
+    return d;
+  }
+
+  function renderAll(){
+    const bot = FREE_END + state.extCm * PXCM;
+    $("armG").setAttribute("transform", `translate(0 ${state.armOff.toFixed(2)})`);
+    $("springCoil").setAttribute("d", springPathD(bot));
+    const hook = $("hookLine");
+    hook.setAttribute("y1", bot.toFixed(1));
+    hook.setAttribute("y2", (bot + 9).toFixed(1));
+    const pl = $("ptrLine");
+    pl.setAttribute("y1", bot.toFixed(1));
+    pl.setAttribute("y2", bot.toFixed(1));
+    $("ptrTip").setAttribute("d", `M 488 ${(bot - 4).toFixed(1)} L 488 ${(bot + 4).toFixed(1)} L 496 ${bot.toFixed(1)} Z`);
+    const rl = $("readLine");
+    rl.setAttribute("y1", bot.toFixed(1));
+    rl.setAttribute("y2", bot.toFixed(1));
+
+    $("cylBack").setAttribute("transform", `translate(${state.cylX.toFixed(2)} 0)`);
+    $("cylFront").setAttribute("transform", `translate(${state.cylX.toFixed(2)} 0)`);
+    const wy = waterY(state.water);
+    const wh = Math.max(0, CYL.bottom - wy);
+    const wr = $("waterRect");
+    wr.setAttribute("y", wy.toFixed(2));
+    wr.setAttribute("height", wh.toFixed(2));
+    $("waterTop").setAttribute("cy", wy.toFixed(2));
+    const wt = $("waterTint");
+    wt.setAttribute("y", wy.toFixed(2));
+    wt.setAttribute("height", wh.toFixed(2));
+
+    if (state.sel && !state.flying){
+      const p = hangPos();
+      state.pos[state.sel] = p;
+      placeBody(state.sel, p.x, p.y);
+    }
+  }
+
+  /* ---------- анімація ---------- */
+
+  function cancelAnim(){
+    token++;
+    if (raf) cancelAnimationFrame(raf);
+    raf = 0;
+  }
+
+  function runFrames(dur, step, done){
+    cancelAnim();
+    const tk = token;
+    const t0 = performance.now();
+    function frame(now){
+      if (tk !== token) return;
+      const raw = (now - t0) / dur;
+      const p = Number.isFinite(raw) ? clamp(raw, 0, 1) : 0;
+      step(p);
+      if (p < 1) raf = requestAnimationFrame(frame);
+      else { raf = 0; if (done) done(); }
+    }
+    raf = requestAnimationFrame(frame);
+  }
+
+  function setBusy(step, text){
+    state.animating = true;
+    state.phase = "busy";
+    state.busyStep = step;
+    state.busyText = text;
+  }
+  function endBusy(){
+    state.animating = false;
+  }
+
+  /* ---------- переходи ---------- */
+
+  function attachBody(key){
+    const b = BODIES[key];
+    state.sel = key;
+    state.flying = true;
+    $("hangBodyG").appendChild($("body-" + key));
+    setBusy(1, "Підвішуємо тіло на пружину…");
+    clearAnswers();
+    updateUI();
+    setFeedback("", state.busyText);
+    const from = { x: state.pos[key].x, y: state.pos[key].y };
+    const hookPos = { x: SPRING_X, y: FREE_END + state.armOff + 4 };
+    runFrames(880, p => {
+      if (p < 0.55){
+        // тіло підлітає до гака, пружина ще не розтягнута
+        const e = easeInOut(p / 0.55);
+        state.extCm = 0;
+        const x = from.x + (hookPos.x - from.x) * e;
+        const y = from.y + (hookPos.y - from.y) * e - Math.sin(Math.PI * e) * 26;
+        state.pos[key] = { x: x, y: y };
+        placeBody(key, x, y);
+      } else {
+        // тіло на гаку: пружина розтягується і несе його вниз
+        state.flying = false;
+        state.extCm = b.x1 * easeOut((p - 0.55) / 0.45);
+      }
+      renderAll();
+    }, () => {
+      state.flying = false;
+      endBusy();
+      state.phase = state.cylUnder ? "over" : "air";
+      renderAll();
+      updateUI();
+      setFeedback("", state.cylUnder
+        ? `Тіло підвішено над циліндром. Виміряйте видовження у повітрі x₁ за лінійкою, потім клацніть по тілу, щоб занурити його.`
+        : `Тіло у повітрі. Виміряйте видовження пружини x₁ за лінійкою (нуль — на рівні нижнього кінця вільної пружини), потім підсуньте циліндр під тіло.`);
+    });
+  }
+
+  function detachBody(done){
+    const key = state.sel;
+    if (!key){ if (done) done(); return; }
+    const b = BODIES[key];
+    state.flying = true;
+    $("trayBodies").appendChild($("body-" + key));
+    setBusy(1, "Знімаємо тіло з пружини…");
+    updateUI();
+    setFeedback("", state.busyText);
+    const from = { x: state.pos[key].x, y: state.pos[key].y };
+    const to = trayTarget(key);
+    runFrames(820, p => {
+      if (p < 0.35){
+        // тіло тримають на місці, пружина скорочується
+        state.extCm = b.x1 * (1 - easeOut(p / 0.35));
+        state.pos[key] = { x: from.x, y: from.y };
+        placeBody(key, from.x, from.y);
+      } else {
+        const e = easeInOut((p - 0.35) / 0.65);
+        state.extCm = 0;
+        const x = from.x + (to.x - from.x) * e;
+        const y = from.y + (to.y - from.y) * e - Math.sin(Math.PI * e) * 26;
+        state.pos[key] = { x: x, y: y };
+        placeBody(key, x, y);
+      }
+      renderAll();
+    }, () => {
+      state.flying = false;
+      state.extCm = 0;
+      state.sel = null;
+      endBusy();
+      state.phase = "pick";
+      renderAll();
+      updateUI();
+      setFeedback("", "Тіло знято, пружина повернулася у вихідне положення. Виберіть тіло на столі.");
+      if (done) done();
+    });
+  }
+
+  function slideCylinder(toUnder, done){
+    setBusy(2, toUnder ? "Підсуваємо циліндр під тіло…" : "Відсуваємо циліндр…");
+    updateUI();
+    setFeedback("", state.busyText);
+    const from = state.cylX;
+    const to = toUnder ? 0 : CYL_REST_X;
+    runFrames(680, p => {
+      state.cylX = from + (to - from) * easeInOut(p);
+      renderAll();
+    }, () => {
+      state.cylUnder = toUnder;
+      endBusy();
+      if (done) done();
+    });
+  }
+
+  function immerseAnim(toWater, done){
+    const b = BODIES[state.sel];
+    setBusy(3, toWater ? "Занурюємо тіло у воду…" : "Піднімаємо тіло з води…");
+    updateUI();
+    setFeedback("", state.busyText);
+    const q0 = toWater ? 0 : 1, q1 = toWater ? 1 : 0;
+    runFrames(1150, p => {
+      const q = q0 + (q1 - q0) * p;
+      state.armOff = LOWER * easeInOut(q);
+      const sub = clamp((q - 0.3) / 0.7, 0, 1);
+      state.extCm = b.x1 + (b.x2 - b.x1) * easeInOut(sub);
+      const rise = clamp((q - 0.25) / 0.75, 0, 1);
+      state.water = START_WATER + b.V * easeInOut(rise);
+      renderAll();
+    }, () => {
+      endBusy();
+      if (done) done();
+    });
+  }
+
+  function liftOut(done){
+    immerseAnim(false, () => {
+      state.phase = "over";
+      $("startMark").classList.add("hidden");
+      renderAll();
+      updateUI();
+      if (done) done();
+    });
+  }
+
+  function exitToTray(){
+    if (state.animating || state.phase !== "done") return;
+    const step3 = () => detachBody(() => {
+      setFeedback("", "Виберіть наступне тіло на столі.");
+    });
+    const step2 = () => {
+      if (state.cylUnder) slideCylinder(false, step3);
+      else step3();
+    };
+    if (state.phase === "done") liftOut(step2);
+    else step2();
+  }
+
+  /* ---------- кліки ---------- */
+
+  function onBodyClick(key){
+    if (state.animating || state.phase === "busy" || state.phase === "mass") return;
+    if (state.phase === "pick"){
+      if (state.done[key]){
+        setFeedback("", "Це тіло вже досліджене. Виберіть інше.");
+        return;
+      }
+      clearAnswers();
+      attachBody(key);
+      return;
+    }
+    if (key !== state.sel) return;
+    if (state.phase === "immersed"){
+      setBusy(3, "Піднімаємо тіло з води…");
+      liftOut(() => setFeedback("", "Тіло підняте з води. Виміряйте видовження у повітрі ще раз або клацніть по тілу, щоб занурити знову."));
+      return;
+    }
+    if (state.phase === "over"){
+      immerseAnim(true, () => {
+        state.phase = "immersed";
+        $("startMark").classList.remove("hidden");
+        renderAll();
+        updateUI();
+        setFeedback("", "Тіло у воді. Виміряйте видовження x₂ за лінійкою та новий рівень води в циліндрі.");
+        $("volInput").focus();
+      });
+      return;
+    }
+    if (state.phase === "air") detachBody();
+  }
+
+  function onCylClick(){
+    if (state.animating || state.phase === "busy") return;
+    if (state.phase === "immersed" || state.phase === "mass"){
+      setFeedback("", "Спочатку підніміть тіло з води — клацніть по ньому.");
+      return;
+    }
+    if (state.cylUnder){
+      const wasOver = state.phase === "over";
+      slideCylinder(false, () => {
+        if (wasOver) state.phase = "air";
+        updateUI();
+        setFeedback("", state.sel ? "Циліндр відсунуто. Тіло знову у повітрі: видовження x₁ видно за лінійкою." : "Циліндр відсунуто праворуч.");
+      });
+    } else {
+      const wasAir = state.phase === "air";
+      slideCylinder(true, () => {
+        if (wasAir) state.phase = "over";
+        updateUI();
+        setFeedback("", state.sel
+          ? "Циліндр під тілом, тіло над водою. Клацніть по тілу, щоб занурити його."
+          : "Циліндр під пружиною. Підвісьте тіло — воно одразу опиниться над водою.");
+      });
+    }
+  }
+
+  /* ---------- інтерфейс ---------- */
+
+  function setFeedback(kind, text){
+    const el = $("feedback");
+    el.className = "feedback" + (kind ? " " + kind : "");
+    el.textContent = text;
+  }
+
+  function clearAnswers(){
+    $("volInput").value = "";
+    $("massInput").value = "";
+    state.tries = { vol: 0, mass: 0 };
+  }
+
+  const STEP_OF = { pick: 1, air: 2, over: 3, immersed: 4, mass: 5, done: 5 };
+  const STATUS = {
+    pick:     ["ready",   "Виберіть тіло"],
+    air:      ["measure", "Тіло у повітрі"],
+    over:     ["measure", "Тіло над водою"],
+    immersed: ["measure", "Виміряйте об'єм"],
+    mass:     ["measure", "Обчисліть масу"],
+    done:     ["correct", "Готово"]
+  };
+
+  function updateUI(){
+    const ph = state.phase;
+    const busy = state.animating || ph === "busy";
+    const active = ph === "busy" ? state.busyStep : (STEP_OF[ph] || 1);
+
+    document.querySelectorAll(".steps li").forEach(li => {
+      const s = Number(li.dataset.step);
+      li.classList.toggle("active", s === active && ph !== "done");
+      li.classList.toggle("done", s < active || ph === "done");
+    });
+
+    let kind, text;
+    if (ph === "busy"){ kind = "busy"; text = state.busyText || "Зачекайте…"; }
+    else { const st = STATUS[ph] || STATUS.pick; kind = st[0]; text = st[1]; }
+    $("statusChip").className = "status " + kind;
+    $("statusText").textContent = text;
+
+    const b = state.sel ? BODIES[state.sel] : null;
+    $("bodyTag").textContent = b ? b.label : "не вибрано";
+    $("bodyTag").classList.toggle("empty", !b);
+    $("doneCount").textContent = String(Object.keys(state.done).length);
+
+    const volOn = ph === "immersed";
+    $("volInput").disabled = !volOn;
+    $("volBtn").disabled = !volOn;
+    $("volBox").classList.toggle("locked", !volOn);
+
+    $("massBlock").classList.toggle("hidden", !(ph === "mass" || ph === "done"));
+    const massOn = ph === "mass";
+    $("massInput").disabled = !massOn;
+    $("massBtn").disabled = !massOn;
+    $("massBox").classList.toggle("locked", !massOn);
+
+    const allDone = Object.keys(state.done).length >= 2;
+    $("nextBtn").classList.toggle("hidden", ph !== "done");
+    $("nextBtn").textContent = allDone ? "Почати заново" : "Наступне тіло";
+
+    document.querySelectorAll(".body").forEach(g => {
+      const k = g.dataset.key;
+      const act = !busy && (ph === "pick" && !state.done[k] || k === state.sel);
+      g.classList.toggle("act", !!act);
+      g.classList.toggle("is-done", !!state.done[k]);
+      g.classList.toggle("disabled", !act);
+    });
+    $("cylBack").classList.toggle("cylact", !busy && ph !== "immersed" && ph !== "mass" && ph !== "done");
+  }
+
+  /* ---------- перевірки ---------- */
+
+  function checkVolume(){
+    if (state.phase !== "immersed" || !state.sel) return;
+    const b = BODIES[state.sel];
+    const v = num($("volInput").value);
+    if (!Number.isFinite(v)){
+      setFeedback("error", "Введіть число — об'єм тіла в кубічних сантиметрах.");
+      $("volInput").focus();
+      return;
+    }
+    state.tries.vol++;
+    if (Math.abs(v - b.V) <= 1.5){
+      state.phase = "mass";
+      updateUI();
+      setFeedback("success", `Правильно, об'єм тіла V = ${fmt(b.V, 0)} см³. Тепер визначте масу: m = ρ·V·x₁/(x₁−x₂).`);
+      $("massInput").focus();
+    } else {
+      let msg = `Неправильно. Об'єм — це різниця між рівнем води після занурення і початковим (${START_WATER} мл).`;
+      if (state.tries.vol >= 2) msg += ` Зараз рівень води піднявся до ${START_WATER + b.V} мл.`;
+      setFeedback("error", msg);
+      $("volInput").select();
+    }
+  }
+
+  function checkMass(){
+    if (state.phase !== "mass" || !state.sel) return;
+    const b = BODIES[state.sel];
+    const m = num($("massInput").value);
+    if (!Number.isFinite(m)){
+      setFeedback("error", "Введіть число — масу тіла в грамах.");
+      $("massInput").focus();
+      return;
+    }
+    state.tries.mass++;
+    const tol = Math.max(4, b.m * 0.08);
+    if (Math.abs(m - b.m) <= tol){
+      state.done[state.sel] = true;
+      state.phase = "done";
+      updateUI();
+      setFeedback("success", `Правильно! Маса тіла m = ${fmt(b.m, 0)} г (густина тіла ${fmt(b.rho, 1)} г/см³). Пружина скоротилася у воді на Δx = ${fmt(b.x1 - b.x2, 1)} см (x₁ = ${fmt(b.x1, 2)} см, x₂ = ${fmt(b.x2, 2)} см).`);
+      return;
+    }
+    let msg = "Неправильно. Спочатку знайдіть Δx = x₁ − x₂ за лінійкою — на скільки пружина скоротилася у воді, потім m = ρ·V·x₁/Δx.";
+    if (state.tries.mass >= 2) msg += ` Підказка: x₁ = ${fmt(b.x1, 2)} см, x₂ = ${fmt(b.x2, 2)} см, V = ${b.V} см³.`;
+    setFeedback("error", msg);
+    $("massInput").select();
+  }
+
+  function nextBody(){
+    if (state.animating || state.phase !== "done") return;
+    if (Object.keys(state.done).length >= 2){ resetAll(); return; }
+    exitToTray();
+  }
+
+  function resetAll(){
+    cancelAnim();
+    ORDER.forEach(k => {
+      $("trayBodies").appendChild($("body-" + k));
+      const t = trayTarget(k);
+      state.pos[k] = { x: t.x, y: t.y };
+      placeBody(k, t.x, t.y);
+    });
+    state.sel = null;
+    state.phase = "pick";
+    state.animating = false;
+    state.flying = false;
+    state.cylUnder = false;
+    state.cylX = CYL_REST_X;
+    state.armOff = 0;
+    state.extCm = 0;
+    state.water = START_WATER;
+    state.done = {};
+    $("startMark").classList.add("hidden");
+    clearAnswers();
+    renderAll();
+    updateUI();
+    setFeedback("", "Клацніть по тілу на столі — воно повіситься на пружину.");
+  }
+
+  const HINTS = {
+    pick: "Клацніть по тілу на столі — воно підвіситься на пружину, і ви побачите її видовження у повітрі.",
+    air: "Виміряйте x₁ за лінійкою від нуля до покажчика. Потім клацніть по циліндру, щоб підсунути його під тіло.",
+    over: "Клацніть по тілу — воно опуститься у воду, пружина скоротиться. Запишіть новий рівень води.",
+    immersed: "Об'єм V = рівень після занурення мінус 45 мл. Маса: m = ρ·V·x₁/(x₁−x₂).",
+    mass: "Δx = x₁ − x₂ за лінійкою. m = 1 г/см³ · V · x₁/Δx.",
+    done: "Натисніть «Наступне тіло», щоб дослідити друге тіло.",
+    busy: "Зачекайте, обладнання рухається."
+  };
+  function showHint(){
+    if (state.animating || state.phase === "busy") setFeedback("", HINTS.busy);
+    else setFeedback("", HINTS[state.phase] || HINTS.pick);
+  }
+
+  /* ---------- події ---------- */
+
+  $("volBtn").addEventListener("click", checkVolume);
+  $("massBtn").addEventListener("click", checkMass);
+  $("nextBtn").addEventListener("click", nextBody);
+  $("hintBtn").addEventListener("click", showHint);
+  $("resetBtn").addEventListener("click", resetAll);
+  $("cylBack").addEventListener("click", onCylClick);
+
+  $("volInput").addEventListener("keydown", e => {
+    if (e.key === "Enter"){ e.preventDefault(); checkVolume(); }
+  });
+  $("massInput").addEventListener("keydown", e => {
+    if (e.key === "Enter"){ e.preventDefault(); checkMass(); }
+  });
+  document.querySelectorAll("input[type=text]").forEach(inp => {
+    inp.addEventListener("input", e => {
+      const clean = e.target.value.replace(/[^\d.,]/g, "").replace(/([.,].*)[.,]/g, "$1");
+      if (clean !== e.target.value) e.target.value = clean;
+    });
+  });
+
+  /* ---------- старт ---------- */
+
+  buildRuler();
+  buildScale();
+  renderBodies();
+  ORDER.forEach(k => {
+    const t = trayTarget(k);
+    state.pos[k] = { x: t.x, y: t.y };
+    placeBody(k, t.x, t.y);
+  });
+  renderAll();
+  updateUI();
+  setFeedback("", "Клацніть по тілу на столі — воно повіситься на пружину.");
+})();
+</script>
+</body>
+</html>

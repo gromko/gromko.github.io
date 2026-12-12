@@ -1,0 +1,1663 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ККД електричного нагрівника — онлайн-симулятор</title>
+<style>
+  :root{
+    --bg0:#061016; --bg1:#0a1820;
+    --brd:rgba(255,255,255,.09);
+    --text:#e9f2f6; --muted:#92a8b4;
+    --cyan:#5fd7f5; --cyan2:#a9edff;
+    --green:#7fe3b0; --red:#ff9187; --amber:#ffc776;
+    --warm:#ffb08f;
+    --shadow:0 24px 60px rgba(0,0,0,.5);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    min-height:100vh; color:var(--text);
+    font-family:"Inter","Segoe UI",Roboto,system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+    background:
+      radial-gradient(1100px 620px at 14% -14%, #173441 0%, transparent 60%),
+      radial-gradient(950px 620px at 104% 2%, #102a38 0%, transparent 58%),
+      linear-gradient(180deg,var(--bg1),var(--bg0) 62%);
+    background-attachment:fixed;
+  }
+  .wrap{max-width:1240px;margin:0 auto;padding:28px 22px 44px}
+  header.top{display:flex;align-items:flex-start;justify-content:space-between;gap:22px;margin-bottom:20px}
+  .eyebrow{display:flex;align-items:center;gap:9px;font-size:10.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--cyan);font-weight:650}
+  .eyebrow::before{content:"";width:24px;height:1px;background:linear-gradient(90deg,transparent,var(--cyan))}
+  h1{font-size:clamp(23px,2.6vw,34px);line-height:1.14;letter-spacing:-.02em;margin:9px 0 8px;font-weight:760}
+  h1 em{font-style:normal;color:var(--cyan2)}
+  .sub{margin:0;max-width:740px;font-size:13.5px;line-height:1.6;color:var(--muted)}
+  .top-actions{display:flex;align-items:center;gap:9px;flex-shrink:0;padding-top:6px;flex-wrap:wrap;justify-content:flex-end}
+  .counter{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:#9db2bd;border:1px solid var(--brd);background:rgba(255,255,255,.04);border-radius:11px;padding:9px 13px;white-space:nowrap}
+  .counter b{color:#eafbff;font-weight:700;font-variant-numeric:tabular-nums}
+  .btn{
+    appearance:none;border:1px solid var(--brd);border-radius:12px;background:rgba(255,255,255,.06);
+    color:var(--text);font:inherit;font-size:12.5px;font-weight:650;padding:10px 15px;cursor:pointer;
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;
+    transition:transform .15s ease,background .15s ease,border-color .15s ease,box-shadow .15s ease,opacity .15s ease;
+  }
+  .btn:hover{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.18);transform:translateY(-1px)}
+  .btn:active{transform:translateY(0) scale(.985)}
+  .btn:disabled{opacity:.38;cursor:not-allowed;transform:none;box-shadow:none}
+  .btn.primary{
+    background:linear-gradient(180deg,#8ae6fb,#3fc3e6);color:#04242e;border-color:rgba(255,255,255,.35);
+    box-shadow:0 10px 26px rgba(55,190,225,.24),inset 0 1px 0 rgba(255,255,255,.7);
+  }
+  .btn.primary:hover{background:linear-gradient(180deg,#a4efff,#50cdec);box-shadow:0 12px 30px rgba(55,190,225,.32),inset 0 1px 0 rgba(255,255,255,.75)}
+  .btn .ico{width:15px;height:15px;flex:0 0 auto}
+  .btn.wide{width:100%}
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:18px;align-items:start}
+  .stage{
+    position:relative;border:1px solid var(--brd);border-radius:22px;padding:14px;
+    background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.02));
+    box-shadow:var(--shadow);overflow:hidden;
+  }
+  .stage-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:2px 4px 12px}
+  .status{display:inline-flex;align-items:center;gap:9px;font-size:11.5px;font-weight:600;color:var(--muted)}
+  .status .dot{width:8px;height:8px;border-radius:50%;background:#7f95a3;box-shadow:0 0 0 4px rgba(127,149,163,.1);transition:all .25s ease}
+  .status.ready .dot{background:var(--cyan);box-shadow:0 0 0 4px rgba(95,215,245,.12),0 0 12px rgba(95,215,245,.5)}
+  .status.busy .dot{background:var(--amber);box-shadow:0 0 0 4px rgba(255,199,118,.12),0 0 12px rgba(255,199,118,.55);animation:blink 1s ease infinite}
+  .status.measure .dot{background:var(--cyan2);box-shadow:0 0 0 4px rgba(169,237,255,.12),0 0 12px rgba(169,237,255,.6)}
+  .status.correct .dot{background:var(--green);box-shadow:0 0 0 4px rgba(127,227,176,.14),0 0 14px rgba(127,227,176,.7)}
+  @keyframes blink{0%,100%{opacity:1}50%{opacity:.45}}
+  .stage-note{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#6f8794;white-space:nowrap}
+  .scene-wrap{border-radius:16px;overflow:hidden;background:radial-gradient(720px 520px at 48% 36%,#12303e 0%,#0a1b24 58%,#071219 100%);border:1px solid rgba(255,255,255,.05)}
+  .scene{display:block;width:100%;height:auto;user-select:none}
+  .stage-foot{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 5px 2px;font-size:11.5px;color:#718895}
+  .stage-foot b{color:#a9c2ce;font-weight:650}
+  .panel{display:flex;flex-direction:column;gap:14px}
+  .card{border:1px solid var(--brd);border-radius:18px;background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.022));box-shadow:0 16px 34px rgba(0,0,0,.28)}
+  .pad{padding:16px}
+  .card h2{margin:0;font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);font-weight:650}
+  .card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+  .precision{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:#758d9a;text-align:right}
+  .steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}
+  .steps li{display:flex;gap:10px;align-items:flex-start;padding:8px 9px;border-radius:10px;border:1px solid transparent;transition:background .2s ease,border-color .2s ease}
+  .steps .n{flex:0 0 auto;width:21px;height:21px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:700;color:#8ba1ad;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);font-variant-numeric:tabular-nums;transition:all .2s ease}
+  .steps b{display:block;font-size:12px;color:#cfe2ea;font-weight:650;line-height:1.3}
+  .steps .s{display:block;font-size:11px;color:#7d95a2;line-height:1.45;margin-top:2px}
+  .steps li.active{background:rgba(95,215,245,.075);border-color:rgba(95,215,245,.26)}
+  .steps li.active .n{background:linear-gradient(180deg,#8ae6fb,#3fc3e6);color:#05242e;border-color:rgba(255,255,255,.35);box-shadow:0 4px 12px rgba(63,195,230,.35)}
+  .steps li.active b{color:#eafbff}
+  .steps li.done .n{background:rgba(127,227,176,.16);color:#9ff0c8;border-color:rgba(127,227,176,.35)}
+  .task-label{display:block;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:#7f95a2;margin-bottom:8px}
+  .task-hint{font-size:11px;line-height:1.5;color:#7e95a1;margin:8px 0 0}
+  .answer-row{display:flex;align-items:stretch;gap:8px;margin-bottom:9px}
+  .answer-box{flex:1;display:flex;align-items:center;gap:6px;border:1px solid rgba(95,215,245,.24);background:rgba(4,26,34,.55);border-radius:12px;padding:2px 12px;transition:border-color .2s ease,box-shadow .2s ease,opacity .2s ease}
+  .answer-box:focus-within{border-color:rgba(95,215,245,.7);box-shadow:0 0 0 3px rgba(95,215,245,.12)}
+  .answer-box.locked{opacity:.45}
+  .answer-box.awaiting{border-color:rgba(95,215,245,.55);box-shadow:0 0 0 3px rgba(95,215,245,.09)}
+  .answer-box input:disabled{color:#8ea6b2}
+  .answer-box input{width:100%;min-width:0;border:0;background:transparent;color:#eafbff;font:inherit;font-size:20px;font-weight:700;padding:6px 0;outline:none;font-variant-numeric:tabular-nums}
+  .answer-box .unit{font-size:11px;font-weight:650;color:#7f9fac;white-space:nowrap}
+  .feedback{margin-top:2px;border-radius:10px;padding:9px 11px;font-size:11.5px;line-height:1.5;color:#9db2bd;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.06)}
+  .feedback.error{color:#ffb7b1;background:rgba(255,90,80,.09);border-color:rgba(255,120,110,.25)}
+  .feedback.success{color:#baf3d8;background:rgba(70,210,140,.1);border-color:rgba(110,230,170,.28)}
+  .tbl{width:100%;border-collapse:collapse;font-size:11.5px;font-variant-numeric:tabular-nums}
+  .tbl th{font-size:9px;letter-spacing:.07em;text-transform:uppercase;color:#7a919e;font-weight:650;padding:0 3px 7px;text-align:right;white-space:nowrap}
+  .tbl th:first-child{text-align:left}
+  .tbl td{padding:7px 3px;border-top:1px solid rgba(255,255,255,.07);text-align:right;color:#e3f1f7}
+  .tbl td:first-child{text-align:left;color:#a9bec9}
+  .tbl td.na{color:#4b636f}
+  .result{border:1px solid rgba(127,227,176,.32);border-radius:14px;padding:13px;background:linear-gradient(180deg,rgba(70,210,140,.12),rgba(70,210,140,.04))}
+  .result h3{margin:0 0 7px;font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:#9ff0c8;font-weight:700}
+  .result p{margin:0 0 9px;font-size:11.5px;line-height:1.55;color:#c6e8d7}
+  .hidden{display:none!important}
+  .footer-note{margin:2px 4px 0;font-size:10.5px;line-height:1.6;color:#6f8794}
+  .footer-note sub{font-size:.82em}
+  ::selection{background:rgba(95,215,245,.28)}
+  #handG{transition:opacity .18s ease}
+  #scene .act{cursor:default;outline:none}
+  #scene .act.live{cursor:pointer}
+  #scene .act.live .glowable{filter:drop-shadow(0 0 6px rgba(95,215,245,.65));transition:filter .2s ease}
+  #scene .act.live:hover .glowable,#scene .act.live:focus .glowable{filter:drop-shadow(0 0 11px rgba(95,215,245,.95))}
+  #ammeterG.live,#voltmeterG.live,#heaterG.live{filter:drop-shadow(0 0 6px rgba(95,215,245,.8)) drop-shadow(0 0 14px rgba(95,215,245,.5));animation:meterGlowPulse 1.2s ease-in-out infinite}
+  @keyframes meterGlowPulse{0%,100%{filter:drop-shadow(0 0 5px rgba(95,215,245,.65)) drop-shadow(0 0 12px rgba(95,215,245,.4))}50%{filter:drop-shadow(0 0 10px rgba(95,215,245,.95)) drop-shadow(0 0 22px rgba(95,215,245,.65))}}
+  @media (prefers-reduced-motion:reduce){#ammeterG.live,#voltmeterG.live,#heaterG.live{animation:none}}
+  #scene .act:focus-visible{outline:2px solid rgba(95,215,245,.8);outline-offset:2px}
+  #stirG .halo{opacity:0;transition:opacity .2s ease}
+  #stirG.live .halo{opacity:.55;animation:stirPulse 1.2s ease-in-out infinite}
+  #stirG.live .glowable{filter:drop-shadow(0 0 4px rgba(95,215,245,.95)) drop-shadow(0 0 12px rgba(95,215,245,.9))}
+  @keyframes stirPulse{0%,100%{opacity:.25}50%{opacity:.8}}
+  @media (prefers-reduced-motion:reduce){#stirG.live .halo{animation:none}}
+  #metalG.hot .glowable{filter:drop-shadow(0 0 9px rgba(255,140,70,.95))!important}
+  #kettleBubbles{opacity:0;transition:opacity .3s ease}
+  #kettle.busy #kettleBubbles{opacity:1}
+  #kettleBubbles circle{animation:bubbleUp 1.15s linear infinite}
+  #kettleBubbles circle:nth-child(2){animation-delay:.38s}
+  #kettleBubbles circle:nth-child(3){animation-delay:.75s}
+  @keyframes bubbleUp{0%{transform:translateY(0);opacity:0}22%{opacity:.9}100%{transform:translateY(-34px);opacity:0}}
+  #kettleSteam{opacity:.85;transition:opacity .4s ease}
+  #kettle.busy #kettleSteam{opacity:1}
+  #kettleSteam path{transform-box:fill-box;transform-origin:50% 100%;animation:steamRise 2.8s ease-out infinite;opacity:0}
+  #kettle.busy #kettleSteam path{animation-duration:1.6s}
+  #kettleSteam path:nth-child(2){animation-delay:.9s}
+  #kettleSteam path:nth-child(3){animation-delay:1.8s}
+  @keyframes steamRise{
+    0%{transform:translate(0,10px) scale(.7,.5);opacity:0}
+    20%{opacity:.85}
+    55%{transform:translate(-3px,-8px) scale(1,.95);opacity:.65}
+    100%{transform:translate(4px,-30px) scale(1.15,1.25);opacity:0}
+  }
+  @media (prefers-reduced-motion:reduce){#kettleSteam path{animation:none;opacity:.5}}
+  @media (max-width:1080px){.layout{grid-template-columns:1fr}.panel{display:grid;grid-template-columns:1fr 1fr;align-items:start}.panel .wide-card{grid-column:1/-1}}
+  @media (max-width:720px){.wrap{padding:18px 14px 30px}.layout{grid-template-columns:1fr}}
+  #scene.heating .coilGlow{stroke:#ff8a3d;filter:drop-shadow(0 0 6px rgba(255,130,40,.95)) drop-shadow(0 0 14px rgba(255,90,20,.7))}
+  #scene .flowdot{display:none;filter:drop-shadow(0 0 5px rgba(255,45,25,.95)) drop-shadow(0 0 2px rgba(255,60,20,.9))}
+  #scene.on .flowdot{display:block}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <div class="eyebrow">Електричні явища ·</div>
+      <h1>Визначення <em>ККД електричного нагрівника</em></h1>
+      <p class="sub">Налийте воду в калориметр, опустіть у неї спіраль нагрівника, увімкніть струм на 10 хвилин і порівняйте кількість теплоти, яку отримала вода, із теплотою струму: η = Qкор / (U·I·τ).</p>
+    </div>
+    <div class="top-actions">
+      <span class="counter">Дослідів: <b id="doneCount">0</b></span>
+      <button class="btn" id="resetBtn" type="button">Скинути</button>
+    </div>
+  </header>
+  <main class="layout">
+    <section class="stage">
+      <div class="stage-bar">
+        <div class="status ready" id="statusChip"><span class="dot"></span><span id="statusText">Налийте теплу воду в циліндр</span></div>
+        <span class="stage-note">калориметр · спіраль · циліндр · термометр</span>
+      </div>
+      <div class="scene-wrap">
+        <svg class="scene" id="scene" viewBox="0 0 820 580" role="img" aria-label="Установка для визначення ККД електричного нагрівника">
+  <defs>
+    <linearGradient id="benchTop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#38505c"/><stop offset=".5" stop-color="#223541"/><stop offset="1" stop-color="#15252e"/></linearGradient>
+    <linearGradient id="glassFill" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#dff4fb" stop-opacity=".22"/><stop offset=".5" stop-color="#eafaff" stop-opacity=".08"/><stop offset="1" stop-color="#dff4fb" stop-opacity=".2"/></linearGradient>
+    <linearGradient id="waterCold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a5e2f4" stop-opacity=".9"/><stop offset="1" stop-color="#4fa8c8" stop-opacity=".85"/></linearGradient>
+    <linearGradient id="mercuryGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff8d70"/><stop offset=".5" stop-color="#e94f33"/><stop offset="1" stop-color="#a92a17"/></linearGradient>
+    <linearGradient id="woodHolder" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b08254"/><stop offset=".4" stop-color="#96683d"/><stop offset="1" stop-color="#6e4a2c"/></linearGradient>
+    <clipPath id="cylClip2"><path d="M -30 -210 L -30 -14 Q -30 -8 -22 -8 L 22 -8 Q 30 -8 30 -14 L 30 -210 Z"/></clipPath>
+    <clipPath id="calClip2"><path d="M -52 -122 L -52 -16 Q -52 -14 -44 -14 L 44 -14 Q 52 -14 52 -16 L 52 -122 Z"/></clipPath>
+    <clipPath id="glassClip2"><path d="M -25 -74 L -21 -6 Q -21 0 -13 0 L 13 0 Q 21 0 21 -6 L 25 -74 Z"/></clipPath>
+  </defs>
+  <rect width="820" height="580" fill="#071219"/>
+  <rect x="16" y="470" width="788" height="16" rx="8" fill="url(#benchTop)"/>
+  <rect x="16" y="484" width="788" height="12" rx="6" fill="#0a151c"/>
+
+  <!-- проводи кола -->
+  <path d="M70 106 V62 H225" fill="none" stroke="#caa06a" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+  <path id="wireTopHeater" d="M375 62 H750 V170" fill="none" stroke="#caa06a" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+  <path id="wireBotHeater" d="M180 340 H560 V170 H630" fill="none" stroke="#caa06a" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M120 340 H70 V219" fill="none" stroke="#caa06a" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+  <!-- проводи вольтметра: + до верхньої шини, − до нижньої -->
+  <path d="M210 160 V62" fill="none" stroke="#b0503c" stroke-width="3" stroke-linecap="round"/>
+  <path d="M210 310 V340" fill="none" stroke="#8a5a4a" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="210" cy="62" r="4.5" fill="#ffd27f"/><circle cx="210" cy="340" r="4.5" fill="#ffd27f"/>
+
+  <!-- рух зарядів -->
+  <path id="flowPath" d="M70 106 V62 H750 V410 H630 V290 H560 V340 H70 Z" fill="none" stroke="none"/>
+  <g pointer-events="none">
+    <circle class="flowdot" r="4" fill="#ffe600" stroke="#b35c12" stroke-width=".8"><animateMotion dur="7s" repeatCount="indefinite"><mpath href="#flowPath"/></animateMotion></circle>
+    <circle class="flowdot" r="4" fill="#ffe600" stroke="#b35c12" stroke-width=".8"><animateMotion dur="7s" begin="-0.4375s" repeatCount="indefinite"><mpath href="#flowPath"/></animateMotion></circle>
+    <circle class="flowdot" r="4" fill="#ffe600" stroke="#b35c12" stroke-width=".8"><animateMotion dur="7s" begin="-0.8750s" repeatCount="indefinite"><mpath href="#flowPath"/></animateMotion></circle>
+    <circle class="flowdot" r="4" fill="#ffe600" stroke="#b35c12" stroke-width=".8"><animateMotion dur="7s" begin="-1.3125s" repeatCount="indefinite"><mpath href="#flowPath"/></animateMotion></circle>
+    <circle class="flowdot" r="4" fill="#ffe600" stroke="#b35c12" stroke-width=".8"><animateMotion dur="7s" begin="-1.7500s" repeatCount="indefinite"><mpath href="#flowPath"/></animateMotion></circle>
+    <circle class="flowdot" r="4" fill="#ffe600" stroke="#b35c12" stroke-width=".8"><animateMotion dur="7s" begin="-2.1875s" repeatCount="indefinite"><mpath href="#flowPath"/></animateMotion></circle>
+    <circle class="flowdot" r="4" fill="#ffe600" stroke="#b35c12" stroke-width=".8"><animateMotion dur="7s" begin="-2.6250s" repeatCount="indefinite"><mpath href="#flowPath"/></animateMotion></circle>
+    <circle class="flowdot" r="4" fill="#ffe600" stroke="#b35c12" stroke-width=".8"><animateMotion dur="7s" begin="-3.0625s" repeatCount="indefinite"><mpath href="#flowPath"/></animateMotion></circle>
+    <circle class="flowdot" r="4" fill="#ffe600" stroke="#b35c12" stroke-width=".8"><animateMotion dur="7s" begin="-3.5000s" repeatCount="indefinite"><mpath href="#flowPath"/></animateMotion></circle>
+    <circle class="flowdot" r="4" fill="#ffe600" stroke="#b35c12" stroke-width=".8"><animateMotion dur="7s" begin="-3.9375s" repeatCount="indefinite"><mpath href="#flowPath"/></animateMotion></circle>
+    <circle class="flowdot" r="4" fill="#ffe600" stroke="#b35c12" stroke-width=".8"><animateMotion dur="7s" begin="-4.3750s" repeatCount="indefinite"><mpath href="#flowPath"/></animateMotion></circle>
+    <circle class="flowdot" r="4" fill="#ffe600" stroke="#b35c12" stroke-width=".8"><animateMotion dur="7s" begin="-4.8125s" repeatCount="indefinite"><mpath href="#flowPath"/></animateMotion></circle>
+    <circle class="flowdot" r="4" fill="#ffe600" stroke="#b35c12" stroke-width=".8"><animateMotion dur="7s" begin="-5.2500s" repeatCount="indefinite"><mpath href="#flowPath"/></animateMotion></circle>
+    <circle class="flowdot" r="4" fill="#ffe600" stroke="#b35c12" stroke-width=".8"><animateMotion dur="7s" begin="-5.6875s" repeatCount="indefinite"><mpath href="#flowPath"/></animateMotion></circle>
+    <circle class="flowdot" r="4" fill="#ffe600" stroke="#b35c12" stroke-width=".8"><animateMotion dur="7s" begin="-6.1250s" repeatCount="indefinite"><mpath href="#flowPath"/></animateMotion></circle>
+    <circle class="flowdot" r="4" fill="#ffe600" stroke="#b35c12" stroke-width=".8"><animateMotion dur="7s" begin="-6.5625s" repeatCount="indefinite"><mpath href="#flowPath"/></animateMotion></circle>
+  </g>
+
+  <!-- джерело струму -->
+  <g>
+<svg x="15" y="95" width="110" height="124" viewBox="0 0 470.59067 528" overflow="visible">
+<defs
+     id="cs-defs20">
+    <linearGradient
+       id="cs-case"
+       x1="0"
+       y1="0"
+       x2="1"
+       y2="1">
+      <stop
+         offset="0"
+         stop-color="#f8fafc"
+         id="cs-stop4" />
+      <stop
+         offset="1"
+         stop-color="#dce3eb"
+         id="cs-stop6" />
+    </linearGradient>
+    <linearGradient
+       id="cs-red"
+       x1="217.84883"
+       y1="52.110678"
+       x2="217.84883"
+       y2="140.29798"
+       gradientTransform="scale(1.1452896,0.87314159)"
+       gradientUnits="userSpaceOnUse">
+      <stop
+         offset="0"
+         stop-color="#ff7777"
+         id="cs-stop9" />
+      <stop
+         offset="1"
+         stop-color="#d92732"
+         id="cs-stop11" />
+    </linearGradient>
+    <linearGradient
+       id="cs-blue"
+       x1="217.84883"
+       y1="546.87579"
+       x2="217.84883"
+       y2="635.06309"
+       gradientTransform="scale(1.1452896,0.87314159)"
+       gradientUnits="userSpaceOnUse">
+      <stop
+         offset="0"
+         stop-color="#69b8ff"
+         id="cs-stop14" />
+      <stop
+         offset="1"
+         stop-color="#1766bd"
+         id="cs-stop16" />
+    </linearGradient>
+    <filter
+       id="cs-shadow"
+       x="-0.01025641"
+       y="-0.01025641"
+       width="1.0205128"
+       height="1.0205128">
+      <feDropShadow
+         dx="0"
+         dy="9"
+         stdDeviation="10"
+         flood-color="#182334"
+         flood-opacity=".18" />
+    </filter>
+  </defs>
+  <!-- корпус -->
+  <!-- верхня клема (+) -->
+  <!-- нижня клема (-) -->
+  <!-- напис -->
+  <g
+     id="cs-g1027"
+     transform="translate(-70.03154,-36)">
+    <rect
+       style="fill:#999999;stroke:#fcfcfc;stroke-width:3.66011"
+       id="cs-rect885"
+       width="466.93057"
+       height="462.64044"
+       x="71.861595"
+       y="69.6054"
+       rx="48.908489"
+       ry="53.628181" />
+    <rect
+       x="252"
+       y="48"
+       width="96"
+       height="72"
+       rx="13"
+       fill="url(#cs-red)"
+       stroke="#a91f2a"
+       stroke-width="5"
+       id="cs-rect26"
+       style="fill:url(#cs-red)" />
+    <rect
+       x="266"
+       y="38"
+       width="68"
+       height="20"
+       rx="7"
+       fill="#e94a52"
+       stroke="#a91f2a"
+       stroke-width="4"
+       id="cs-rect28" />
+    <path
+       d="m 300,63 v 42"
+       stroke="#a91f2a"
+       stroke-width="5"
+       opacity="0.35"
+       id="cs-path30" />
+    <text
+       x="300"
+       y="96"
+       text-anchor="middle"
+       font-family="Arial, sans-serif"
+       font-size="48px"
+       font-weight="700"
+       fill="#ffffff"
+       id="cs-text32">+</text>
+    <rect
+       x="252"
+       y="480"
+       width="96"
+       height="72"
+       rx="13"
+       fill="url(#cs-blue)"
+       stroke="#14539a"
+       stroke-width="5"
+       id="cs-rect34"
+       style="fill:url(#cs-blue)" />
+    <rect
+       x="266"
+       y="542"
+       width="68"
+       height="20"
+       rx="7"
+       fill="#3989d8"
+       stroke="#14539a"
+       stroke-width="4"
+       id="cs-rect36" />
+    <text
+       x="300"
+       y="531"
+       text-anchor="middle"
+       font-family="Arial, sans-serif"
+       font-size="52px"
+       font-weight="700"
+       fill="#ffffff"
+       id="cs-text38">−</text>
+    <text
+       x="300"
+       y="286"
+       text-anchor="middle"
+       font-family="Arial, sans-serif"
+       font-size="39px"
+       font-weight="700"
+       fill="#263548"
+       id="cs-text40">Джерело</text>
+    <text
+       x="300"
+       y="337"
+       text-anchor="middle"
+       font-family="Arial, sans-serif"
+       font-size="39px"
+       font-weight="700"
+       fill="#263548"
+       id="cs-text42">струму</text>
+    <circle
+       cx="483.80231"
+       cy="131.04005"
+       fill="#9aa8b8"
+       id="cs-circle46"
+       style="fill:#00ff00;stroke-width:2.49999"
+       r="20" />
+  </g>
+    </svg>
+    <text x="150" y="162" text-anchor="middle" fill="#cfe7f2" font-family="Inter,sans-serif" font-size="13" font-weight="700">24 В</text>
+  </g>
+
+<!-- ключ -->
+  <g id="switchG" class="act" tabindex="0" role="button" aria-label="Ключ коло" transform="translate(0 -100)">
+    <rect x="92" y="402" width="96" height="58" fill="transparent" pointer-events="all"/>
+    <g class="glowable">
+      <rect x="98" y="446" width="84" height="10" rx="4" fill="#334650" stroke="#16242d" stroke-width="1.2"/>
+      <rect x="116" y="428" width="8" height="20" fill="#8a6a42"/>
+      <circle cx="120" cy="440" r="5" fill="#d9a05b" stroke="#6b4e2e" stroke-width="1"/>
+      <rect x="176" y="428" width="8" height="20" fill="#8a6a42"/>
+      <circle cx="180" cy="440" r="5" fill="#d9a05b" stroke="#6b4e2e" stroke-width="1"/>
+      <g id="switchBlade" transform="rotate(-38 120 440)">
+        <line x1="120" y1="440" x2="178" y2="440" stroke="#e8f2f6" stroke-width="5" stroke-linecap="round"/>
+        <circle cx="182" cy="440" r="7" fill="#e05252" stroke="#5c1a1a" stroke-width="1.2"/>
+      </g>
+    </g>
+    <text x="150" y="480" text-anchor="middle" fill="#9fc0ce" font-family="Inter,sans-serif" font-size="11">ключ</text>
+  </g>
+
+<!-- Glass of warm water -->
+  <g id="roomGlass" class="act" tabindex="0" role="button" aria-label="Склянка з теплою водою" transform="translate(70 468)">
+    <g class="glowable">
+      <ellipse cx="0" cy="2" rx="29" ry="5" fill="#04090c" opacity=".45"/>
+      <g clip-path="url(#glassClip2)"><g id="roomWaterG"><rect id="roomWater" x="-160" y="-64" width="320" height="120" fill="url(#waterCold)"/><ellipse id="roomSurface" cx="0" cy="-64" rx="25" ry="4.5" fill="#ffe9d2" opacity=".8"/></g></g>
+      <path d="M -25 -74 L -21 -6 Q -21 0 -13 0 L 13 0 Q 21 0 21 -6 L 25 -74" fill="url(#glassFill)" stroke="#bfe6f5" stroke-width="1.2"/>
+      <text x="0" y="-84" text-anchor="middle" fill="#aec6d0" font-size="8.5" font-family="Inter,sans-serif">вода</text>
+    </g>
+  </g>
+
+<!-- Cylinder -->
+  <g id="cylG" class="act" tabindex="0" role="button" aria-label="Мірний циліндр" transform="translate(370 478)">
+    <g class="glowable">
+      <ellipse cx="0" cy="4" rx="48" ry="6" fill="#04090c" opacity=".5"/>
+      <g clip-path="url(#cylClip2)"><g id="cylWaterG"><rect id="cylWater" x="-160" y="0" width="320" height="300" fill="url(#waterCold)"/><ellipse id="cylSurface" cx="0" cy="0" rx="31" ry="4.5" fill="#ffe9d2" opacity="0"/></g></g>
+      <g id="cylTicks"></g>
+      <path d="M -32 -212 L -32 -14 Q -32 -8 -24 -8 L 24 -8 Q 32 -8 32 -14 L 32 -212" fill="url(#glassFill)" stroke="#bfe6f5" stroke-width="1.3"/>
+      <text x="0" y="-196" text-anchor="middle" font-family="Inter,sans-serif" font-size="8.5" fill="#7fa8b8">МЛ</text>
+    </g>
+  </g>
+
+<!-- Calorimeter -->
+  <g id="calG" class="act" tabindex="0" role="button" aria-label="Калориметр" transform="translate(690 470)">
+    <g class="glowable">
+      <ellipse cx="0" cy="4" rx="82" ry="8" fill="#04090c" opacity=".5"/>
+      <path d="M -78 -130 L -78 -12 Q -78 -2 -64 -2 L 64 -2 Q 78 -2 78 -12 L 78 -130" fill="none" stroke="#5c727f" stroke-width="13" stroke-linejoin="round"/>
+      <path d="M -52 -122 L -52 -16 Q -52 -14 -44 -14 L 44 -14 Q 52 -14 52 -16 L 52 -122 Z" fill="#0a1c25"/>
+      <g clip-path="url(#calClip2)"><g id="calWaterG"><rect id="calWater" x="-180" y="-18" width="360" height="300" fill="url(#waterCold)"/><ellipse id="calSurface" cx="0" cy="-18" rx="52" ry="5" fill="#ffe9d2" opacity="0"/></g></g>
+    </g>
+  </g>
+
+<!-- підставка термометра -->
+  <g id="thermoStand">
+    <ellipse cx="470" cy="472" rx="20" ry="4" fill="#04090c" opacity=".45"/>
+    <rect x="452" y="448" width="36" height="22" rx="4" fill="url(#woodHolder)" stroke="#3a2410" stroke-width="1.1"/>
+    <rect x="458" y="444" width="24" height="6" rx="3" fill="#6e4a2c" stroke="#3a2410" stroke-width=".8"/>
+    <ellipse cx="470" cy="447" rx="6" ry="2.4" fill="#2a1810"/>
+  </g>
+
+  <!-- Thermometer -->
+  <g id="thermoG" class="act" tabindex="0" role="button" aria-label="Термометр" transform="translate(470 447)">
+    <rect x="-18" y="-270" width="36" height="280" fill="transparent" pointer-events="all"/>
+    <g class="glowable">
+              
+              <!-- скляний корпус -->
+              <path d="M -4 -5 L -4 -66 C -4 -73 -11 -72 -11 -80 L -11 -256 Q -11 -264 0 -264 Q 11 -264 11 -256 L 11 -80 C 11 -72 4 -73 4 -66 L 4 -5 Q 4 0 0 0 Q -4 0 -4 -5 Z"
+                    fill="#dcedf4" fill-opacity=".34" stroke="#d3ecf7" stroke-width="1.2"/>
+              <!-- шкальна пластинка -->
+              <rect x="-8.5" y="-257" width="17" height="178" rx="3" fill="#f7fbfd" opacity=".95"/>
+              <g id="thermoTicks"></g>
+              <!-- капіляр, стовпчик і резервуар -->
+              <path d="M 0 -254 V -18" stroke="#9fb6c2" stroke-width="3" opacity=".55"/>
+              <rect id="mercury" x="-1.4" y="-119" width="2.8" height="103" fill="url(#mercuryGrad)"/>
+              <rect x="-2.8" y="-23" width="5.6" height="20" rx="2.8" fill="url(#mercuryGrad)" stroke="#8f1f10" stroke-width=".6"/>
+              <path d="M -8.6 -84 V -250 M -2.4 -8 V -62" stroke="#ffffff" stroke-width="1.2" opacity=".6" stroke-linecap="round"/>
+              <rect x="-5" y="-269" width="10" height="7" rx="2" fill="#8ea4b0"/>
+            </g>
+  </g>
+
+<!-- Stirrer -->
+  <g id="stirG" class="act" tabindex="0" role="button" aria-label="Мішалка" transform="translate(660 300)">
+    <rect x="-16" y="-8" width="32" height="138" fill="transparent" pointer-events="all"/>
+    <g class="glowable">
+      <path class="halo" d="M 0 0 L 0 120" stroke="#2fc4ee" stroke-width="12" stroke-linecap="round"/>
+      <path d="M 0 0 L 0 120" stroke="#d7eef7" stroke-width="4" stroke-linecap="round"/>
+    </g>
+  </g>
+
+
+  <!-- спіраль нагрівника з клемами -->
+  <g id="heaterG" class="act" tabindex="0" role="button" aria-label="Ніхромова спіраль нагрівника" transform="translate(0 -120)">
+    <rect x="624" y="290" width="12" height="120" fill="#8a6d42"/>
+    <rect x="744" y="290" width="12" height="120" fill="#8a6d42"/>
+    <circle cx="630" cy="290" r="6" fill="#d9a05b" stroke="#6b4e2e" stroke-width="1"/>
+    <circle cx="750" cy="290" r="6" fill="#d9a05b" stroke="#6b4e2e" stroke-width="1"/>
+    <path class="coilGlow" d="M630 410 L640 396 L650 424 L660 396 L670 424 L680 396 L690 424 L700 396 L710 424 L720 396 L730 424 L740 396 L750 424" fill="none" stroke="#8a5a33" stroke-width="4" stroke-linejoin="round"/>
+  </g>
+
+<!-- амперметр послідовно -->
+  <g id="ammeterG" class="act" tabindex="0" role="button" aria-label="Амперметр" transform="translate(0 -67)">
+    <svg x="225" y="75" width="150" height="150" viewBox="0 0 256 256" overflow="visible">
+<defs>
+    <linearGradient id="am-body" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#454648"/>
+      <stop offset="0.55" stop-color="#3c3d3f"/>
+      <stop offset="1" stop-color="#343537"/>
+    </linearGradient>
+    <linearGradient id="am-frame" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#77797a"/>
+      <stop offset="1" stop-color="#555759"/>
+    </linearGradient>
+    <radialGradient id="am-knob" cx="38%" cy="28%" r="78%">
+      <stop offset="0" stop-color="#555658"/>
+      <stop offset="0.48" stop-color="#292a2c"/>
+      <stop offset="0.82" stop-color="#171819"/>
+      <stop offset="1" stop-color="#4a4b4d"/>
+    </radialGradient>
+    <linearGradient id="am-orange" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#b66d32"/>
+      <stop offset="0.48" stop-color="#f5b45e"/>
+      <stop offset="1" stop-color="#b56b31"/>
+    </linearGradient>
+    <clipPath id="am-screen">
+      <rect x="21" y="21" width="213" height="143"/>
+    </clipPath>
+  </defs>
+
+  <!-- корпус -->
+  <rect x="0.5" y="0.5" width="255" height="255" rx="20" fill="url(#am-body)"/>
+  <path d="M1 19 Q1 1 20 1 H236 Q255 1 255 20 V236 Q255 255 236 255 H20 Q1 255 1 236Z"
+        fill="none" stroke="#292a2c" stroke-opacity=".45"/>
+
+  <!-- рамка екрана -->
+  <path d="M16 16 H240 V170 H16Z" fill="#66686a"/>
+  <path d="M21 21 H235 V165 H21Z" fill="#fdfdfd"/>
+  <path d="M16 16 H240 V170 H16Z" fill="none" stroke="#242527" stroke-width="1.2"/>
+
+  <!-- нижня частина екрана та центральний опуклий елемент -->
+  <g clip-path="url(#am-screen)">
+    <path d="M179 169 A51 51 0 0 1 77 169Z" fill="#4b4d4f"/>
+    <path d="M148 165 A26 18 0 0 0 108 165 Q128 146 148 165Z" fill="url(#am-orange)"/>
+    <path d="M107 165 Q128 143 149 165" fill="none" stroke="#d28b43" stroke-width="1.4"/>
+  </g>
+  <path d="M16 165 H77 M179 165 H240" stroke="#77797a" stroke-width="4"/>
+
+  <!-- дрібні кріплення -->
+  <g>
+    <path d="M76 157 L79 166 M180 157 L177 166" stroke="#77797a" stroke-width="1.8"/>
+    <circle cx="75" cy="157" r="3.3" fill="#686a6c"/>
+    <circle cx="181" cy="157" r="3.3" fill="#686a6c"/>
+    <circle cx="75" cy="156.5" r="1.1" fill="#a0a1a2" opacity=".55"/>
+    <circle cx="181" cy="156.5" r="1.1" fill="#a0a1a2" opacity=".55"/>
+  </g>
+
+  <!-- кругла ручка -->
+  <circle cx="128" cy="211" r="21.5" fill="#292a2c" opacity=".65"/>
+  <circle cx="128" cy="211" r="19.2" fill="url(#am-knob)" stroke="#242527" stroke-width="1.5"/>
+  <path d="M110 211 H146" stroke="#111213" stroke-width="3.1" stroke-linecap="round"/>
+  <path d="M111 208.8 H145" stroke="#68696b" stroke-opacity=".45" stroke-width="1"/>
+  <path d="M113 195 Q128 188 143 195" fill="none" stroke="#77797b" stroke-opacity=".28" stroke-width="1.4"/>
+    </svg>
+    <g id="aTicks"></g>
+    <g id="aNeedle" transform="rotate(-60 300 172)">
+      <line x1="300" y1="172" x2="300" y2="112" stroke="#d23c22" stroke-width="3" stroke-linecap="round"/>
+    </g>
+    <circle cx="300" cy="172" r="5.5" fill="#16303d"/>
+    <text x="300" y="152" text-anchor="middle" fill="#16303d" font-family="Inter,sans-serif" font-size="12" font-weight="700">А</text>
+    <circle cx="225" cy="129" r="6" fill="#d9a05b" stroke="#6b4e2e" stroke-width="1"/>
+    <circle cx="375" cy="129" r="6" fill="#d9a05b" stroke="#6b4e2e" stroke-width="1"/>
+    <text x="368" y="219" text-anchor="end" fill="#9fc0ce" font-family="Inter,sans-serif" font-size="10.5">амперметр</text>
+  </g>
+
+<!-- вольтметр паралельно -->
+  <g id="voltmeterG" class="act" tabindex="0" role="button" aria-label="Вольтметр" transform="translate(-390 -25)">
+    <svg x="545" y="185" width="150" height="150" viewBox="0 0 256 256" overflow="visible">
+<defs>
+    <linearGradient id="vm-body" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#454648"/>
+      <stop offset="0.55" stop-color="#3c3d3f"/>
+      <stop offset="1" stop-color="#343537"/>
+    </linearGradient>
+    <linearGradient id="vm-frame" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#77797a"/>
+      <stop offset="1" stop-color="#555759"/>
+    </linearGradient>
+    <radialGradient id="vm-knob" cx="38%" cy="28%" r="78%">
+      <stop offset="0" stop-color="#555658"/>
+      <stop offset="0.48" stop-color="#292a2c"/>
+      <stop offset="0.82" stop-color="#171819"/>
+      <stop offset="1" stop-color="#4a4b4d"/>
+    </radialGradient>
+    <linearGradient id="vm-orange" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#b66d32"/>
+      <stop offset="0.48" stop-color="#f5b45e"/>
+      <stop offset="1" stop-color="#b56b31"/>
+    </linearGradient>
+    <clipPath id="vm-screen">
+      <rect x="21" y="21" width="213" height="143"/>
+    </clipPath>
+  </defs>
+
+  <!-- корпус -->
+  <rect x="0.5" y="0.5" width="255" height="255" rx="20" fill="url(#vm-body)"/>
+  <path d="M1 19 Q1 1 20 1 H236 Q255 1 255 20 V236 Q255 255 236 255 H20 Q1 255 1 236Z"
+        fill="none" stroke="#292a2c" stroke-opacity=".45"/>
+
+  <!-- рамка екрана -->
+  <path d="M16 16 H240 V170 H16Z" fill="#66686a"/>
+  <path d="M21 21 H235 V165 H21Z" fill="#fdfdfd"/>
+  <path d="M16 16 H240 V170 H16Z" fill="none" stroke="#242527" stroke-width="1.2"/>
+
+  <!-- нижня частина екрана та центральний опуклий елемент -->
+  <g clip-path="url(#vm-screen)">
+    <path d="M179 169 A51 51 0 0 1 77 169Z" fill="#4b4d4f"/>
+    <path d="M148 165 A26 18 0 0 0 108 165 Q128 146 148 165Z" fill="url(#vm-orange)"/>
+    <path d="M107 165 Q128 143 149 165" fill="none" stroke="#d28b43" stroke-width="1.4"/>
+  </g>
+  <path d="M16 165 H77 M179 165 H240" stroke="#77797a" stroke-width="4"/>
+
+  <!-- дрібні кріплення -->
+  <g>
+    <path d="M76 157 L79 166 M180 157 L177 166" stroke="#77797a" stroke-width="1.8"/>
+    <circle cx="75" cy="157" r="3.3" fill="#686a6c"/>
+    <circle cx="181" cy="157" r="3.3" fill="#686a6c"/>
+    <circle cx="75" cy="156.5" r="1.1" fill="#a0a1a2" opacity=".55"/>
+    <circle cx="181" cy="156.5" r="1.1" fill="#a0a1a2" opacity=".55"/>
+  </g>
+
+  <!-- кругла ручка -->
+  <circle cx="128" cy="211" r="21.5" fill="#292a2c" opacity=".65"/>
+  <circle cx="128" cy="211" r="19.2" fill="url(#vm-knob)" stroke="#242527" stroke-width="1.5"/>
+  <path d="M110 211 H146" stroke="#111213" stroke-width="3.1" stroke-linecap="round"/>
+  <path d="M111 208.8 H145" stroke="#68696b" stroke-opacity=".45" stroke-width="1"/>
+  <path d="M113 195 Q128 188 143 195" fill="none" stroke="#77797b" stroke-opacity=".28" stroke-width="1.4"/>
+    </svg>
+    <g id="vTicks"></g>
+    <g id="vNeedle" transform="rotate(-60 620 282)">
+      <line x1="620" y1="282" x2="620" y2="222" stroke="#d23c22" stroke-width="3" stroke-linecap="round"/>
+    </g>
+    <circle cx="620" cy="282" r="5.5" fill="#16303d"/>
+    <text x="620" y="262" text-anchor="middle" fill="#16303d" font-family="Inter,sans-serif" font-size="12" font-weight="700">В</text>
+    <circle cx="600" cy="185" r="6" fill="#d9a05b" stroke="#6b4e2e" stroke-width="1"/>
+    <circle cx="600" cy="335" r="6" fill="#334650" stroke="#0d1a22" stroke-width="1"/>
+    <text x="688" y="327" text-anchor="end" fill="#9fc0ce" font-family="Inter,sans-serif" font-size="10.5">вольтметр</text>
+  </g>
+
+
+  <!-- годинник -->
+  <g pointer-events="none" transform="translate(360 -78)">
+    <circle cx="170" cy="200" r="34" fill="#eef8fc" stroke="#5fd7f5" stroke-width="2"/>
+    <line x1="170.0" y1="177.0" x2="170.0" y2="170.0" stroke="#16303d" stroke-width="2"/>
+    <text x="170.0" y="184.0" text-anchor="middle" font-family="Inter,sans-serif" font-size="8" font-weight="700" fill="#16303d">0</text>
+    <line x1="178.0" y1="175.3" x2="179.3" y2="171.5" stroke="#16303d" stroke-width="1.1"/>
+    <line x1="183.5" y1="181.4" x2="187.6" y2="175.7" stroke="#16303d" stroke-width="2"/>
+    <text x="181.2" y="187.6" text-anchor="middle" font-family="Inter,sans-serif" font-size="8" font-weight="700" fill="#16303d">1</text>
+    <line x1="191.0" y1="184.7" x2="194.3" y2="182.4" stroke="#16303d" stroke-width="1.1"/>
+    <line x1="191.9" y1="192.9" x2="198.5" y2="190.7" stroke="#16303d" stroke-width="2"/>
+    <text x="188.1" y="197.1" text-anchor="middle" font-family="Inter,sans-serif" font-size="8" font-weight="700" fill="#16303d">2</text>
+    <line x1="196.0" y1="200.0" x2="200.0" y2="200.0" stroke="#16303d" stroke-width="1.1"/>
+    <line x1="191.9" y1="207.1" x2="198.5" y2="209.3" stroke="#16303d" stroke-width="2"/>
+    <text x="188.1" y="208.9" text-anchor="middle" font-family="Inter,sans-serif" font-size="8" font-weight="700" fill="#16303d">3</text>
+    <line x1="191.0" y1="215.3" x2="194.3" y2="217.6" stroke="#16303d" stroke-width="1.1"/>
+    <line x1="183.5" y1="218.6" x2="187.6" y2="224.3" stroke="#16303d" stroke-width="2"/>
+    <text x="181.2" y="218.4" text-anchor="middle" font-family="Inter,sans-serif" font-size="8" font-weight="700" fill="#16303d">4</text>
+    <line x1="178.0" y1="224.7" x2="179.3" y2="228.5" stroke="#16303d" stroke-width="1.1"/>
+    <line x1="170.0" y1="223.0" x2="170.0" y2="230.0" stroke="#16303d" stroke-width="2"/>
+    <text x="170.0" y="222.0" text-anchor="middle" font-family="Inter,sans-serif" font-size="8" font-weight="700" fill="#16303d">5</text>
+    <line x1="162.0" y1="224.7" x2="160.7" y2="228.5" stroke="#16303d" stroke-width="1.1"/>
+    <line x1="156.5" y1="218.6" x2="152.4" y2="224.3" stroke="#16303d" stroke-width="2"/>
+    <text x="158.8" y="218.4" text-anchor="middle" font-family="Inter,sans-serif" font-size="8" font-weight="700" fill="#16303d">6</text>
+    <line x1="149.0" y1="215.3" x2="145.7" y2="217.6" stroke="#16303d" stroke-width="1.1"/>
+    <line x1="148.1" y1="207.1" x2="141.5" y2="209.3" stroke="#16303d" stroke-width="2"/>
+    <text x="151.9" y="208.9" text-anchor="middle" font-family="Inter,sans-serif" font-size="8" font-weight="700" fill="#16303d">7</text>
+    <line x1="144.0" y1="200.0" x2="140.0" y2="200.0" stroke="#16303d" stroke-width="1.1"/>
+    <line x1="148.1" y1="192.9" x2="141.5" y2="190.7" stroke="#16303d" stroke-width="2"/>
+    <text x="151.9" y="197.1" text-anchor="middle" font-family="Inter,sans-serif" font-size="8" font-weight="700" fill="#16303d">8</text>
+    <line x1="149.0" y1="184.7" x2="145.7" y2="182.4" stroke="#16303d" stroke-width="1.1"/>
+    <line x1="156.5" y1="181.4" x2="152.4" y2="175.7" stroke="#16303d" stroke-width="2"/>
+    <text x="158.8" y="187.6" text-anchor="middle" font-family="Inter,sans-serif" font-size="8" font-weight="700" fill="#16303d">9</text>
+    <line x1="162.0" y1="175.3" x2="160.7" y2="171.5" stroke="#16303d" stroke-width="1.1"/>
+    <text x="178" y="184" text-anchor="start" font-family="Inter,sans-serif" font-size="7" font-weight="700" fill="#16303d">10</text>
+    <line id="clockHand" x1="170" y1="200" x2="170" y2="176" stroke="#d23c22" stroke-width="3" stroke-linecap="round" transform="rotate(0 170 200)"/>
+    <circle cx="170" cy="200" r="4" fill="#16303d"/>
+    <text id="clockText" x="170" y="252" text-anchor="middle" font-family="Inter,sans-serif" font-size="14" font-weight="700" fill="#cfe7f2">0:00</text>
+    <text x="170" y="268" text-anchor="middle" font-family="Inter,sans-serif" font-size="10" fill="#9fc0ce">час нагрівання</text>
+  </g>
+
+  <!-- Збільшена шкала (лупа) -->
+  <g id="lensG" transform="translate(646 34)" style="display:none" pointer-events="none"></g>
+
+  <!-- Stream -->
+  <g id="streamG" pointer-events="none" opacity="0">
+    <path id="streamPath" d="" fill="none" stroke="#7fc9e2" stroke-width="6" stroke-linecap="round"/>
+  </g>
+</svg>
+      </div>
+      <div class="stage-foot"><span><b>Порада:</b> дотримуйтесь порядку кроків праворуч.</span></div>
+    </section>
+    <aside class="panel">
+      <section class="card pad">
+        <div class="card-head"><h2>Хід роботи</h2><span class="precision">Lab №10</span></div>
+        <ol class="steps" id="steps">
+          <li data-step="1" class="active"><span class="n">1</span><div><b>Вода в калориметрі</b><span class="s">Налийте воду в циліндр (V), перелийте в калориметр, виміряйте t₀.</span></div></li>
+          <li data-step="2"><span class="n">2</span><div><b>Нагрівник</b><span class="s">Опустіть спіраль у воду, увімкніть струм, виміряйте I та U.</span></div></li>
+          <li data-step="3"><span class="n">3</span><div><b>Нагрівання</b><span class="s">Зачекайте 10 хвилин, вимкніть коло, перемішайте воду та виміряйте t.</span></div></li>
+          <li data-step="4"><span class="n">4</span><div><b>Обчислення</b><span class="s">Знайдіть Qкор, Qповна та ККД η.</span></div></li>
+          <li data-step="5"><span class="n">5</span><div><b>Висновок</b><span class="s">Поясніть, чому η менший від 100 %.</span></div></li>
+        </ol>
+      </section>
+      <section class="card pad wide-card">
+        <div class="card-head"><h2>Вимірювання</h2><span class="precision" id="stepTag">крок 1 з 6</span></div>
+        <label class="task-label" id="taskLabel">Об'єм води V</label>
+        <div class="answer-row">
+          <div class="answer-box locked" id="mainBox">
+            <input id="mainInput" type="text" inputmode="decimal" autocomplete="off" placeholder="—" disabled>
+            <span class="unit" id="mainUnit">мл</span>
+          </div>
+          <button class="btn" id="mainBtn" type="button" disabled>ОК</button>
+        </div>
+        <p class="task-hint" id="taskHint">Клікніть по склянці з водою кімнатної температури, щоб налити її в мірний циліндр.</p>
+        <div class="feedback" id="feedback" aria-live="polite">Почніть із наливання води в мірний циліндр.</div>
+      </section>
+            <section class="card pad wide-card">
+        <div class="card-head"><h2>Керування колом</h2><span class="precision">ключ і прилади</span></div>
+        <button class="btn wide" id="switchBtn" type="button">Увімкнути струм (ключ)</button>
+        <p class="task-hint">Ключ також можна клацати на схемі. Вимірювання: клацніть по потрібному приладі — його збільшена шкала з’явиться в правому верхньому куті.</p>
+      </section>
+      <section class="card pad wide-card">
+        <div class="card-head"><h2>Результати вимірювань</h2><span class="precision">η = Qкор / Qповна</span></div>
+        <table class="tbl">
+          <tr><td>V води</td><td id="valV">—</td></tr>
+          <tr><td>Маса води m</td><td id="valM">—</td></tr>
+          <tr><td>Початкова температура t₀</td><td id="valT0">—</td></tr>
+          <tr><td>Сила струму I</td><td id="valI">—</td></tr>
+          <tr><td>Напруга U</td><td id="valU">—</td></tr>
+          <tr><td>Час нагрівання τ</td><td id="valTau">10 хв · 600 с</td></tr>
+          <tr><td>Кінцева температура t</td><td id="valT">—</td></tr>
+          <tr><td>Корисна теплота Qкор</td><td id="valQk">—</td></tr>
+          <tr><td>Повна теплота Qповна</td><td id="valQfull">—</td></tr>
+          <tr><td>ККД η</td><td id="valEta">—</td></tr>
+        </table>
+      </section>
+<section class="card pad wide-card result hidden" id="resultCard">
+        <h3>Висновок</h3>
+        <p id="resultText"></p>
+        <button class="btn primary wide" id="newRunBtn" type="button">Новий дослід</button>
+      </section>
+      <p class="footer-note">Корисна теплота Qкор = c·m·(t − t₀), теплота струму Qповна = U·I·τ, ККД η = (Qкор / Qповна) · 100 %. Питома теплоємність води c = 4200 Дж/(кг·°C), час нагрівання τ = 10 хв = 600 с.</p>
+    </aside>
+  </main>
+</div>
+<script>
+(() => {
+  "use strict";
+
+  const $ = id => document.getElementById(id);
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const easeIO = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+  const fmtComma = (n, d = 1) => Number(n).toFixed(d).replace(".", ",");
+  const fmtTrim = (n, d = 2) => {
+    let s = Number(n).toFixed(d);
+    if (s.includes(".")) s = s.replace(/0+$/, "").replace(/\.$/, "");
+    return s.replace(".", ",");
+  };
+
+  function parseNum(raw) {
+    const s = String(raw).trim().replace(/\s+/g, "").replace(",", ".");
+    if (!s) return NaN;
+    const v = Number(s);
+    return Number.isFinite(v) && v > 0 ? v : NaN;
+  }
+  function cleanInput(raw) {
+    const c = String(raw).replace(/[^\d.,]/g, "");
+    const i = c.search(/[.,]/);
+    if (i < 0) return c;
+    return c.slice(0, i + 1) + c.slice(i + 1).replace(/[.,]/g, "");
+  }
+  const rp = (x, y, deg, px, py) => {
+    const r = deg * Math.PI / 180, c = Math.cos(r), s = Math.sin(r);
+    return { x: x + px * c - py * s, y: y + px * s + py * c };
+  };
+
+  /* ---------- випадкові дані досліду ---------- */
+  const SRC_U = 24;
+  const R_SPIRAL = [28, 32, 40][Math.floor(Math.random() * 3)];
+  const ETA_TRUE = [0.62, 0.68, 0.74][Math.floor(Math.random() * 3)];
+  const I_TRUE = SRC_U / R_SPIRAL;
+  const C_W = 4200;
+  const V_W = [120, 130, 140, 150][Math.floor(Math.random() * 4)];
+  const T_0 = 18 + Math.floor(Math.random() * 5);
+  const MASS = V_W / 1000;
+  const TAU = 600;
+  const HEAT_REAL_MS = 18000;
+  const Q_FULL_TRUE = SRC_U * I_TRUE * TAU;
+  const T_FIN = Math.round((T_0 + ETA_TRUE * Q_FULL_TRUE / (C_W * MASS)) * 10) / 10;
+
+  const CYL = { bot: -10, top: -205, max: 200 };
+  const CAL = { bot: -16, top: -112, max: 220 };
+  const TH_T0 = -86, TH_TPX = 1.62;
+  const HOME = {
+    glass: { x: 70, y: 468 },
+    cyl: { x: 370, y: 478 },
+    cal: { x: 690, y: 470 },
+    thermo: { x: 470, y: 447 },
+    stir: { x: 660, y: 300 }
+  };
+
+  const S = {
+    phase: "pourV",
+    busy: false,
+    switchOn: false,
+    lowered: false,
+    lensMeter: null,
+    cylV: 0,
+    calV: 0,
+    dispI: 0,
+    dispU: 0,
+    dispT: 20,
+    simSec: 0,
+    heatTimer: null,
+    heatStartReal: 0,
+    vals: {}
+  };
+  let lastKey = "";
+
+  /* ---------- шкали й прилади ---------- */
+  function polar(cx, cy, r, frac) {
+    const a = (-60 + 120 * frac) * Math.PI / 180;
+    return { x: cx + r * Math.sin(a), y: cy - r * Math.cos(a) };
+  }
+  function buildDial(groupId, cx, cy, r, max, minor, major, labelEvery, format) {
+    let out = "";
+    const steps = Math.round(max / minor);
+    for (let i = 0; i <= steps; i++) {
+      const v = i * minor;
+      const majorOn = Math.abs(v / major - Math.round(v / major)) < 1e-9;
+      const p1 = polar(cx, cy, r - (majorOn ? 9 : 5), v / max);
+      const p2 = polar(cx, cy, r, v / max);
+      out += `<line x1="${p1.x.toFixed(1)}" y1="${p1.y.toFixed(1)}" x2="${p2.x.toFixed(1)}" y2="${p2.y.toFixed(1)}" stroke="#16303d" stroke-width="${majorOn ? 1.4 : .7}"/>`;
+      const isLabel = Math.abs(v / labelEvery - Math.round(v / labelEvery)) < 1e-9;
+      if (isLabel) {
+        const p = polar(cx, cy, r - 17, v / max);
+        out += `<text x="${p.x.toFixed(1)}" y="${(p.y + 3).toFixed(1)}" text-anchor="middle" font-family="Inter,sans-serif" font-size="11" font-weight="700" fill="#16303d">${format(v)}</text>`;
+      }
+    }
+    const g = $(groupId);
+    if (g) g.innerHTML = out;
+  }
+  function buildThermoTicks() {
+    let out = "";
+    for (let T = 0; T <= 100; T += 2) {
+      const y = (TH_T0 - TH_TPX * T).toFixed(1);
+      const len = T % 10 === 0 ? 7 : 4.5;
+      out += `<line x1="1.5" y1="${y}" x2="${1.5 + len}" y2="${y}" stroke="#16303d" stroke-width="${T % 10 === 0 ? 1 : .6}"/>`;
+    }
+    out += `<text x="-4.8" y="-246" text-anchor="middle" font-family="Inter,sans-serif" font-size="6.5" font-weight="700" fill="#2b5060">°C</text>`;
+    const g = $("thermoTicks");
+    if (g) g.innerHTML = out;
+  }
+  function setNeedle(id, cx, cy, frac) {
+    const el = $(id);
+    if (!el) return;
+    el.setAttribute("transform", `rotate(${(-60 + 120 * clamp(frac, 0, 1)).toFixed(1)} ${cx} ${cy})`);
+  }
+  function setMercury(T) {
+    const v = clamp(T, 0, 100);
+    const top = TH_T0 - TH_TPX * v;
+    const m = $("mercury");
+    if (!m) return;
+    m.setAttribute("y", top.toFixed(1));
+    m.setAttribute("height", (-16 - top).toFixed(1));
+  }
+  function updateMeters() {
+    setNeedle("aNeedle", 300, 172, S.dispI / 1);
+    setNeedle("vNeedle", 620, 282, S.dispU / 30);
+  }
+  function updateClock(simSec) {
+    const hand = $("clockHand");
+    if (hand) hand.setAttribute("transform", `rotate(${(simSec / TAU * 360).toFixed(1)} 170 200)`);
+    const txt = $("clockText");
+    if (txt) txt.textContent = `${Math.floor(simSec / 60)}:${String(Math.floor(simSec % 60)).padStart(2, "0")}`;
+  }
+  function cylLevel(v) { return CYL.bot - (CYL.bot - CYL.top) * clamp(v / CYL.max, 0, 1); }
+  function calLevel(v) { return CAL.bot - (CAL.bot - CAL.top) * clamp(v / CAL.max, 0, 1); }
+  function setLevels() {
+    const cy = cylLevel(S.cylV);
+    $("cylWater").setAttribute("y", cy.toFixed(1));
+    $("cylWater").setAttribute("height", S.cylV > .4 ? "300" : "0");
+    $("cylSurface").setAttribute("cy", cy.toFixed(1));
+    $("cylSurface").setAttribute("opacity", S.cylV > 2 ? ".8" : "0");
+    const ky = calLevel(S.calV);
+    $("calWater").setAttribute("y", ky.toFixed(1));
+    $("calWater").setAttribute("height", S.calV > .4 ? "300" : "0");
+    $("calSurface").setAttribute("cy", ky.toFixed(1));
+    $("calSurface").setAttribute("opacity", S.calV > 2 ? ".85" : "0");
+  }
+  function setX(el, x, y, deg) {
+    deg = deg || 0;
+    el.setAttribute("transform", `translate(${x.toFixed(1)} ${y.toFixed(1)})` + (Math.abs(deg) > 0.01 ? ` rotate(${deg.toFixed(1)})` : ""));
+  }
+  function setWaterTilt(group, deg, cy) {
+    if (!group) return;
+    if (Math.abs(deg) < 0.01) group.removeAttribute("transform");
+    else group.setAttribute("transform", `rotate(${(-deg).toFixed(1)} 0 ${cy.toFixed(1)})`);
+  }
+  function bringToFront(el) { if (el && el.parentNode) el.parentNode.appendChild(el); }
+  function showStream(p1, p2, warm) {
+    const mx = (p1.x + p2.x) / 2;
+    const my = p1.y + (p2.y - p1.y) * 0.45;
+    const sp = $("streamPath");
+    sp.setAttribute("d", `M ${p1.x.toFixed(1)} ${p1.y.toFixed(1)} Q ${mx.toFixed(1)} ${my.toFixed(1)} ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`);
+    sp.setAttribute("stroke", warm ? "#f2b090" : "#7fc9e2");
+    $("streamG").setAttribute("opacity", "1");
+  }
+  function hideStream() { $("streamG").setAttribute("opacity", "0"); }
+  function tween(dur, fn) {
+    return new Promise(resolve => {
+      const start = performance.now();
+      function frame(now) {
+        const p = clamp((now - start) / dur, 0, 1);
+        fn(easeIO(p), p);
+        if (p < 1) requestAnimationFrame(frame); else resolve(true);
+      }
+      requestAnimationFrame(frame);
+    });
+  }
+  async function animateMetersTo(tI, tU, dur) {
+    const fromI = S.dispI, fromU = S.dispU;
+    await tween(dur || 450, e => {
+      S.dispI = lerp(fromI, tI, e);
+      S.dispU = lerp(fromU, tU, e);
+      updateMeters();
+      renderLens();
+    });
+    S.dispI = tI; S.dispU = tU;
+    updateMeters();
+  }
+
+    function buildCylTicks() {
+    let out = "";
+    for (let ml = 0; ml <= CYL.max; ml++) {
+      const y = cylLevel(ml).toFixed(2), major = ml % 10 === 0, mid = ml % 5 === 0;
+      const len = major ? 15 : mid ? 10 : 6;
+      out += `<line x1="-30" y1="${y}" x2="${-30 + len}" y2="${y}" stroke="#f2fbff" stroke-width="${major ? 1.1 : mid ? .8 : .5}" opacity="${major ? 1 : .85}"/>`;
+    }
+    const g = $("cylTicks");
+    if (g) g.innerHTML = out;
+  }
+  function renderThermoLens(el, T) {
+    const lo = Math.floor((T - 5) / 5) * 5, hi = lo + 15;
+    const y = v => 268 - (v - lo) * 16;
+    const yT = y(T);
+    let out = `<rect width="148" height="292" rx="14" fill="#eef8fc" stroke="#5fd7f5" stroke-width="2"/>`
+      + `<text x="74" y="19" text-anchor="middle" font-family="Inter,sans-serif" font-size="11" font-weight="700" fill="#2b5060">°C</text>`
+      + `<rect x="26" y="26" width="30" height="254" rx="10" fill="#ffffff" stroke="#7f9fac" stroke-width="1.4"/>`
+      + `<rect x="38" y="${yT.toFixed(1)}" width="6" height="${(280 - yT).toFixed(1)}" fill="#e94f33"/>`
+      + `<path d="M 31 40 L 31 270" stroke="#ffffff" stroke-width="2" opacity=".8"/>`;
+    for (let v = lo; v <= hi; v++) {
+      const major = v % 10 === 0, mid = v % 5 === 0;
+      out += `<line x1="56" x2="${56 + (major ? 30 : mid ? 22 : 14)}" y1="${y(v)}" y2="${y(v)}" stroke="#16303d" stroke-width="${major ? 1.8 : 1}"/>`;
+      if (mid) out += `<text x="92" y="${y(v) + 4}" font-family="Inter,sans-serif" font-size="12" font-weight="700" fill="#16303d">${v}</text>`;
+    }
+    el.innerHTML = out;
+  }
+  const AV_LENS_BODY = `<defs>
+    <linearGradient id="lensAv-body" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#dde1e4"/>
+      <stop offset="0.55" stop-color="#c6cbcf"/>
+      <stop offset="1" stop-color="#a7adb3"/>
+    </linearGradient>
+    <linearGradient id="lensAv-frame" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#9aa0a5"/>
+      <stop offset="1" stop-color="#9298a0"/>
+    </linearGradient>
+    <radialGradient id="lensAv-knob" cx="38%" cy="28%" r="78%">
+      <stop offset="0" stop-color="#9aa0a5"/>
+      <stop offset="0.48" stop-color="#7d838a"/>
+      <stop offset="0.82" stop-color="#565b61"/>
+      <stop offset="1" stop-color="#8b9096"/>
+    </radialGradient>
+    <linearGradient id="lensAv-orange" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#b66d32"/>
+      <stop offset="0.48" stop-color="#f5b45e"/>
+      <stop offset="1" stop-color="#b56b31"/>
+    </linearGradient>
+    <clipPath id="lensAv-screen">
+      <rect x="21" y="21" width="213" height="143"/>
+    </clipPath>
+  </defs>
+
+  <!-- корпус -->
+  <rect x="0.5" y="0.5" width="255" height="255" rx="20" fill="url(#lensAv-body)"/>
+  <path d="M1 19 Q1 1 20 1 H236 Q255 1 255 20 V236 Q255 255 236 255 H20 Q1 255 1 236Z"
+        fill="none" stroke="#7d838a" stroke-opacity=".45"/>
+
+  <!-- рамка екрана -->
+  <path d="M16 16 H240 V170 H16Z" fill="#9aa0a5"/>
+  <path d="M21 21 H235 V165 H21Z" fill="#fdfdfd"/>
+  <path d="M16 16 H240 V170 H16Z" fill="none" stroke="#6d7278" stroke-width="1.2"/>
+
+  <!-- нижня частина екрана та центральний опуклий елемент -->
+  <g clip-path="url(#lensAv-screen)">
+    <path d="M179 169 A51 51 0 0 1 77 169Z" fill="#8f959b"/>
+    <path d="M148 165 A26 18 0 0 0 108 165 Q128 146 148 165Z" fill="url(#lensAv-orange)"/>
+    <path d="M107 165 Q128 143 149 165" fill="none" stroke="#d28b43" stroke-width="1.4"/>
+  </g>
+  <path d="M16 165 H77 M179 165 H240" stroke="#9aa0a5" stroke-width="4"/>
+
+  <!-- дрібні кріплення -->
+  <g>
+    <path d="M76 157 L79 166 M180 157 L177 166" stroke="#9aa0a5" stroke-width="1.8"/>
+    <circle cx="75" cy="157" r="3.3" fill="#686a6c"/>
+    <circle cx="181" cy="157" r="3.3" fill="#686a6c"/>
+    <circle cx="75" cy="156.5" r="1.1" fill="#a0a1a2" opacity=".55"/>
+    <circle cx="181" cy="156.5" r="1.1" fill="#a0a1a2" opacity=".55"/>
+  </g>
+
+  <!-- кругла ручка -->
+  <circle cx="128" cy="211" r="21.5" fill="#7d838a" opacity=".65"/>
+  <circle cx="128" cy="211" r="19.2" fill="url(#lensAv-knob)" stroke="#6d7278" stroke-width="1.5"/>
+  <path d="M110 211 H146" stroke="#111213" stroke-width="3.1" stroke-linecap="round"/>
+  <path d="M111 208.8 H145" stroke="#68696b" stroke-opacity=".45" stroke-width="1"/>
+  <path d="M113 195 Q128 188 143 195" fill="none" stroke="#77797b" stroke-opacity=".28" stroke-width="1.4"/>`;
+  function renderMeterLens(el) {
+    const isA = S.lensMeter === "A";
+    const val = isA ? S.dispI : S.dispU;
+    const max = isA ? 1 : 30;
+    const minor = isA ? 0.02 : 1;
+    const major = isA ? 0.1 : 5;
+    const labelEvery = isA ? 0.2 : 5;
+    const cx = 112, cy = 169, R = 92;
+    let out = `<rect width="224" height="268" rx="16" fill="#eef8fc" stroke="#5fd7f5" stroke-width="2.5"/>`
+      + `<text x="112" y="24" text-anchor="middle" font-family="Inter,sans-serif" font-size="14" font-weight="700" fill="#2b5060">${isA ? "Амперметр, А" : "Вольтметр, В"}</text>`
+      + `<svg x="7" y="34" width="210" height="210" viewBox="0 0 256 256" overflow="visible">${AV_LENS_BODY}</svg>`;
+    const steps = Math.round(max / minor);
+    for (let i = 0; i <= steps; i++) {
+      const v = i * minor;
+      const isMajor = Math.abs(v / major - Math.round(v / major)) < 1e-9;
+      const p1 = polar(cx, cy, R - (isMajor ? 14 : 8), clamp(v / max, 0, 1));
+      const p2 = polar(cx, cy, R, clamp(v / max, 0, 1));
+      out += `<line x1="${p1.x.toFixed(1)}" y1="${p1.y.toFixed(1)}" x2="${p2.x.toFixed(1)}" y2="${p2.y.toFixed(1)}" stroke="#16303d" stroke-width="${isMajor ? 2.4 : 1.2}"/>`;
+      const isLabel = Math.abs(v / labelEvery - Math.round(v / labelEvery)) < 1e-9;
+      if (isLabel) {
+        const pl = polar(cx, cy, R - 28, clamp(v / max, 0, 1));
+        out += `<text x="${pl.x.toFixed(1)}" y="${(pl.y + 5).toFixed(1)}" text-anchor="middle" font-family="Inter,sans-serif" font-size="16" font-weight="700" fill="#16303d">${fmtTrim(v, isA ? 1 : 0)}</text>`;
+      }
+    }
+    const tip = polar(cx, cy, R - 17, clamp(val / max, 0, 1));
+    out += `<line x1="${cx}" y1="${cy}" x2="${tip.x.toFixed(1)}" y2="${tip.y.toFixed(1)}" stroke="#d23c22" stroke-width="5" stroke-linecap="round"/>`
+      + `<circle cx="${cx}" cy="${cy}" r="9" fill="#16303d"/>`
+      + `<text x="${cx}" y="${cy - 34}" text-anchor="middle" font-family="Inter,sans-serif" font-size="20" font-weight="700" fill="#16303d">${isA ? "А" : "В"}</text>`
+      + `<text x="112" y="261" text-anchor="middle" font-family="Inter,sans-serif" font-size="11" fill="#2b5060">${isA ? "ціна поділки: 0,02 А" : "ціна поділки: 1 В"}</text>`;
+    el.innerHTML = out;
+  }
+
+  function renderLens() {
+    const el = $("lensG");
+    if (!el) return;
+    const showThermo = (S.phase === "readV" || S.phase === "readT0" || S.phase === "readT") && !S.busy;
+    const showMeter = !!S.lensMeter && !S.busy && S.switchOn && (S.phase === "measureI" || S.phase === "measureU");
+    const show = showThermo || showMeter;
+    el.style.display = show ? "" : "none";
+    if (!show) return;
+    bringToFront(el);
+    if (showMeter) {
+      el.setAttribute("transform", "translate(586 18)");
+      renderMeterLens(el);
+      return;
+    }
+    el.setAttribute("transform", "translate(646 34)");
+    if (S.phase === "readT0" || S.phase === "readT") {
+      renderThermoLens(el, S.phase === "readT0" ? T_0 : T_FIN);
+      return;
+    }
+    const val = V_W;
+    const lo = Math.floor(val / 10) * 10 - 10, hi = Math.min(lo + 30, CYL.max);
+    const y = v => 262 - (v - lo) * 7.4;
+    let out = `<rect width="148" height="292" rx="14" fill="#eef8fc" stroke="#5fd7f5" stroke-width="2"/>`
+      + `<text x="74" y="19" text-anchor="middle" font-family="Inter,sans-serif" font-size="11" font-weight="700" fill="#2b5060">мл</text>`
+      + `<rect x="16" y="${y(val)}" width="62" height="${280 - y(val)}" fill="#f2a56b" opacity=".8"/>`
+      + `<path d="M 16 30 V 280 M 78 30 V 280" stroke="#7f9fac" fill="none"/>`;
+    for (let v = lo; v <= hi; v++) {
+      const major = v % 10 === 0, mid = v % 5 === 0;
+      out += `<line x1="46" x2="${46 + (major ? 32 : mid ? 24 : 16)}" y1="${y(v)}" y2="${y(v)}" stroke="#16303d" stroke-width="${major ? 1.8 : 1}"/>`;
+      if (mid) out += `<text x="84" y="${y(v) + 4}" font-family="Inter,sans-serif" font-size="12" font-weight="700" fill="#16303d">${v}</text>`;
+    }
+    el.innerHTML = out;
+  }
+
+  function setFeedback(kind, text) {
+    const el = $("feedback");
+    el.className = "feedback" + (kind ? " " + kind : "");
+    el.textContent = text;
+  }
+  function focusInput() {
+    const inp = $("mainInput");
+    if (!inp || inp.disabled) return;
+    try { inp.focus({ preventScroll: false }); if (inp.select) inp.select(); }
+    catch (e) { try { inp.focus(); } catch (_) {} }
+  }
+
+  function taskInfo() {
+    switch (S.phase) {
+      case "pourV":
+        return { label: "Налийте воду в циліндр", hint: "Клікніть по склянці з водою кімнатної температури — вона переллється в мірний циліндр.", status: ["ready", "Налийте воду в циліндр"] };
+      case "readV":
+        return { label: "Об'єм води V", hint: "Прочитайте рівень води в циліндрі за лупою та введіть об’єм у мілілітрах.", status: ["measure", "Виміряйте об’єм V"] };
+      case "pourCal":
+        return { label: "Перелийте воду в калориметр", hint: "Клікніть по мірному циліндру, щоб перелити воду в калориметр.", status: ["ready", "Перелийте воду в калориметр"] };
+      case "insertT0":
+        return { label: "Виміряйте початкову температуру t₀", hint: "Клікніть по термометру, щоб опустити його у воду калориметра.", status: ["ready", "Опустіть термометр"] };
+      case "readT0":
+        return { label: "Початкова температура t₀", hint: "Прочитайте показ термометра за лупою та введіть початкову температуру води.", status: ["measure", "Виміряйте t₀"] };
+      case "lowerHeater":
+        return { label: "Опустіть спіраль нагрівника", hint: "Клацніть по спіралі над калориметром — вона опуститься у воду так, щоб вода не потрапила на клеми.", status: ["ready", "Опустіть спіраль"] };
+      case "prepClose":
+        return { label: "Увімкніть струм", hint: "Замкніть коло ключем на схемі або кнопкою в панелі та клацніть по амперметру.", status: ["ready", "Увімкніть струм"] };
+      case "measureI":
+        return { label: "Сила струму в спіралі I", hint: "Клацніть по амперметру — у правому верхньому куті з’явиться збільшена шкала зі стрілкою. Прочитайте показ і введіть його.", status: ["measure", "Виміряйте силу струму I"] };
+      case "measureU":
+        return { label: "Напруга на спіралі U", hint: "Клацніть по вольтметру — з’явиться його збільшена шкала. Прочитайте показ і введіть напругу на спіралі.", status: ["measure", "Виміряйте напругу U"] };
+      case "heating":
+        return { label: "Нагрівання води", hint: "Спіраль нагріває воду протягом 10 хвилин (прискорено). Стежте за годинником і термометром.", status: ["busy", "Нагрівання…"] };
+      case "turnoff":
+        return { label: "Вимкніть коло", hint: "Час нагрівання минув. Вимкніть струм ключем, щоб перемішати воду та виміряти кінцеву температуру.", status: ["ready", "Вимкніть коло"] };
+      case "stir":
+        return { label: "Перемішайте воду", hint: "Клацніть по мішалці й обережно перемішайте воду.", status: ["ready", "Перемішайте воду"] };
+      case "readT":
+        return { label: "Кінцева температура t", hint: "Прочитайте показ термометра за лупою та введіть кінцеву температуру води.", status: ["measure", "Виміряйте кінцеву температуру t"] };
+      case "removeThermo":
+        return { label: "Заберіть термометр", hint: "Клацніть по термометру, щоб вийняти його з води й покласти на підставу.", status: ["ready", "Заберіть термометр"] };
+      case "computeQk":
+        return { label: "Корисна теплота Qкор", hint: "Обчисліть кількість теплоти, яку отримала вода: Qкор = c·m·(t − t₀), де m — у кілограмах. Введіть результат у джоулях.", status: ["measure", "Обчисліть Qкор"] };
+      case "computeQfull":
+        return { label: "Повна теплота Qповна", hint: "Обчисліть кількість теплоти, що виділилася в спіралі: Qповна = U·I·τ, де τ = 600 с. Введіть результат у джоулях.", status: ["measure", "Обчисліть Qповна"] };
+      case "computeEta":
+        return { label: "ККД нагрівника η", hint: "Обчисліть коефіцієнт корисної дії: η = (Qкор / Qповна) · 100 %. Введіть результат у відсотках.", status: ["measure", "Обчисліть η"] };
+      default:
+        return { label: "Готово", hint: "Дослід завершено. Порівняйте значення в таблиці та натисніть «Новий дослід».", status: ["correct", "Готово"] };
+    }
+  }
+  function activeStep() {
+    if (S.phase === "done") return 5;
+    if (S.phase.startsWith("compute")) return 4;
+    if (["heating", "turnoff", "stir", "readT", "removeThermo"].includes(S.phase)) return 3;
+    if (["lowerHeater", "prepClose", "measureI", "measureU"].includes(S.phase)) return 2;
+    return 1;
+  }
+
+  function renderTable() {
+    const v = S.vals;
+    const set = (id, txt) => {
+      const el = $(id);
+      if (!el) return;
+      el.textContent = txt;
+      el.classList.toggle("na", txt === "—");
+    };
+    set("valV", v.V != null ? fmtComma(v.V, 0) + " мл" : "—");
+    set("valM", v.V != null ? fmtComma(v.V / 1000, 3) + " кг" : "—");
+    set("valT0", v.T0 != null ? fmtTrim(v.T0, 0) + " °C" : "—");
+    set("valI", v.I != null ? fmtTrim(v.I, 2) + " А" : "—");
+    set("valU", v.U != null ? fmtTrim(v.U, 1) + " В" : "—");
+    set("valTau", "10 хв · 600 с");
+    set("valT", v.T != null ? fmtTrim(v.T, 1) + " °C" : "—");
+    set("valQk", v.Qk != null ? fmtTrim(v.Qk, 0) + " Дж" : "—");
+    set("valQfull", v.Qfull != null ? fmtTrim(v.Qfull, 0) + " Дж" : "—");
+    set("valEta", v.Eta != null ? fmtTrim(v.Eta, 1) + " %" : "—");
+  }
+
+  function updateUI() {
+    const t = taskInfo();
+    const step = activeStep();
+    document.querySelectorAll(".steps li").forEach(li => {
+      const n = Number(li.dataset.step);
+      li.classList.toggle("active", S.phase !== "done" && n === step);
+      li.classList.toggle("done", n < step || S.phase === "done");
+    });
+    $("stepTag").textContent = `крок ${step} з 5`;
+    $("taskLabel").textContent = t.label;
+    $("taskHint").textContent = t.hint;
+    $("statusChip").className = "status " + (S.busy ? "busy" : t.status[0]);
+    $("statusText").textContent = S.busy ? "Зачекайте…" : t.status[1];
+
+    let unit = "—";
+    if (S.phase === "readV") unit = "мл";
+    else if (S.phase === "readT0" || S.phase === "readT") unit = "°C";
+    else if (S.phase === "measureI") unit = "А";
+    else if (S.phase === "measureU") unit = "В";
+    else if (S.phase === "computeEta") unit = "%";
+    else if (S.phase.startsWith("compute")) unit = "Дж";
+    $("mainUnit").textContent = unit;
+
+    let canInput = false;
+    if (S.phase === "readV" || S.phase === "readT0" || S.phase === "readT") canInput = !S.busy;
+    if (S.phase === "measureI") canInput = S.switchOn && !S.busy && S.lensMeter === "A";
+    if (S.phase === "measureU") canInput = S.switchOn && !S.busy && S.lensMeter === "V";
+    if (S.phase.startsWith("compute")) canInput = !S.busy;
+    const inp = $("mainInput");
+    if (S.phase !== lastKey) { inp.value = ""; S.lensMeter = null; lastKey = S.phase; }
+    inp.disabled = !canInput;
+    $("mainBtn").disabled = !canInput;
+    inp.placeholder = canInput ? "—" : "·";
+    $("mainBox").classList.toggle("locked", !canInput);
+    $("mainBox").classList.toggle("awaiting", canInput);
+
+    const sceneEl = $("scene");
+    sceneEl.classList.toggle("on", S.switchOn);
+    sceneEl.classList.toggle("heating", S.switchOn && S.lowered);
+    const sw = $("switchBtn");
+    if (sw) sw.textContent = S.switchOn ? "Вимкнути струм (ключ)" : "Увімкнути струм (ключ)";
+    const swG = $("switchG");
+    if (swG) {
+      const swLive = !S.busy && ["prepClose", "measureI", "measureU", "turnoff"].includes(S.phase);
+      swG.classList.toggle("live", swLive);
+      bringToFront(swG);
+    }
+    const ag = $("ammeterG");
+    if (ag) ag.classList.toggle("live", !S.busy && S.phase === "measureI");
+    const vg = $("voltmeterG");
+    if (vg) vg.classList.toggle("live", !S.busy && S.phase === "measureU");
+    const liveMap = { roomGlass: "pourV", cylG: "pourCal", thermoG: null, heaterG: "lowerHeater", stirG: "stir" };
+    Object.keys(liveMap).forEach(id => {
+      const el = $(id);
+      if (!el) return;
+      let on = false;
+      if (id === "roomGlass") on = S.phase === "pourV";
+      else if (id === "cylG") on = S.phase === "pourCal";
+      else if (id === "thermoG") on = S.phase === "insertT0" || S.phase === "removeThermo";
+      else if (id === "heaterG") on = S.phase === "lowerHeater";
+      else if (id === "stirG") on = S.phase === "stir";
+      el.classList.toggle("live", !S.busy && on);
+    });
+
+    renderLens();
+    renderTable();
+  }
+  function busyOn(text) { S.busy = true; updateUI(); setFeedback("", text); }
+  function busyOff() { S.busy = false; updateUI(); }
+
+  /* ---------- ключ ---------- */
+  async function setSwitchBlade(closed) {
+    const blade = $("switchBlade");
+    if (!blade) return;
+    const from = S.switchOn ? 0 : -38;
+    const to = closed ? 0 : -38;
+    await tween(260, e => {
+      blade.setAttribute("transform", `rotate(${lerp(from, to, e).toFixed(1)} 120 440)`);
+    });
+  }
+  function startClockTicker() {
+    stopClockTicker();
+    S.heatStartReal = performance.now() - (S.simSec / TAU) * HEAT_REAL_MS;
+    S.heatTimer = setInterval(() => {
+      S.simSec = clamp((performance.now() - S.heatStartReal) / HEAT_REAL_MS * TAU, 0, TAU);
+      S.dispT = lerp(T_0, T_FIN, S.simSec / TAU);
+      setMercury(S.dispT);
+      updateClock(S.simSec);
+    }, 100);
+  }
+  function stopClockTicker() {
+    if (S.heatTimer) { clearInterval(S.heatTimer); S.heatTimer = null; }
+  }
+  async function closeSwitch() {
+    S.switchOn = true;
+    startClockTicker();
+    await Promise.all([setSwitchBlade(true), animateMetersTo(I_TRUE, SRC_U, 500)]);
+    updateUI();
+  }
+  async function openSwitch() {
+    S.switchOn = false;
+    stopClockTicker();
+    await Promise.all([setSwitchBlade(false), animateMetersTo(0, 0, 400)]);
+    updateUI();
+  }
+
+  async function toggleSwitch() {
+    if (S.busy || S.phase === "done") return;
+    if (!S.switchOn) {
+      if (S.phase === "lowerHeater") {
+        setFeedback("error", "Спочатку опустіть спіраль нагрівника в калориметр (клацніть по спіралі).");
+        return;
+      }
+      if (S.phase === "prepClose") {
+        busyOn("Замикаємо коло…");
+        try {
+          await closeSwitch();
+          S.phase = "measureI";
+          S.lensMeter = null;
+          lastKey = "";
+          setFeedback("", "Коло замкнено, спіраль нагрівається. Клацніть по амперметру.");
+        } finally { busyOff(); }
+        return;
+      }
+      if (S.phase.includes("measure")) {
+        busyOn("Замикаємо коло…");
+        try { await closeSwitch(); } finally { busyOff(); }
+        if (MEASURE_INFO_OK()) focusInput();
+        return;
+      }
+      return;
+    }
+    if (S.phase === "heating") return;
+    busyOn("Розмикаємо коло…");
+    try {
+      const wasTurnoff = S.phase === "turnoff";
+      await openSwitch();
+      if (wasTurnoff) {
+        S.phase = "stir";
+        S.lensMeter = null;
+        lastKey = "";
+        setFeedback("", "Коло розімкнуто. Перемішайте воду мішалкою (клацніть по мішалці).");
+      } else if (S.phase.includes("measure")) {
+        setFeedback("", "Коло розімкнуто — прилади показують нуль. Увімкніть струм ключем, щоб продовжити.");
+      }
+    } finally { busyOff(); }
+  }
+  function MEASURE_INFO_OK() { return S.phase.includes("measure"); }
+
+  async function revealMeter(which) {
+    if (S.busy || S.phase === "done") return;
+    const isI = S.phase === "measureI";
+    const isU = S.phase === "measureU";
+    if (!isI && !isU) return;
+    if (isI && which !== "A") { setFeedback("error", "Зараз потрібен амперметр — клацніть по ньому."); return; }
+    if (isU && which !== "V") { setFeedback("error", "Зараз потрібен вольтметр — клацніть по ньому."); return; }
+    if (!S.switchOn) {
+      busyOn("Замикаємо коло…");
+      try { await closeSwitch(); } finally { busyOff(); }
+    }
+    S.lensMeter = which;
+    updateUI();
+    setFeedback("", which === "A"
+      ? "Збільшена шкала амперметра — у правому верхньому куті. Прочитайте показ і введіть його."
+      : "Збільшена шкала вольтметра — у правому верхньому куті. Прочитайте показ і введіть його.");
+    focusInput();
+  }
+
+  /* ---------- сценарій ---------- */
+  async function pourGlassToCyl() {
+    if (S.busy || S.phase !== "pourV") return;
+    const g = $("roomGlass"), wg = $("roomWaterG");
+    const from = HOME.glass, to = { x: 296, y: 262, deg: 52 };
+    busyOn("Наливаємо воду в мірний циліндр…");
+    try {
+      bringToFront(g);
+      await tween(650, e => {
+        setX(g, lerp(from.x, to.x, e), lerp(from.y, to.y, e), to.deg * e);
+        setWaterTilt(wg, to.deg * e, -64);
+      });
+      const lip = rp(to.x, to.y, to.deg, 25, -74);
+      showStream({ x: lip.x, y: lip.y + 2 }, { x: 370, y: HOME.cyl.y + cylLevel(S.cylV) }, false);
+      await tween(1150, e => {
+        S.cylV = V_W * e;
+        const wy = lerp(-64, -4, e);
+        $("roomWater").setAttribute("y", wy.toFixed(1));
+        const surf = $("roomSurface");
+        if (surf) {
+          surf.setAttribute("cy", wy.toFixed(1));
+          surf.setAttribute("opacity", (.75 * (1 - e)).toFixed(2));
+        }
+        setWaterTilt(wg, to.deg, wy);
+        setLevels();
+        showStream({ x: lip.x, y: lip.y + 2 }, { x: 370, y: HOME.cyl.y + cylLevel(S.cylV) }, false);
+      });
+      hideStream();
+      await tween(600, e => {
+        setX(g, lerp(to.x, from.x, e), lerp(to.y, from.y, e), to.deg * (1 - e));
+        setWaterTilt(wg, to.deg * (1 - e), -4);
+      });
+      S.cylV = V_W;
+      setLevels();
+      S.phase = "readV";
+      setFeedback("", "Вода в циліндрі. Прочитайте об’єм V за лупою та введіть його.");
+    } finally {
+      hideStream();
+      setX(g, from.x, from.y, 0);
+      setWaterTilt(wg, 0, -4);
+      busyOff();
+      focusInput();
+    }
+  }
+
+  async function pourCylToCal() {
+    if (S.busy || S.phase !== "pourCal") return;
+    const g = $("cylG"), wg = $("cylWaterG");
+    const from = HOME.cyl, to = { x: 493, y: 330, deg: 58 };
+    busyOn("Переливаємо воду в калориметр…");
+    try {
+      bringToFront(g);
+      await tween(700, e => {
+        setX(g, lerp(from.x, to.x, e), lerp(from.y, to.y, e), to.deg * e);
+        setWaterTilt(wg, to.deg * e, cylLevel(S.cylV));
+      });
+      const lip = rp(to.x, to.y, to.deg, 32, -212);
+      showStream({ x: lip.x, y: lip.y + 4 }, { x: 690, y: HOME.cal.y + calLevel(S.calV) }, false);
+      await tween(1200, e => {
+        S.cylV = V_W * (1 - e);
+        S.calV = V_W * e;
+        setLevels();
+        setWaterTilt(wg, to.deg, cylLevel(S.cylV));
+        showStream({ x: lip.x, y: lip.y + 4 }, { x: 690, y: HOME.cal.y + calLevel(S.calV) }, false);
+      });
+      hideStream();
+      await tween(700, e => {
+        setX(g, lerp(to.x, from.x, e), lerp(to.y, from.y, e), to.deg * (1 - e));
+        setWaterTilt(wg, to.deg * (1 - e), cylLevel(S.cylV));
+      });
+      S.cylV = 0; S.calV = V_W;
+      setLevels();
+      S.phase = "insertT0";
+      setFeedback("", "Вода в калориметрі. Клікніть по термометру, щоб опустити його у воду.");
+    } finally {
+      hideStream();
+      setX(g, from.x, from.y, 0);
+      setWaterTilt(wg, 0, cylLevel(S.cylV));
+      busyOff();
+    }
+  }
+
+  async function insertThermometer() {
+    if (S.busy || S.phase !== "insertT0") return;
+    const g = $("thermoG");
+    const from = HOME.thermo, to = { x: 690, y: 444 };
+    busyOn("Опускаємо термометр у воду…");
+    try {
+      bringToFront(g);
+      setMercury(20);
+      await tween(750, e => setX(g, lerp(from.x, to.x, e), lerp(from.y, to.y, e) - Math.sin(Math.PI * e) * 45));
+      await tween(700, e => setMercury(lerp(20, T_0, e)));
+      setMercury(T_0);
+      S.dispT = T_0;
+      S.phase = "readT0";
+      setFeedback("", "Термометр у воді. Введіть початкову температуру t₀.");
+    } finally {
+      busyOff();
+      focusInput();
+    }
+  }
+
+  async function lowerHeater() {
+    if (S.busy || S.phase !== "lowerHeater") return;
+    const g = $("heaterG");
+    busyOn("Опускаємо спіраль нагрівника в калориметр…");
+    try {
+      bringToFront(g);
+      await tween(850, e => {
+        const ty = lerp(-120, 0, e);
+        g.setAttribute("transform", `translate(0 ${ty.toFixed(1)})`);
+        const wy = $("wireTopHeater"), wb = $("wireBotHeater");
+        if (wy) wy.setAttribute("d", `M375 62 H750 V${(290 + ty).toFixed(1)}`);
+        if (wb) wb.setAttribute("d", `M180 340 H560 V${(290 + ty).toFixed(1)} H630`);
+      });
+      g.setAttribute("transform", "translate(0 0)");
+      S.lowered = true;
+      S.phase = "prepClose";
+      setFeedback("", "Спіраль у воді, клеми над водою. Увімкніть струм ключем.");
+    } finally {
+      busyOff();
+    }
+  }
+
+  async function heatingRun() {
+    stopClockTicker();
+    const startSim = S.simSec;
+    const remainMs = Math.max(600, HEAT_REAL_MS * (1 - startSim / TAU));
+    busyOn("Нагрівник працює — вода нагрівається…");
+    try {
+      await tween(remainMs, (e, p) => {
+        const sim = lerp(startSim, TAU, p);
+        S.simSec = sim;
+        S.dispT = lerp(T_0, T_FIN, sim / TAU);
+        setMercury(S.dispT);
+        updateClock(sim);
+      });
+      setMercury(T_FIN);
+      S.dispT = T_FIN;
+      updateClock(TAU);
+      S.phase = "turnoff";
+      lastKey = "";
+      setFeedback("", "Минуло 10 хвилин нагрівання. Вимкніть коло ключем.");
+    } finally {
+      busyOff();
+    }
+  }
+
+  async function stirWater() {
+    if (S.busy || S.phase !== "stir") return;
+    const g = $("stirG");
+    const home = HOME.stir, mix = { x: 690, y: 290 };
+    busyOn("Перемішуємо воду…");
+    try {
+      bringToFront(g);
+      await tween(450, e => setX(g, lerp(home.x, mix.x, e), lerp(home.y, mix.y, e)));
+      await tween(1600, e => {
+        const a = Math.sin(e * Math.PI * 10) * 9;
+        setX(g, mix.x + a * 0.7, mix.y, a);
+      });
+      setX(g, mix.x, mix.y, 0);
+      setMercury(T_FIN);
+      S.phase = "readT";
+      setFeedback("", "Вода перемішана, температура стабілізувалася. Введіть кінцеву температуру t.");
+    } finally {
+      setX(g, mix.x, mix.y, 0);
+      busyOff();
+      focusInput();
+    }
+  }
+
+  async function removeThermometer() {
+    if (S.busy || S.phase !== "removeThermo") return;
+    const g = $("thermoG");
+    const from = { x: 690, y: 444 }, to = HOME.thermo;
+    busyOn("Виймаємо термометр і кладемо на підставу…");
+    try {
+      bringToFront(g);
+      await tween(700, e => setX(g, lerp(from.x, to.x, e), lerp(from.y, to.y, e) - Math.sin(Math.PI * e) * 40));
+      tween(600, e => setMercury(lerp(T_FIN, 20, e)));
+      S.phase = "computeQk";
+      lastKey = "";
+      setFeedback("", "Термометр на підставі, спіраль вийнято й витерто серветкою. Обчисліть корисну теплоту.");
+    } finally {
+      busyOff();
+      focusInput();
+    }
+  }
+
+  /* ---------- перевірка ---------- */
+  function wrong(text) { setFeedback("error", text); }
+
+  function finishAll() {
+    S.phase = "done";
+    const v = S.vals;
+    $("resultText").innerHTML =
+      `Корисна теплота: <b>Qкор ≈ ${fmtTrim(v.Qk, 0)} Дж</b> (вода нагрілася з ${fmtTrim(v.T0, 0)} °C до ${fmtTrim(v.T, 1)} °C).<br>` +
+      `Повна теплота струму: <b>Qповна ≈ ${fmtTrim(v.Qfull, 0)} Дж</b> (U = ${fmtTrim(v.U, 1)} В, I = ${fmtTrim(v.I, 2)} А, τ = 600 с).<br>` +
+      `<b>ККД нагрівника η ≈ ${fmtTrim(v.Eta, 1)} %.</b><br>` +
+      `<span style="opacity:.85">ККД менший від 100 %, бо частина теплоти втрачається на нагрівання калориметра, спіралі та навколишнього повітря.</span>`;
+    $("resultCard").classList.remove("hidden");
+    $("doneCount").textContent = String(Number($("doneCount").textContent || "0") + 1);
+    updateUI();
+    setFeedback("success", "Порівняйте значення в таблиці й сформулюйте висновок.");
+  }
+
+  function check() {
+    if (S.busy) return;
+    const v = parseNum($("mainInput").value);
+    if (!Number.isFinite(v)) { wrong("Введіть числове значення (можна з комою)."); return; }
+    if (S.phase === "readV") {
+      if (Math.abs(v - V_W) > 2) return wrong(`Неправильно. Прочитайте рівень води уважніше: ${V_W} мл.`);
+      S.vals.V = v;
+      S.phase = "pourCal";
+      setFeedback("success", `V = ${V_W} мл — правильно. Перелийте воду в калориметр (клік по циліндру).`);
+      updateUI(); return;
+    }
+    if (S.phase === "readT0") {
+      if (Math.abs(v - T_0) > 0.6) return wrong(`Неправильно. Показ термометра: ${T_0} °C.`);
+      S.vals.T0 = v;
+      S.phase = "lowerHeater";
+      setFeedback("success", `t₀ = ${T_0} °C — правильно. Опустіть спіраль нагрівника в калориметр (клацніть по спіралі).`);
+      updateUI(); return;
+    }
+    if (S.phase === "measureI") {
+      if (!S.switchOn) { wrong("Коло розімкнуто. Увімкніть струм ключем."); return; }
+      if (S.lensMeter !== "A") { wrong("Спочатку клацніть по амперметру, щоб побачити його збільшену шкалу."); return; }
+      if (Math.abs(v - I_TRUE) > 0.05) return wrong(`Неправильно. Прочитайте ще раз показ амперметра: ${fmtComma(I_TRUE, 2)} А.`);
+      S.vals.I = v;
+      S.lensMeter = null;
+      S.phase = "measureU";
+      setFeedback("success", `I = ${fmtTrim(v, 2)} А — записано. Тепер клацніть по вольтметру.`);
+      updateUI(); return;
+    }
+    if (S.phase === "measureU") {
+      if (!S.switchOn) { wrong("Коло розімкнуто. Увімкніть струм ключем."); return; }
+      if (S.lensMeter !== "V") { wrong("Спочатку клацніть по вольтметру, щоб побачити його збільшену шкалу."); return; }
+      if (Math.abs(v - SRC_U) > 0.3) return wrong(`Неправильно. Прочитайте ще раз показ вольтметра: ${fmtComma(SRC_U, 1)} В.`);
+      S.vals.U = v;
+      S.lensMeter = null;
+      S.phase = "heating";
+      lastKey = "";
+      setFeedback("success", `U = ${fmtTrim(v, 1)} В — записано.`);
+      updateUI();
+      heatingRun();
+      return;
+    }
+    if (S.phase === "readT") {
+      if (Math.abs(v - T_FIN) > 0.6) return wrong(`Неправильно. Показ термометра: ${fmtComma(T_FIN, 1)} °C.`);
+      S.vals.T = v;
+      S.phase = "removeThermo";
+      setFeedback("success", `t = ${fmtTrim(v, 1)} °C — правильно. Заберіть термометр (клацніть по ньому).`);
+      updateUI(); return;
+    }
+    if (S.phase === "computeQk") {
+      const exp = C_W * (S.vals.V / 1000) * (S.vals.T - S.vals.T0);
+      const tol = Math.max(120, exp * 0.12);
+      if (Math.abs(v - exp) > tol) return wrong("Неправильно. Обчисліть Qкор = c·m·(t − t₀), масу подайте в кілограмах.");
+      S.vals.Qk = v;
+      S.phase = "computeQfull";
+      setFeedback("success", "Записано. Обчисліть повну теплоту Qповна = U·I·τ.");
+      updateUI(); focusInput(); return;
+    }
+    if (S.phase === "computeQfull") {
+      const exp = S.vals.U * S.vals.I * TAU;
+      const tol = Math.max(200, exp * 0.12);
+      if (Math.abs(v - exp) > tol) return wrong("Неправильно. Обчисліть Qповна = U·I·τ, τ = 600 с.");
+      S.vals.Qfull = v;
+      S.phase = "computeEta";
+      setFeedback("success", "Записано. Обчисліть ККД η = (Qкор / Qповна) · 100 %.");
+      updateUI(); focusInput(); return;
+    }
+    if (S.phase === "computeEta") {
+      const exp = S.vals.Qk / S.vals.Qfull * 100;
+      const tol = Math.max(3, exp * 0.12);
+      if (Math.abs(v - exp) > tol) return wrong("Неправильно. Поділіть корисну теплоту на повну та помножте на 100 %.");
+      S.vals.Eta = v;
+      finishAll();
+      return;
+    }
+  }
+
+  /* ---------- події ---------- */
+  function onActivate(el, fn) {
+    if (!el) return;
+    el.addEventListener("click", fn);
+    el.addEventListener("keydown", e => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); }
+    });
+  }
+  onActivate($("roomGlass"), () => pourGlassToCyl());
+  onActivate($("cylG"), () => pourCylToCal());
+  onActivate($("thermoG"), () => {
+    if (S.phase === "insertT0") insertThermometer();
+    else if (S.phase === "removeThermo") removeThermometer();
+  });
+  onActivate($("heaterG"), () => lowerHeater());
+  onActivate($("stirG"), () => stirWater());
+  onActivate($("ammeterG"), () => revealMeter("A"));
+  onActivate($("voltmeterG"), () => revealMeter("V"));
+  onActivate($("switchG"), () => toggleSwitch());
+  const swBtn = $("switchBtn");
+  if (swBtn) swBtn.addEventListener("click", () => toggleSwitch());
+
+  $("mainBtn").addEventListener("click", check);
+  $("mainInput").addEventListener("input", e => { e.target.value = cleanInput(e.target.value); });
+  $("mainInput").addEventListener("keydown", e => {
+    if (e.key === "Enter") { e.preventDefault(); check(); }
+  });
+  $("resetBtn").addEventListener("click", () => location.reload());
+  const nr = $("newRunBtn");
+  if (nr) nr.addEventListener("click", () => location.reload());
+
+  /* ---------- старт ---------- */
+  buildCylTicks();
+  buildThermoTicks();
+  buildDial("aTicks", 300, 172, 68, 1, 0.02, 0.1, 0.2, v => fmtTrim(v, 1));
+  buildDial("vTicks", 620, 282, 68, 30, 1, 5, 5, v => fmtTrim(v, 0));
+  setMercury(20);
+  setLevels();
+  updateClock(0);
+  updateUI();
+  setFeedback("", "Клікніть по склянці з водою кімнатної температури, щоб налити її в мірний циліндр.");
+})();
+
+</script>
+</body>
+</html>

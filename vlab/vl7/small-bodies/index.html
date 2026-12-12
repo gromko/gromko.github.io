@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Вимірювання розмірів малих тіл — онлайн-симулятор</title>
+<style>
+  :root{
+    --bg0:#061016; --bg1:#0a1820;
+    --brd:rgba(255,255,255,.09);
+    --text:#e9f2f6; --muted:#92a8b4;
+    --cyan:#5fd7f5; --cyan2:#a9edff;
+    --green:#7fe3b0; --red:#ff9187; --amber:#ffc776;
+    --shadow:0 24px 60px rgba(0,0,0,.5);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    min-height:100vh; color:var(--text);
+    font-family:"Inter","Segoe UI",Roboto,system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+    background:
+      radial-gradient(1100px 620px at 14% -14%, #173441 0%, transparent 60%),
+      radial-gradient(950px 620px at 104% 2%, #102a38 0%, transparent 58%),
+      linear-gradient(180deg,var(--bg1),var(--bg0) 62%);
+    background-attachment:fixed;
+  }
+  .wrap{max-width:1240px;margin:0 auto;padding:28px 22px 44px}
+  header.top{display:flex;align-items:flex-start;justify-content:space-between;gap:22px;margin-bottom:20px}
+  .eyebrow{display:flex;align-items:center;gap:9px;font-size:10.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--cyan);font-weight:650}
+  .eyebrow::before{content:"";width:24px;height:1px;background:linear-gradient(90deg,transparent,var(--cyan))}
+  h1{font-size:clamp(23px,2.6vw,34px);line-height:1.12;letter-spacing:-.02em;margin:9px 0 8px;font-weight:760}
+  h1 em{font-style:normal;color:var(--cyan2)}
+  .sub{margin:0;max-width:690px;font-size:13.5px;line-height:1.6;color:var(--muted)}
+  .top-actions{display:flex;align-items:center;gap:9px;flex-shrink:0;padding-top:6px;flex-wrap:wrap;justify-content:flex-end}
+  .counter{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:#9db2bd;border:1px solid var(--brd);background:rgba(255,255,255,.04);border-radius:11px;padding:9px 13px;white-space:nowrap}
+  .counter b{color:#eafbff;font-weight:700;font-variant-numeric:tabular-nums}
+  .btn{
+    appearance:none;border:1px solid var(--brd);border-radius:12px;background:rgba(255,255,255,.06);
+    color:var(--text);font:inherit;font-size:12.5px;font-weight:650;padding:10px 15px;cursor:pointer;
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;
+    transition:transform .15s ease,background .15s ease,border-color .15s ease,box-shadow .15s ease,opacity .15s ease;
+  }
+  .btn:hover{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.18);transform:translateY(-1px)}
+  .btn:active{transform:translateY(0) scale(.985)}
+  .btn:disabled{opacity:.38;cursor:not-allowed;transform:none;box-shadow:none}
+  .btn.primary{
+    background:linear-gradient(180deg,#8ae6fb,#3fc3e6);color:#04242e;border-color:rgba(255,255,255,.35);
+    box-shadow:0 10px 26px rgba(55,190,225,.24),inset 0 1px 0 rgba(255,255,255,.7);
+  }
+  .btn.primary:hover{background:linear-gradient(180deg,#a4efff,#50cdec);box-shadow:0 12px 30px rgba(55,190,225,.32),inset 0 1px 0 rgba(255,255,255,.75)}
+  .btn .ico{width:15px;height:15px;flex:0 0 auto}
+  .btn.wide{width:100%}
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) 372px;gap:18px;align-items:start}
+  .stage{
+    position:relative;border:1px solid var(--brd);border-radius:22px;padding:14px;
+    background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.02));
+    box-shadow:var(--shadow);overflow:hidden;
+  }
+  .stage-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:2px 4px 12px}
+  .status{display:inline-flex;align-items:center;gap:9px;font-size:11.5px;font-weight:600;color:var(--muted)}
+  .status .dot{width:8px;height:8px;border-radius:50%;background:#7f95a3;box-shadow:0 0 0 4px rgba(127,149,163,.1);transition:all .25s ease}
+  .status.ready .dot{background:var(--cyan);box-shadow:0 0 0 4px rgba(95,215,245,.12),0 0 12px rgba(95,215,245,.5)}
+  .status.busy .dot{background:var(--amber);box-shadow:0 0 0 4px rgba(255,199,118,.12),0 0 12px rgba(255,199,118,.55);animation:blink 1s ease infinite}
+  .status.measure .dot{background:var(--cyan2);box-shadow:0 0 0 4px rgba(169,237,255,.12),0 0 12px rgba(169,237,255,.6)}
+  .status.correct .dot{background:var(--green);box-shadow:0 0 0 4px rgba(127,227,176,.14),0 0 14px rgba(127,227,176,.7)}
+  @keyframes blink{0%,100%{opacity:1}50%{opacity:.45}}
+  .stage-note{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#6f8794;white-space:nowrap}
+  .scene-wrap{border-radius:16px;overflow:hidden;background:radial-gradient(720px 520px at 48% 36%,#12303e 0%,#0a1b24 58%,#071219 100%);border:1px solid rgba(255,255,255,.05)}
+  .scene{display:block;width:100%;height:auto;user-select:none}
+  .stage-foot{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 5px 2px;font-size:11.5px;color:#718895}
+  .stage-foot b{color:#a9c2ce;font-weight:650}
+  .panel{display:flex;flex-direction:column;gap:14px}
+  .card{border:1px solid var(--brd);border-radius:18px;background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.022));box-shadow:0 16px 34px rgba(0,0,0,.28)}
+  .pad{padding:16px}
+  .card h2{margin:0;font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);font-weight:650}
+  .card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+  .precision{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:#758d9a;text-align:right}
+  .steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}
+  .steps li{display:flex;gap:10px;align-items:flex-start;padding:8px 9px;border-radius:10px;border:1px solid transparent;transition:background .2s ease,border-color .2s ease}
+  .steps .n{
+    flex:0 0 auto;width:21px;height:21px;border-radius:50%;display:grid;place-items:center;
+    font-size:11px;font-weight:700;color:#8ba1ad;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);
+    font-variant-numeric:tabular-nums;transition:all .2s ease;
+  }
+  .steps b{display:block;font-size:12px;color:#cfe2ea;font-weight:650;line-height:1.3}
+  .steps .s{display:block;font-size:11px;color:#7d95a2;line-height:1.45;margin-top:2px}
+  .steps li.active{background:rgba(95,215,245,.075);border-color:rgba(95,215,245,.26)}
+  .steps li.active .n{background:linear-gradient(180deg,#8ae6fb,#3fc3e6);color:#05242e;border-color:rgba(255,255,255,.35);box-shadow:0 4px 12px rgba(63,195,230,.35)}
+  .steps li.active b{color:#eafbff}
+  .steps li.done .n{background:rgba(127,227,176,.16);color:#9ff0c8;border-color:rgba(127,227,176,.35)}
+  .steps li.done .s{color:#6d8794}
+  .readout{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid rgba(255,255,255,.07);background:rgba(255,255,255,.035);border-radius:11px;padding:9px 12px;margin-bottom:13px}
+  .readout span{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:#7f95a2}
+  .readout b{font-size:18px;font-variant-numeric:tabular-nums;color:#eafbff;font-weight:700}
+  .answer-label{display:block;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:#7f95a2;margin-bottom:8px}
+  .answer-row{display:flex;align-items:stretch;gap:8px;margin-bottom:11px}
+  .answer-box{
+    flex:1;display:flex;align-items:center;gap:6px;border:1px solid rgba(95,215,245,.24);
+    background:rgba(4,26,34,.55);border-radius:12px;padding:2px 12px;
+    transition:border-color .2s ease,box-shadow .2s ease,opacity .2s ease;
+  }
+  .answer-box:focus-within{border-color:rgba(95,215,245,.7);box-shadow:0 0 0 3px rgba(95,215,245,.12)}
+  .answer-box.locked{opacity:.45}
+  .answer-box input{width:100%;min-width:0;border:0;background:transparent;color:#eafbff;font:inherit;font-size:22px;font-weight:700;padding:6px 0;outline:none;font-variant-numeric:tabular-nums}
+  .answer-box input::placeholder{color:#4f6d7a}
+  .answer-box input:disabled{color:#8fb3c1}
+  .answer-box .unit{font-size:11px;font-weight:650;color:#7f9fac;white-space:nowrap}
+  .answer-row .btn{flex:0 0 auto;padding:0 16px;font-size:12.5px}
+  .feedback{margin-top:2px;border-radius:10px;padding:9px 11px;font-size:11.5px;line-height:1.5;color:#9db2bd;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.06)}
+  .feedback.error{color:#ffb7b1;background:rgba(255,90,80,.09);border-color:rgba(255,120,110,.25)}
+  .feedback.success{color:#baf3d8;background:rgba(70,210,140,.1);border-color:rgba(110,230,170,.28)}
+  .meta-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:11px;font-size:11px;color:#7e95a1}
+  .link{appearance:none;border:0;background:none;color:var(--cyan);font:inherit;font-size:11.5px;font-weight:600;padding:4px 0;cursor:pointer}
+  .link:hover{color:var(--cyan2);text-decoration:underline}
+  .hidden{display:none!important}
+  details.rules{padding:0;overflow:hidden}
+  details.rules summary{list-style:none;cursor:pointer;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:650}
+  details.rules summary::-webkit-details-marker{display:none}
+  .chev{width:8px;height:8px;border-right:1.6px solid #8fa6b2;border-bottom:1.6px solid #8fa6b2;transform:rotate(45deg);transition:transform .2s ease;margin-right:3px}
+  details[open] .chev{transform:rotate(-135deg)}
+  .rules-body{padding:0 16px 15px;font-size:12px;line-height:1.6;color:#a9bcc6}
+  .rules-body li{margin:0 0 7px}
+  .rules-body b{color:#e3f3f9;font-weight:650}
+  .formula{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .formula span{border:1px solid rgba(95,215,245,.22);background:rgba(95,215,245,.07);border-radius:8px;padding:4px 9px;font-size:11.5px;color:#bfe9f6;font-weight:600}
+  .footer-note{font-size:10.5px;line-height:1.55;color:#5f7682;margin:0;padding:0 4px}
+  ::selection{background:rgba(95,215,245,.28)}
+  #scene .obj{cursor:pointer}
+  #scene .obj.act .bod{animation:objGlow 2.2s ease-in-out infinite}
+  #scene .obj.disabled{cursor:default}
+  @keyframes objGlow{
+    0%,100%{filter:drop-shadow(0 0 1px rgba(95,215,245,.3))}
+    50%{filter:drop-shadow(0 0 9px rgba(95,215,245,.8))}
+  }
+  @media (max-width:1080px){
+    .layout{grid-template-columns:1fr}
+    .panel{display:grid;grid-template-columns:1fr 1fr;align-items:start}
+    .panel .rules,.panel .footer-note{grid-column:1/-1}
+  }
+  @media (max-width:720px){
+    .wrap{padding:18px 14px 30px}
+    header.top{flex-direction:column;gap:12px}
+    .top-actions{width:100%;justify-content:flex-start}
+    .stage{padding:10px;border-radius:18px}
+    .stage-note{display:none}
+    .stage-foot{flex-direction:column;align-items:flex-start;gap:4px}
+    .panel{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div>
+      <div class="eyebrow">Лабораторна робота · вимірювання малих величин</div>
+      <h1>Вимірювання розмірів <em>малих тіл</em></h1>
+      <p class="sub">Кладіть пшоно й горох рядами вздовж лінійки, а дріт — витками на олівець. Вимірявши довжину ряду чи обмотки та поділивши її на кількість зерен, горошин або витків, визначите розмір одного малого тіла.</p>
+    </div>
+    <div class="top-actions">
+      <span class="counter">Виміряно об'єктів: <b id="doneCount">0</b> з 3</span>
+      <button class="btn" id="resetBtn" type="button">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 12a9 9 0 1 0 2.6-6.4"/><path d="M3 3v6h6"/>
+        </svg>
+        Скинути
+      </button>
+    </div>
+  </header>
+
+  <main class="layout">
+
+    <section class="stage">
+      <div class="stage-bar">
+        <div class="status ready" id="statusChip"><span class="dot"></span><span id="statusText">Клацайте по мисці з пшоном</span></div>
+        <span class="stage-note">лінійка · пшоно · горох · дріт</span>
+      </div>
+
+      <div class="scene-wrap">
+        <svg class="scene" id="scene" viewBox="0 0 780 560" role="img" aria-label="Лінійка на столі, миски з пшоном і горохом та олівець із мідним дротом">
+
+          <defs>
+            <radialGradient id="spotBg" cx="50%" cy="36%" r="66%">
+              <stop offset="0" stop-color="#173a49"/>
+              <stop offset=".56" stop-color="#0c2029"/>
+              <stop offset="1" stop-color="#071219"/>
+            </radialGradient>
+            <linearGradient id="benchTop" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#38505c"/>
+              <stop offset=".5" stop-color="#223541"/>
+              <stop offset="1" stop-color="#15252e"/>
+            </linearGradient>
+            <linearGradient id="steelGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#93a7b4"/>
+              <stop offset=".35" stop-color="#5a6d7a"/>
+              <stop offset=".75" stop-color="#33424d"/>
+              <stop offset="1" stop-color="#1d2933"/>
+            </linearGradient>
+            <linearGradient id="rulerGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#eef5f8"/>
+              <stop offset=".16" stop-color="#cfdee6"/>
+              <stop offset=".62" stop-color="#a8bcc7"/>
+              <stop offset="1" stop-color="#c7d8e1"/>
+            </linearGradient>
+            <linearGradient id="sandGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#ecd3a0"/>
+              <stop offset="1" stop-color="#c49a5f"/>
+            </linearGradient>
+            <radialGradient id="peaGrad" cx="36%" cy="30%" r="80%">
+              <stop offset="0" stop-color="#cfe8a8"/>
+              <stop offset=".55" stop-color="#9ec97a"/>
+              <stop offset="1" stop-color="#6da34a"/>
+            </radialGradient>
+            <linearGradient id="pencilGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#f6cf6b"/>
+              <stop offset=".5" stop-color="#eebb3f"/>
+              <stop offset="1" stop-color="#cf9424"/>
+            </linearGradient>
+            <linearGradient id="copperGrad" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#8a5a2e"/>
+              <stop offset=".5" stop-color="#e0aa6e"/>
+              <stop offset="1" stop-color="#8a5a2e"/>
+            </linearGradient>
+            <filter id="softBlur" x="-70%" y="-70%" width="240%" height="240%">
+              <feGaussianBlur stdDeviation="2.4"/>
+            </filter>
+          </defs>
+
+          <rect width="780" height="560" fill="url(#spotBg)"/>
+          <ellipse cx="390" cy="310" rx="340" ry="215" fill="#0d2833" opacity=".5"/>
+          <g opacity=".14" stroke="#8fdcf1" stroke-width=".7">
+            <path d="M 40 150 H 186"/><path d="M 40 178 H 154"/>
+            <path d="M 610 132 H 742"/><path d="M 640 160 H 748"/>
+          </g>
+
+          <rect x="16" y="500" width="748" height="14" rx="7" fill="url(#benchTop)"/>
+          <rect x="16" y="513" width="748" height="24" rx="10" fill="#0a151c"/>
+          <path d="M 30 503 H 750" stroke="#bfe2ef" opacity=".18" stroke-width="1"/>
+
+          <g id="vesselMillet" class="obj" tabindex="0" role="button" aria-label="Миска з пшоном — клацніть, щоб додати зерно до ряду біля лінійки">
+            <g class="bod">
+              <ellipse cx="75" cy="500" rx="46" ry="5" fill="#04090c" opacity=".5" filter="url(#softBlur)"/>
+              <path d="M 35 470 L 115 470 L 106 497 Q 75 505 44 497 Z" fill="url(#steelGrad)" stroke="#0a141b" stroke-width="1.2"/>
+              <ellipse cx="75" cy="471" rx="38" ry="7" fill="#22303a"/>
+              <path d="M 45 472 Q 75 454 105 472 Z" fill="url(#sandGrad)"/>
+              <circle cx="62" cy="465" r="1.8" fill="#a87f3f" opacity=".7"/>
+              <circle cx="80" cy="461" r="1.6" fill="#a87f3f" opacity=".7"/>
+              <circle cx="92" cy="467" r="1.5" fill="#a87f3f" opacity=".7"/>
+              <circle cx="70" cy="468" r="1.4" fill="#a87f3f" opacity=".6"/>
+            </g>
+          </g>
+
+          <g id="vesselPeas" class="obj" tabindex="0" role="button" aria-label="Миска з горохом — клацніть, щоб додати горошину до ряду біля лінійки">
+            <g class="bod">
+              <ellipse cx="165" cy="500" rx="46" ry="5" fill="#04090c" opacity=".5" filter="url(#softBlur)"/>
+              <path d="M 125 470 L 205 470 L 196 497 Q 165 505 134 497 Z" fill="url(#steelGrad)" stroke="#0a141b" stroke-width="1.2"/>
+              <ellipse cx="165" cy="471" rx="38" ry="7" fill="#22303a"/>
+              <circle cx="142" cy="469" r="6.5" fill="url(#peaGrad)" stroke="#4a6d2f" stroke-width=".8"/>
+              <circle cx="160" cy="465" r="6.5" fill="url(#peaGrad)" stroke="#4a6d2f" stroke-width=".8"/>
+              <circle cx="178" cy="465" r="6.5" fill="url(#peaGrad)" stroke="#4a6d2f" stroke-width=".8"/>
+              <circle cx="192" cy="469" r="6.5" fill="url(#peaGrad)" stroke="#4a6d2f" stroke-width=".8"/>
+              <circle cx="151" cy="473" r="6.5" fill="url(#peaGrad)" stroke="#4a6d2f" stroke-width=".8"/>
+              <circle cx="169" cy="473" r="6.5" fill="url(#peaGrad)" stroke="#4a6d2f" stroke-width=".8"/>
+            </g>
+          </g>
+
+          <image href="images/coil.svg" x="236" y="358" width="76" height="68"/>
+          <g id="pencilG" class="obj" tabindex="0" role="button" aria-label="Олівець із дротом — клацніть, щоб додати виток дроту на олівець">
+            <g class="bod">
+              <ellipse cx="460" cy="454" rx="150" ry="5" fill="#04090c" opacity=".45" filter="url(#softBlur)"/>
+              <rect x="330" y="439" width="230" height="13" fill="url(#pencilGrad)" stroke="#8a5f14" stroke-width="1"/>
+              <path d="M 560 439 L 588 445.5 L 560 452 Z" fill="#ecd3a0" stroke="#8a5f14" stroke-width="1" stroke-linejoin="round"/>
+              <path d="M 579 443.6 L 588 445.5 L 579 447.4 Z" fill="#444444"/>
+              <rect x="318" y="439" width="12" height="13" fill="#e8a0a8" stroke="#8a5f14" stroke-width="1"/>
+              <rect x="330" y="439" width="7" height="13" fill="#9fb4c0" stroke="#5d737f" stroke-width=".8"/>
+              <line x1="338" y1="445.5" x2="558" y2="445.5" stroke="#b57f1e" stroke-width="1" opacity=".55"/>
+              <g id="wireTurns"></g>
+              <path id="wireTail" d="" fill="none" stroke="#b57a3e" stroke-width="2" stroke-linecap="round" style="display:none"/>
+            </g>
+            <g id="badgeWire" style="display:none"><circle cx="602" cy="438" r="10" fill="#0d3b2b" stroke="#7fe3b0" stroke-width="1.4"/><path d="M 598 438 l 3 3.5 l 6 -7" fill="none" stroke="#9ff0c8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>
+          </g>
+
+          <g id="peaRow"></g>
+          <g id="milletRow"></g>
+          <g id="ruler"></g>
+          <circle id="flyPea" cx="165" cy="460" r="4.8" fill="url(#peaGrad)" stroke="#4a6d2f" stroke-width=".8" style="display:none" pointer-events="none"/>
+
+          <g id="badgeMillet" style="display:none"><circle cx="122" cy="460" r="10" fill="#0d3b2b" stroke="#7fe3b0" stroke-width="1.4"/><path d="M 118 460 l 3 3.5 l 6 -7" fill="none" stroke="#9ff0c8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>
+          <g id="badgePeas" style="display:none"><circle cx="150" cy="448" r="10" fill="#0d3b2b" stroke="#7fe3b0" stroke-width="1.4"/><path d="M 146 448 l 3 3.5 l 6 -7" fill="none" stroke="#9ff0c8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>
+
+          <text x="460" y="424" text-anchor="middle" font-family="Inter,sans-serif" font-size="9" letter-spacing="1.6" fill="#69828f">ОЛІВЕЦЬ І ДРІТ</text>
+          <text x="75" y="548" text-anchor="middle" font-family="Inter,sans-serif" font-size="9.5" letter-spacing="1.6" fill="#69828f">ПШОНО</text>
+          <text x="165" y="548" text-anchor="middle" font-family="Inter,sans-serif" font-size="9.5" letter-spacing="1.6" fill="#69828f">ГОРОХ</text>
+          <text x="450" y="548" text-anchor="middle" font-family="Inter,sans-serif" font-size="9.5" letter-spacing="1.6" fill="#69828f">ЛІНІЙКА</text>
+        </svg>
+      </div>
+
+      <div class="stage-foot">
+        <span><b>Порада:</b> кожен клацок по мисці додає одне зерно чи горошину до ряду, клацок по олівцю — один виток дроту. Рядів має бути якомога довших.</span>
+      </div>
+    </section>
+
+    <aside class="panel">
+
+      <section class="card pad">
+        <div class="card-head">
+          <h2>Хід роботи</h2>
+          <span class="precision">3 об'єкти · 5 кроків</span>
+        </div>
+        <ol class="steps" id="steps">
+          <li data-step="1" class="active"><span class="n">1</span><div><b>Пшоно: ряд уздовж лінійки</b><span class="s">Клацайте по мисці — зерна ляжуть щільно в ряд.</span></div></li>
+          <li data-step="2"><span class="n">2</span><div><b>Горох: ряд уздовж лінійки</b><span class="s">Клацайте по мисці з горохом.</span></div></li>
+          <li data-step="3"><span class="n">3</span><div><b>Дріт: витки на олівці</b><span class="s">Клацайте по олівцю — виток до витка.</span></div></li>
+          <li data-step="4"><span class="n">4</span><div><b>Виміряйте довжину L</b><span class="s">Ряду чи обмотки — за лінійкою в міліметрах.</span></div></li>
+          <li data-step="5"><span class="n">5</span><div><b>Обчисліть d = L / N</b><span class="s">Діаметр одного зерна, горошини чи дроту.</span></div></li>
+        </ol>
+      </section>
+
+      <section class="card pad">
+        <div class="card-head">
+          <h2 id="objTitle">Вимірювання: пшоно</h2>
+        </div>
+
+        <div class="readout"><span id="countLabel">Зерен у ряді</span><b id="countOut">0</b></div>
+
+        <label class="answer-label" id="lLabel" for="lInput">Довжина ряду L</label>
+        <div class="answer-row">
+          <div class="answer-box locked" id="lBox">
+            <input id="lInput" type="text" inputmode="decimal" autocomplete="off" placeholder="—" disabled aria-label="Введіть довжину ряду в міліметрах">
+            <span class="unit">мм</span>
+          </div>
+          <button class="btn" id="lBtn" type="button" disabled>ОК</button>
+        </div>
+
+        <div class="hidden" id="dBlock">
+          <label class="answer-label" id="dLabel" for="dInput">Діаметр зерна d</label>
+          <div class="answer-row">
+            <div class="answer-box" id="dBox">
+              <input id="dInput" type="text" inputmode="decimal" autocomplete="off" placeholder="—" aria-label="Введіть діаметр у міліметрах">
+              <span class="unit">мм</span>
+            </div>
+          </div>
+          <button class="btn primary wide" id="dBtn" type="button">Перевірити діаметр</button>
+        </div>
+
+        <div class="feedback" id="feedback" aria-live="polite">Клацайте по мисці з пшоном — у ряді з'являтимуться зерна.</div>
+
+        <div class="meta-row">
+          <span>d = L / N</span>
+          <button class="link" id="hintBtn" type="button">Підказка</button>
+        </div>
+      </section>
+
+      <details class="card rules">
+        <summary><span>Метод рядів</span><span class="chev"></span></summary>
+        <div class="rules-body">
+          <ol>
+            <li>Тісним рядом уздовж лінійки викладіть багато зерен пшона або горошин і виміряйте довжину ряду <b>L</b>.</li>
+            <li>Діаметр одного зерна: <b>d = L / N</b>, де N — кількість зерен у ряді.</li>
+            <li>Щоб виміряти діаметр дроту, щільно намотайте його виток до витка на олівець і виміряйте довжину обмотки L.</li>
+            <li>Діаметр дроту: <b>d = L / N</b>, де N — кількість витків.</li>
+            <li>Чим більше елементів у ряді чи обмотці, тим точніше результат: похибка відліку ділиться на N.</li>
+          </ol>
+          <div class="formula">
+            <span>d = L / N</span><span>L — у міліметрах</span><span>N — кількість</span>
+          </div>
+        </div>
+      </details>
+
+      <p class="footer-note">Навчальний симулятор: зерно пшона, горошина і дріт намальовані в масштабі лінійки, тож довжину ряду чи обмотки можна зчитати безпосередньо за її шкалою.</p>
+    </aside>
+  </main>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  const $ = id => document.getElementById(id);
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const easeInOut = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+
+  const RULER = { x0: 210, pxPerCm: 16, lenCm: 30, topY: 462 };
+  const DATA = {
+    millet: { name: "Пшоно", countLabel: "Зерен у ряді",  dTrue: 1.8, min: 40, max: 70, tolL: 3, tolD: 0.3,
+              lLabel: "Довжина ряду L", dLabel: "Діаметр зерна d" },
+    peas:   { name: "Горох", countLabel: "Горошин у ряді", dTrue: 6,   min: 12, max: 20, tolL: 3, tolD: 0.6,
+              lLabel: "Довжина ряду L", dLabel: "Діаметр горошини d" },
+    wire:   { name: "Дріт",  countLabel: "Витків на олівці", dTrue: 1.2, min: 10, max: 30, tolL: 3, tolD: 0.3,
+              lLabel: "Довжина обмотки L", dLabel: "Діаметр дроту d" }
+  };
+  const ORDER = ["millet", "peas", "wire"];
+  const WIRE_X0 = 345, WIRE_STEP = 1.92;
+
+  const state = {
+    active: "millet",
+    counts: { millet: 0, peas: 0, wire: 0 },
+    done: {},
+    stage: "L",          // L | d
+    animating: false,
+    tries: { L: 0, d: 0 },
+    allDone: false
+  };
+  let raf = 0, token = 0;
+
+  const fmt = (n, d = 2) => n.toFixed(d).replace(".", ",");
+  const fmtTrim = n => String(Math.round(n * 10) / 10).replace(".", ",");
+  function num(raw){
+    const s = String(raw).trim().replace(/\s+/g, "").replace(",", ".");
+    if (!s) return NaN;
+    const v = Number(s);
+    return Number.isFinite(v) && v > 0 ? v : NaN;
+  }
+  const trueL = key => state.counts[key] * DATA[key].dTrue;
+
+  /* ---------- побудова сцени ---------- */
+
+  function buildRuler(){
+    let out =
+      `<rect x="210" y="462" width="480" height="30" rx="3" fill="url(#rulerGrad)" stroke="#14262f" stroke-width="1"/>` +
+      `<rect x="212" y="463.2" width="476" height="2" rx="1" fill="#ffffff" opacity=".55"/>`;
+    for (let mm = 0; mm <= 300; mm += 5){
+      const x = RULER.x0 + mm * RULER.pxPerCm / 10;
+      const cm = mm / 10;
+      const isCm = mm % 10 === 0;
+      const is5 = mm % 50 === 0;
+      const len = is5 ? 13 : isCm ? 9 : 5;
+      const w = is5 ? 1.1 : isCm ? .9 : .6;
+      const op = is5 ? .95 : isCm ? .8 : .55;
+      out += `<line x1="${x.toFixed(1)}" y1="462" x2="${x.toFixed(1)}" y2="${(462 + len).toFixed(1)}" stroke="#16303d" stroke-width="${w}" opacity="${op}"/>`;
+      if (is5){
+        out += `<text x="${x.toFixed(1)}" y="487" text-anchor="middle" font-family="Inter,sans-serif" font-size="10" font-weight="650" fill="#16303d">${cm}</text>`;
+      }
+    }
+    out += `<text x="682" y="487" text-anchor="middle" font-family="Inter,sans-serif" font-size="10" font-weight="650" fill="#16303d">см</text>`;
+    $("ruler").innerHTML = out;
+  }
+
+  function renderMillet(){
+    let out = "";
+    for (let i = 0; i < state.counts.millet; i++){
+      const cx = RULER.x0 + 1.44 + i * 2.88;
+      out += `<ellipse cx="${cx.toFixed(1)}" cy="460" rx="1.9" ry="2" fill="#e8cf9e" stroke="#a87f3f" stroke-width=".5"/>`;
+    }
+    $("milletRow").innerHTML = out;
+  }
+
+  function renderPeas(){
+    let out = "";
+    for (let i = 0; i < state.counts.peas; i++){
+      const cx = RULER.x0 + 4.8 + i * 9.6;
+      out += `<circle cx="${cx.toFixed(1)}" cy="457.2" r="4.8" fill="url(#peaGrad)" stroke="#4a6d2f" stroke-width=".8"/>`;
+    }
+    $("peaRow").innerHTML = out;
+  }
+
+  function renderWire(){
+    let out = "";
+    for (let i = 0; i < state.counts.wire; i++){
+      const x = WIRE_X0 + i * WIRE_STEP;
+      out += `<rect x="${x.toFixed(2)}" y="438" width="1.9" height="15" rx=".8" fill="url(#copperGrad)" stroke="#6e4520" stroke-width=".4"/>`;
+    }
+    $("wireTurns").innerHTML = out;
+    const tail = $("wireTail");
+    if (state.counts.wire > 0){
+      const ex = WIRE_X0 + state.counts.wire * WIRE_STEP;
+      tail.style.display = "block";
+      tail.setAttribute("d", `M ${ex.toFixed(1)} 447 q 14 2 26 10`);
+    } else {
+      tail.style.display = "none";
+    }
+  }
+
+  function renderAll(){
+    renderMillet();
+    renderPeas();
+    renderWire();
+  }
+
+  /* ---------- анімація ---------- */
+
+  function cancelAnim(){
+    token++;
+    if (raf) cancelAnimationFrame(raf);
+    raf = 0;
+  }
+
+  function runFrames(dur, step, done){
+    cancelAnim();
+    const tk = token;
+    const t0 = performance.now();
+    function frame(now){
+      if (tk !== token) return;
+      const raw = (now - t0) / dur;
+      const p = Number.isFinite(raw) ? clamp(raw, 0, 1) : 0;
+      step(p);
+      if (p < 1) raf = requestAnimationFrame(frame);
+      else { raf = 0; if (done) done(); }
+    }
+    raf = requestAnimationFrame(frame);
+  }
+
+  function flyPeaTo(slotIdx, done){
+    const fp = $("flyPea");
+    fp.style.display = "block";
+    const from = { x: 165, y: 460 };
+    const to = { x: RULER.x0 + 4.8 + slotIdx * 9.6, y: 457.2 };
+    runFrames(400, p => {
+      const e = easeInOut(p);
+      const x = from.x + (to.x - from.x) * e;
+      const y = from.y + (to.y - from.y) * e - Math.sin(Math.PI * e) * 42;
+      fp.setAttribute("cx", x.toFixed(1));
+      fp.setAttribute("cy", y.toFixed(1));
+    }, () => {
+      fp.style.display = "none";
+      if (done) done();
+    });
+  }
+
+  /* ---------- сценарій ---------- */
+
+  function setActive(key, silent){
+    if (state.active !== key){
+      state.active = key;
+      state.stage = "L";
+      state.tries = { L: 0, d: 0 };
+      $("lInput").value = "";
+      $("dInput").value = "";
+    }
+    if (!silent) updateUI();
+  }
+
+  const PENCIL_OFF = { up: { x: 0, y: -38 }, ruler: { x: -135, y: 10 } };
+  let pencilOff = { x: 0, y: -38 };
+  let pencilAt = "up";
+
+  function applyPencilOff(){
+    $("pencilG").setAttribute("transform", `translate(${pencilOff.x.toFixed(1)} ${pencilOff.y.toFixed(1)})`);
+  }
+
+  function movePencil(to, done){
+    if (pencilAt === to){ if (done) done(); return; }
+    pencilAt = to;
+    state.animating = true;
+    state.busyStep = to === "ruler" ? 3 : (state.active === "peas" ? 2 : 1);
+    state.busyText = to === "ruler" ? "Переміщуємо олівець до лінійки…" : "Прибираємо олівець нагору…";
+    updateUI();
+    const from = { x: pencilOff.x, y: pencilOff.y };
+    const tgt = PENCIL_OFF[to];
+    runFrames(620, p => {
+      const e = easeInOut(p);
+      pencilOff = { x: from.x + (tgt.x - from.x) * e, y: from.y + (tgt.y - from.y) * e };
+      applyPencilOff();
+    }, () => {
+      pencilOff = { x: tgt.x, y: tgt.y };
+      applyPencilOff();
+      state.animating = false;
+      updateUI();
+      if (done) done();
+    });
+  }
+
+  function movePencilForActive(){
+    const want = state.active === "wire" ? "ruler" : "up";
+    if (pencilAt !== want) movePencil(want);
+  }
+
+  function doAdd(key){
+    if (state.stage !== "L"){
+      state.stage = "L";
+      $("lInput").value = "";
+      $("dInput").value = "";
+      state.tries = { L: 0, d: 0 };
+    }
+    const finishAdd = () => {
+      state.animating = false;
+      updateUI();
+      const n = state.counts[key];
+      const d = DATA[key];
+      if (n >= d.min){
+        setFeedback("", key === "wire"
+          ? `${n} витків. Виміряйте довжину обмотки L за лінійкою.`
+          : `${n} шт. Ряд готовий: виміряйте його довжину L за лінійкою.`);
+      } else {
+        setFeedback("", key === "wire"
+          ? `Додано виток №${n}. Намотуйте далі — треба щонайменше ${d.min}.`
+          : `Додано №${n}. Клацайте ще — ряд має бути щонайменше ${d.min} шт., щоб вимірювання було точним.`);
+      }
+    };
+    if (key === "peas"){
+      state.animating = true;
+      updateUI();
+      flyPeaTo(state.counts.peas, () => {
+        state.counts.peas++;
+        renderPeas();
+        finishAdd();
+      });
+    } else {
+      state.counts[key]++;
+      renderAll();
+      finishAdd();
+    }
+  }
+
+  function addItem(key){
+    if (state.animating) return;
+    if (state.done[key]){
+      setFeedback("", `${DATA[key].name} уже виміряно. Виберіть інший об'єкт.`);
+      return;
+    }
+    if (state.counts[key] >= DATA[key].max){
+      setFeedback("", "Більше додавати не можна — цього достатньо для вимірювання.");
+      return;
+    }
+    const switching = key !== state.active;
+    setActive(key, true);
+    if (switching && key === "wire"){
+      updateUI();
+      movePencil("ruler", () => doAdd("wire"));
+      return;
+    }
+    if (switching && key === "peas"){
+      updateUI();
+      movePencil("up", () => doAdd("peas"));
+      return;
+    }
+    if (switching && key === "millet"){
+      doAdd("millet");
+      movePencil("up");
+      return;
+    }
+    doAdd(key);
+  }
+
+
+  /* ---------- інтерфейс ---------- */
+
+  function setFeedback(kind, text){
+    const el = $("feedback");
+    el.className = "feedback" + (kind ? " " + kind : "");
+    el.textContent = text;
+  }
+
+  function updateUI(){
+    const key = state.active;
+    const d = DATA[key];
+    const n = state.counts[key];
+    const busy = state.animating;
+    const isDone = !!state.done[key];
+
+    let activeStep;
+    if (state.allDone) activeStep = 5;
+    else if (state.stage === "d") activeStep = 5;
+    else if (n >= d.min) activeStep = 4;
+    else activeStep = key === "millet" ? 1 : key === "peas" ? 2 : 3;
+
+    document.querySelectorAll(".steps li").forEach(li => {
+      const s = Number(li.dataset.step);
+      li.classList.toggle("active", s === activeStep && !state.allDone);
+      li.classList.toggle("done", s < activeStep || state.allDone ||
+        (key !== "millet" && s === 1) || (key === "wire" && s === 2));
+    });
+
+    let kind, text;
+    if (state.allDone){ kind = "correct"; text = "Готово"; }
+    else if (busy){ kind = "busy"; text = "Працюємо…"; }
+    else if (isDone){ kind = "correct"; text = "Об'єкт виміряно"; }
+    else { kind = "measure"; text = "Виміряйте " + d.name.toLowerCase(); }
+    $("statusChip").className = "status " + kind;
+    $("statusText").textContent = text;
+
+    $("objTitle").textContent = "Вимірювання: " + d.name.toLowerCase();
+    $("countLabel").textContent = d.countLabel;
+    $("countOut").textContent = String(n);
+    $("lLabel").textContent = d.lLabel;
+    $("dLabel").textContent = d.dLabel;
+    $("doneCount").textContent = String(Object.keys(state.done).length);
+
+    const lOn = !busy && !isDone && state.stage === "L" && n >= d.min;
+    $("lInput").disabled = !lOn;
+    $("lBtn").disabled = !lOn;
+    $("lBox").classList.toggle("locked", !lOn);
+
+    const dStage = state.stage === "d" && !isDone;
+    $("dBlock").classList.toggle("hidden", !(dStage || isDone));
+    $("dInput").disabled = !dStage;
+    $("dBtn").disabled = !dStage;
+    $("dBox").classList.toggle("locked", !dStage);
+
+    const canAdd = k => !busy && !state.done[k];
+    $("vesselMillet").classList.toggle("act", canAdd("millet"));
+    $("vesselPeas").classList.toggle("act", canAdd("peas"));
+    $("pencilG").classList.toggle("act", canAdd("wire"));
+
+    $("badgeMillet").style.display = state.done.millet ? "block" : "none";
+    $("badgePeas").style.display = state.done.peas ? "block" : "none";
+    $("badgeWire").style.display = state.done.wire ? "block" : "none";
+    $("milletRow").style.display = state.active === "millet" ? "block" : "none";
+    $("peaRow").style.display = state.active === "peas" ? "block" : "none";
+  }
+
+  /* ---------- перевірки ---------- */
+
+  function checkL(){
+    const key = state.active;
+    if (state.stage !== "L" || state.done[key] || state.animating) return;
+    const d = DATA[key];
+    const n = state.counts[key];
+    if (n < d.min){
+      setFeedback("", `Ряд ще короткий (${n} < ${d.min}). Додайте ще ${d.min - n} шт.`);
+      return;
+    }
+    const L = num($("lInput") ? $("lInput").value : "");
+    if (!Number.isFinite(L)){
+      setFeedback("error", "Введіть довжину в міліметрах — число за шкалою лінійки.");
+      $("lInput").focus();
+      return;
+    }
+    state.tries.L++;
+    const tL = trueL(key);
+    if (Math.abs(L - tL) <= d.tolL){
+      state.stage = "d";
+      updateUI();
+      setFeedback("success", `Довжина ${fmtTrim(tL)} мм для ${n} шт. — правильно. Тепер діаметр: d = L / N.`);
+      $("dInput").focus();
+    } else {
+      let msg = key === "wire"
+        ? "Довжина обмотки — різниця відліків на кінцях обмотки за лінійкою. Перевірте відлік біля першого й останнього витка."
+        : "Довжина ряду — відстань від початку ряду (0 на лінійці) до кінця останнього зерна чи горошини. Перевірте відлік у міліметрах.";
+      if (state.tries.L >= 2) msg += ` Підказка: цей ряд займає ${fmtTrim(tL)} мм.`;
+      setFeedback("error", msg);
+      $("lInput").select();
+    }
+  }
+
+  function checkD(){
+    const key = state.active;
+    if (state.stage !== "d" || state.done[key]) return;
+    const d = DATA[key];
+    const v = num($("dInput").value);
+    if (!Number.isFinite(v)){
+      setFeedback("error", "Введіть діаметр у міліметрах — число.");
+      $("dInput").focus();
+      return;
+    }
+    state.tries.d++;
+    const n = state.counts[key];
+    if (Math.abs(v - d.dTrue) <= d.tolD){
+      state.done[key] = true;
+      const wasAll = Object.keys(state.done).length >= 3;
+      state.allDone = wasAll;
+      const next = ORDER.find(k => !state.done[k]);
+      const tL = trueL(key);
+      setFeedback("success", wasAll
+        ? `Правильно! Діаметр: ${fmtTrim(d.dTrue)} мм (L = ${fmtTrim(tL)} мм, N = ${n}). Усі три об'єкти виміряно — чудова робота!`
+        : `Правильно! Діаметр: ${fmtTrim(d.dTrue)} мм (L = ${fmtTrim(tL)} мм, N = ${n}). Тепер наступний об'єкт.`);
+      if (next){
+        state.active = next;
+        state.stage = "L";
+        state.tries = { L: 0, d: 0 };
+        $("lInput").value = "";
+        $("dInput").value = "";
+      }
+      movePencilForActive();
+      updateUI();
+    } else {
+      let msg = "Неправильно. Поділіть довжину ряду на кількість елементів: d = L / N.";
+      if (state.tries.d >= 2) msg += ` Підказка: ${fmtTrim(trueL(key))} мм / ${n} = ${fmtTrim(d.dTrue)} мм.`;
+      setFeedback("error", msg);
+      $("dInput").select();
+    }
+  }
+
+  function resetAll(){
+    cancelAnim();
+    state.counts = { millet: 0, peas: 0, wire: 0 };
+    state.done = {};
+    state.active = "millet";
+    state.stage = "L";
+    state.animating = false;
+    state.tries = { L: 0, d: 0 };
+    state.allDone = false;
+    $("lInput").value = "";
+    $("dInput").value = "";
+    $("flyPea").style.display = "none";
+    pencilOff = { x: PENCIL_OFF.up.x, y: PENCIL_OFF.up.y };
+    pencilAt = "up";
+    applyPencilOff();
+    renderAll();
+    updateUI();
+    setFeedback("", "Клацайте по мисці з пшоном — у ряді з'являтимуться зерна.");
+  }
+
+  function showHint(){
+    const key = state.active;
+    const d = DATA[key];
+    const n = state.counts[key];
+    if (state.allDone){
+      setFeedback("", "Усі три об'єкти виміряно. Натисніть «Скинути», щоб повторити дослід.");
+    } else if (state.animating){
+      setFeedback("", "Зачекайте, елемент рухається до ряду.");
+    } else if (state.done[key]){
+      setFeedback("", `${d.name} уже виміряно. Клацайте по посудині наступного об'єкта.`);
+    } else if (state.stage === "d"){
+      setFeedback("", "Поділіть довжину ряду на кількість елементів: d = L / N.");
+    } else if (n < d.min){
+      setFeedback("", key === "wire"
+        ? `Клацайте по олівцю: кожен клацок — новий виток. Потрібно щонайменше ${d.min} витків.`
+        : `Клацайте по мисці: кожен клацок додає один елемент у ряд. Потрібно щонайменше ${d.min}.`);
+    } else {
+      setFeedback("", key === "wire"
+        ? "Довжину обмотки знайдіть як різницю відліків лінійки на кінцях обмотки."
+        : "Довжину ряду зчитайте за лінійкою від нуля до кінця останнього елемента.");
+    }
+  }
+
+  /* ---------- події ---------- */
+
+  $("vesselMillet").addEventListener("click", () => addItem("millet"));
+  $("vesselPeas").addEventListener("click", () => addItem("peas"));
+  $("pencilG").addEventListener("click", () => addItem("wire"));
+
+  [["vesselMillet", "millet"], ["vesselPeas", "peas"], ["pencilG", "wire"]].forEach(([id, k]) => {
+    $(id).addEventListener("keydown", e => {
+      if (e.key === "Enter" || e.key === " "){ e.preventDefault(); addItem(k); }
+    });
+  });
+
+  $("lBtn").addEventListener("click", checkL);
+  $("dBtn").addEventListener("click", checkD);
+  $("hintBtn").addEventListener("click", showHint);
+  $("resetBtn").addEventListener("click", resetAll);
+
+  $("lInput").addEventListener("keydown", e => {
+    if (e.key === "Enter"){ e.preventDefault(); checkL(); }
+  });
+  $("dInput").addEventListener("keydown", e => {
+    if (e.key === "Enter"){ e.preventDefault(); checkD(); }
+  });
+  document.querySelectorAll("input[type=text]").forEach(inp => {
+    inp.addEventListener("input", e => {
+      const clean = e.target.value.replace(/[^\d.,]/g, "").replace(/([.,].*)[.,]/g, "$1");
+      if (clean !== e.target.value) e.target.value = clean;
+    });
+  });
+
+  /* ---------- старт ---------- */
+
+  buildRuler();
+  applyPencilOff();
+  renderAll();
+  updateUI();
+  setFeedback("", "Клацайте по мисці з пшоном — у ряді з'являтимуться зерна.");
+})();
+</script>
+</body>
+</html>
