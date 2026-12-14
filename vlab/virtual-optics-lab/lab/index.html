@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Віртуальна оптична лабораторія</title>
+    <script type="module" crossorigin src="./assets/app.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/app.css">
+  </head>
+  <body>
+    <div id="root"></div>
+    <script>
+    (function () {
+      var KEY = 'vol-theme';
+      function current() { try { return localStorage.getItem(KEY) || 'dark'; } catch (e) { return 'dark'; } }
+      function apply(t) {
+        document.documentElement.setAttribute('data-theme', t);
+        try { localStorage.setItem(KEY, t); } catch (e) {}
+        var label = t === 'light' ? '🌙 Темна' : '☀️ Світла';
+        var tip = t === 'light' ? 'Увімкнути темну тему' : 'Увімкнути світлу тему';
+        document.querySelectorAll('.theme-toggle').forEach(function (b) {
+          if (b.textContent !== label) b.textContent = label;
+          if (b.title !== tip) b.title = tip;
+        });
+      }
+      function ensure() {
+        var scr = document.querySelector('.start-screen');
+        if (scr && !scr.querySelector('.vol-footer')) {
+          var f = document.createElement('footer');
+          f.className = 'vol-footer';
+          f.textContent = 'На основі оригінального коду, створеного Mustafa Mawla (mus092tafa)';
+          scr.appendChild(f);
+        }
+        document.querySelectorAll('.header-top').forEach(function (h) {
+          if (!h.querySelector('.theme-toggle')) {
+            var b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'chip theme-toggle';
+            b.addEventListener('click', function () { apply(current() === 'light' ? 'dark' : 'light'); });
+            h.appendChild(b);
+          }
+        });
+        apply(current());
+      }
+      apply(current());
+      new MutationObserver(ensure).observe(document.documentElement, { childList: true, subtree: true });
+      document.addEventListener('DOMContentLoaded', ensure);
+    })();
+  </script>
+</body>
+</html>

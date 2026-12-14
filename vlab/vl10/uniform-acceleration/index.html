@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Визначення прискорення тіла при рівноприскореному русі — онлайн-симулятор</title>
+<style>
+  :root{
+    --bg0:#061016; --bg1:#0a1820;
+    --brd:rgba(255,255,255,.09);
+    --text:#e9f2f6; --muted:#92a8b4;
+    --cyan:#5fd7f5; --cyan2:#a9edff;
+    --green:#7fe3b0; --red:#ff9187; --amber:#ffc776;
+    --warm:#ffb08f;
+    --shadow:0 24px 60px rgba(0,0,0,.5);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    min-height:100vh; color:var(--text);
+    font-family:"Inter","Segoe UI",Roboto,system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+    background:
+      radial-gradient(1100px 620px at 14% -14%, #173441 0%, transparent 60%),
+      radial-gradient(950px 620px at 104% 2%, #102a38 0%, transparent 58%),
+      linear-gradient(180deg,var(--bg1),var(--bg0) 62%);
+    background-attachment:fixed;
+  }
+  .wrap{max-width:1240px;margin:0 auto;padding:28px 22px 44px}
+  header.top{display:flex;align-items:flex-start;justify-content:space-between;gap:22px;margin-bottom:20px}
+  .eyebrow{display:flex;align-items:center;gap:9px;font-size:10.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--cyan);font-weight:650}
+  .eyebrow::before{content:"";width:24px;height:1px;background:linear-gradient(90deg,transparent,var(--cyan))}
+  h1{font-size:clamp(23px,2.6vw,34px);line-height:1.14;letter-spacing:-.02em;margin:9px 0 8px;font-weight:760}
+  h1 em{font-style:normal;color:var(--cyan2)}
+  .sub{margin:0;max-width:740px;font-size:13.5px;line-height:1.6;color:var(--muted)}
+  .top-actions{display:flex;align-items:center;gap:9px;flex-shrink:0;padding-top:6px;flex-wrap:wrap;justify-content:flex-end}
+  .counter{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:#9db2bd;border:1px solid var(--brd);background:rgba(255,255,255,.04);border-radius:11px;padding:9px 13px;white-space:nowrap}
+  .counter b{color:#eafbff;font-weight:700;font-variant-numeric:tabular-nums}
+  .btn{
+    appearance:none;border:1px solid var(--brd);border-radius:12px;background:rgba(255,255,255,.06);
+    color:var(--text);font:inherit;font-size:12.5px;font-weight:650;padding:10px 15px;cursor:pointer;
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;
+    transition:transform .15s ease,background .15s ease,border-color .15s ease,box-shadow .15s ease,opacity .15s ease;
+  }
+  .btn:hover{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.18);transform:translateY(-1px)}
+  .btn:active{transform:translateY(0) scale(.985)}
+  .btn:disabled{opacity:.38;cursor:not-allowed;transform:none;box-shadow:none}
+  .btn.primary{
+    background:linear-gradient(180deg,#8ae6fb,#3fc3e6);color:#04242e;border-color:rgba(255,255,255,.35);
+    box-shadow:0 10px 26px rgba(55,190,225,.24),inset 0 1px 0 rgba(255,255,255,.7);
+  }
+  .btn.primary:hover{background:linear-gradient(180deg,#a4efff,#50cdec);box-shadow:0 12px 30px rgba(55,190,225,.32),inset 0 1px 0 rgba(255,255,255,.75)}
+  .btn .ico{width:15px;height:15px;flex:0 0 auto}
+  .btn.wide{width:100%}
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:18px;align-items:start}
+  .stage{
+    position:relative;border:1px solid var(--brd);border-radius:22px;padding:14px;
+    background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.02));
+    box-shadow:var(--shadow);overflow:hidden;
+  }
+  .stage-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:2px 4px 12px}
+  .status{display:inline-flex;align-items:center;gap:9px;font-size:11.5px;font-weight:600;color:var(--muted)}
+  .status .dot{width:8px;height:8px;border-radius:50%;background:#7f95a3;box-shadow:0 0 0 4px rgba(127,149,163,.1);transition:all .25s ease}
+  .status.ready .dot{background:var(--cyan);box-shadow:0 0 0 4px rgba(95,215,245,.12),0 0 12px rgba(95,215,245,.5)}
+  .status.busy .dot{background:var(--amber);box-shadow:0 0 0 4px rgba(255,199,118,.12),0 0 12px rgba(255,199,118,.55);animation:blink 1s ease infinite}
+  .status.measure .dot{background:var(--cyan2);box-shadow:0 0 0 4px rgba(169,237,255,.12),0 0 12px rgba(169,237,255,.6)}
+  .status.correct .dot{background:var(--green);box-shadow:0 0 0 4px rgba(127,227,176,.14),0 0 14px rgba(127,227,176,.7)}
+  @keyframes blink{0%,100%{opacity:1}50%{opacity:.45}}
+  .stage-note{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#6f8794;white-space:nowrap}
+  .scene-wrap{border-radius:16px;overflow:hidden;background:radial-gradient(720px 520px at 48% 36%,#12303e 0%,#0a1b24 58%,#071219 100%);border:1px solid rgba(255,255,255,.05)}
+  .scene{display:block;width:100%;height:auto;user-select:none}
+  .stage-foot{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 5px 2px;font-size:11.5px;color:#718895}
+  .stage-foot b{color:#a9c2ce;font-weight:650}
+  .panel{display:flex;flex-direction:column;gap:14px}
+  .card{border:1px solid var(--brd);border-radius:18px;background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.022));box-shadow:0 16px 34px rgba(0,0,0,.28)}
+  .pad{padding:16px}
+  .card h2{margin:0;font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);font-weight:650}
+  .card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+  .precision{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:#758d9a;text-align:right}
+  .steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}
+  .steps li{display:flex;gap:10px;align-items:flex-start;padding:8px 9px;border-radius:10px;border:1px solid transparent;transition:background .2s ease,border-color .2s ease}
+  .steps .n{flex:0 0 auto;width:21px;height:21px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:700;color:#8ba1ad;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);font-variant-numeric:tabular-nums;transition:all .2s ease}
+  .steps b{display:block;font-size:12px;color:#cfe2ea;font-weight:650;line-height:1.3}
+  .steps .s{display:block;font-size:11px;color:#7d95a2;line-height:1.45;margin-top:2px}
+  .steps li.active{background:rgba(95,215,245,.075);border-color:rgba(95,215,245,.26)}
+  .steps li.active .n{background:linear-gradient(180deg,#8ae6fb,#3fc3e6);color:#05242e;border-color:rgba(255,255,255,.35);box-shadow:0 4px 12px rgba(63,195,230,.35)}
+  .steps li.active b{color:#eafbff}
+  .steps li.done .n{background:rgba(127,227,176,.16);color:#9ff0c8;border-color:rgba(127,227,176,.35)}
+  .task-label{display:block;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:#7f95a2;margin-bottom:8px}
+  .task-hint{font-size:11px;line-height:1.5;color:#7e95a1;margin:8px 0 0}
+  .answer-row{display:flex;align-items:stretch;gap:8px;margin-bottom:9px}
+  .answer-box{flex:1;display:flex;align-items:center;gap:6px;border:1px solid rgba(95,215,245,.24);background:rgba(4,26,34,.55);border-radius:12px;padding:2px 12px;transition:border-color .2s ease,box-shadow .2s ease,opacity .2s ease}
+  .answer-box:focus-within{border-color:rgba(95,215,245,.7);box-shadow:0 0 0 3px rgba(95,215,245,.12)}
+  .answer-box.locked{opacity:.45}
+  .answer-box.awaiting{border-color:rgba(95,215,245,.55);box-shadow:0 0 0 3px rgba(95,215,245,.09)}
+  .answer-box input:disabled{color:#8ea6b2}
+  .answer-box input{width:100%;min-width:0;border:0;background:transparent;color:#eafbff;font:inherit;font-size:20px;font-weight:700;padding:6px 0;outline:none;font-variant-numeric:tabular-nums}
+  .answer-box .unit{font-size:11px;font-weight:650;color:#7f9fac;white-space:nowrap}
+  .feedback{margin-top:2px;border-radius:10px;padding:9px 11px;font-size:11.5px;line-height:1.5;color:#9db2bd;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.06)}
+  .feedback.error{color:#ffb7b1;background:rgba(255,90,80,.09);border-color:rgba(255,120,110,.25)}
+  .feedback.success{color:#baf3d8;background:rgba(70,210,140,.1);border-color:rgba(110,230,170,.28)}
+  .tbl{width:100%;border-collapse:collapse;font-size:11.5px;font-variant-numeric:tabular-nums}
+  .tbl th{font-size:9px;letter-spacing:.07em;text-transform:uppercase;color:#7a919e;font-weight:650;padding:0 3px 7px;text-align:right;white-space:nowrap}
+  .tbl th:first-child{text-align:left}
+  .tbl td{padding:7px 3px;border-top:1px solid rgba(255,255,255,.07);text-align:right;color:#e3f1f7}
+  .tbl td:first-child{text-align:left;color:#a9bec9}
+  .tbl td.na{color:#4b636f}
+  .result{border:1px solid rgba(127,227,176,.32);border-radius:14px;padding:13px;background:linear-gradient(180deg,rgba(70,210,140,.12),rgba(70,210,140,.04))}
+  .result h3{margin:0 0 7px;font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:#9ff0c8;font-weight:700}
+  .result p{margin:0 0 9px;font-size:11.5px;line-height:1.55;color:#c6e8d7}
+  .hidden{display:none!important}
+  .footer-note{margin:2px 4px 0;font-size:10.5px;line-height:1.6;color:#6f8794}
+  .footer-note sub{font-size:.82em}
+  ::selection{background:rgba(95,215,245,.28)}
+  #handG{transition:opacity .18s ease}
+  #scene .act{cursor:default;outline:none}
+  #scene .act.live{cursor:pointer}
+  #scene .act.live .glowable{filter:drop-shadow(0 0 6px rgba(95,215,245,.65));transition:filter .2s ease}
+  #scene .act.live:hover .glowable,#scene .act.live:focus .glowable{filter:drop-shadow(0 0 11px rgba(95,215,245,.95))}
+  #ammeterG.live,#rheoG.live,#spoolG.live,#core40G.live,#spareCoilG.live,#compassG.live,#probnikG.live{filter:drop-shadow(0 0 6px rgba(95,215,245,.8)) drop-shadow(0 0 14px rgba(95,215,245,.5));animation:instGlowPulse 1.2s ease-in-out infinite}
+  @keyframes instGlowPulse{0%,100%{filter:drop-shadow(0 0 5px rgba(95,215,245,.65)) drop-shadow(0 0 12px rgba(95,215,245,.4))}50%{filter:drop-shadow(0 0 10px rgba(95,215,245,.95)) drop-shadow(0 0 22px rgba(95,215,245,.65))}}
+  @media (prefers-reduced-motion:reduce){#ammeterG.live,#rheoG.live,#spoolG.live,#core40G.live,#spareCoilG.live,#compassG.live,#probnikG.live{animation:none}}
+  #magnet1G.live,#magnet2G.live,#coilG.live{filter:drop-shadow(0 0 6px rgba(95,215,245,.8)) drop-shadow(0 0 14px rgba(95,215,245,.5));animation:instGlowPulse 1.2s ease-in-out infinite}
+  @media (prefers-reduced-motion:reduce){#magnet1G.live,#magnet2G.live,#coilG.live{animation:none}}
+  .choice-row{display:flex;gap:8px;margin:0 0 10px;flex-wrap:wrap}
+  .choice{flex:1;min-width:96px}
+  .choice.sel{background:rgba(95,215,245,.28);border-color:rgba(95,215,245,.75);color:#eafbff}
+  #scene .act:focus-visible{outline:2px solid rgba(95,215,245,.8);outline-offset:2px}
+  #stirG .halo{opacity:0;transition:opacity .2s ease}
+  #stirG.live .halo{opacity:.55;animation:stirPulse 1.2s ease-in-out infinite}
+  #stirG.live .glowable{filter:drop-shadow(0 0 4px rgba(95,215,245,.95)) drop-shadow(0 0 12px rgba(95,215,245,.9))}
+  @keyframes stirPulse{0%,100%{opacity:.25}50%{opacity:.8}}
+  @media (prefers-reduced-motion:reduce){#stirG.live .halo{animation:none}}
+  #metalG.hot .glowable{filter:drop-shadow(0 0 9px rgba(255,140,70,.95))!important}
+  #kettleBubbles{opacity:0;transition:opacity .3s ease}
+  #kettle.busy #kettleBubbles{opacity:1}
+  #kettleBubbles circle{animation:bubbleUp 1.15s linear infinite}
+  #kettleBubbles circle:nth-child(2){animation-delay:.38s}
+  #kettleBubbles circle:nth-child(3){animation-delay:.75s}
+  @keyframes bubbleUp{0%{transform:translateY(0);opacity:0}22%{opacity:.9}100%{transform:translateY(-34px);opacity:0}}
+  #kettleSteam{opacity:.85;transition:opacity .4s ease}
+  #kettle.busy #kettleSteam{opacity:1}
+  #kettleSteam path{transform-box:fill-box;transform-origin:50% 100%;animation:steamRise 2.8s ease-out infinite;opacity:0}
+  #kettle.busy #kettleSteam path{animation-duration:1.6s}
+  #kettleSteam path:nth-child(2){animation-delay:.9s}
+  #kettleSteam path:nth-child(3){animation-delay:1.8s}
+  @keyframes steamRise{
+    0%{transform:translate(0,10px) scale(.7,.5);opacity:0}
+    20%{opacity:.85}
+    55%{transform:translate(-3px,-8px) scale(1,.95);opacity:.65}
+    100%{transform:translate(4px,-30px) scale(1.15,1.25);opacity:0}
+  }
+  @media (prefers-reduced-motion:reduce){#kettleSteam path{animation:none;opacity:.5}}
+  @media (max-width:1080px){.layout{grid-template-columns:1fr}.panel{display:grid;grid-template-columns:1fr 1fr;align-items:start}.panel .wide-card{grid-column:1/-1}}
+  @media (max-width:720px){.wrap{padding:18px 14px 30px}.layout{grid-template-columns:1fr}}
+  #scene .flowdot{display:none;filter:drop-shadow(0 0 5px rgba(255,45,25,.95)) drop-shadow(0 0 2px rgba(255,60,20,.9))}
+  #scene.on .flowdot{display:block}
+  #rheoHandle{cursor:grab}
+  #rheoTrack{cursor:pointer;touch-action:none}
+  #rheoHandle{touch-action:none}
+  input[type=range]{width:100%;accent-color:#5fd7f5;margin:10px 0 2px}
+  .ctl-label{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:11px;color:#9db2bd;margin-top:12px}
+  .ctl-label b{color:#eafbff;font-variant-numeric:tabular-nums}
+  .range-scale{display:flex;justify-content:space-between;font-size:9.5px;color:#718895;margin-top:2px}
+  #lampBulb{fill:#7d8a94;transition:fill .25s}
+  #lampG.on #lampBulb{fill:#ffdf6b;filter:drop-shadow(0 0 12px rgba(255,215,94,.95))}
+  #mirrorHandle{cursor:grab;touch-action:none}
+  #mirrorG.live{filter:drop-shadow(0 0 6px rgba(95,215,245,.8)) drop-shadow(0 0 14px rgba(95,215,245,.5));animation:instGlowPulse 1.2s ease-in-out infinite}
+  @media (prefers-reduced-motion:reduce){#mirrorG.live{animation:none}}
+  .markTarget{cursor:pointer;animation:markPulse 1.1s ease-in-out infinite}
+  @keyframes markPulse{0%,100%{opacity:.35}50%{opacity:1}}
+  @media (prefers-reduced-motion:reduce){.markTarget{animation:none}}
+  #convLensG{cursor:grab}
+  #convLensG.live{filter:drop-shadow(0 0 6px rgba(95,215,245,.8)) drop-shadow(0 0 14px rgba(95,215,245,.5));animation:instGlowPulse 1.2s ease-in-out infinite}
+  @media (prefers-reduced-motion:reduce){#convLensG.live{animation:none}}
+  #ballG.live{filter:drop-shadow(0 0 6px rgba(95,215,245,.85)) drop-shadow(0 0 14px rgba(95,215,245,.5));animation:instGlowPulse 1.2s ease-in-out infinite}
+  @media (prefers-reduced-motion:reduce){#ballG.live{animation:none}}
+  #chuteHandle{cursor:grab;touch-action:none}
+  #chuteHandle.live{filter:drop-shadow(0 0 6px rgba(95,215,245,.85)) drop-shadow(0 0 14px rgba(95,215,245,.5));animation:instGlowPulse 1.2s ease-in-out infinite}
+  @media (prefers-reduced-motion:reduce){#chuteHandle.live{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <div class="eyebrow">Кінематика · 10 клас</div>
+      <h1>Визначення <em>прискорення тіла</em> при рівноприскореному русі</h1>
+      <p class="sub">Кулька котиться по похилому жолобу без початкової швидкості: виміряйте довжину ділянки та час руху секундоміром і обчисліть прискорення за формулою s = at²/2.</p>
+    </div>
+    <div class="top-actions">
+      <span class="counter">Дослідів: <b id="doneCount">0</b></span>
+      <button class="btn" id="resetBtn" type="button">Скинути</button>
+    </div>
+  </header>
+  <main class="layout">
+    <section class="stage">
+      <div class="stage-bar">
+        <div class="status ready" id="statusChip"><span class="dot"></span><span id="statusText">Установіть кут нахилу</span></div>
+      </div>
+      <div class="scene-wrap">
+        <svg class="scene" id="scene" viewBox="0 0 820 580" role="img" aria-label="Похилий жолоб із кулькою, циліндриком і секундоміром для визначення прискорення">
+  <defs>
+    <linearGradient id="benchTop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#38505c"/><stop offset=".5" stop-color="#223541"/><stop offset="1" stop-color="#15252e"/></linearGradient>
+    <linearGradient id="steelGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d7dee5"/><stop offset=".5" stop-color="#8d99a3"/><stop offset="1" stop-color="#cfd8df"/></linearGradient>
+  </defs>
+  <rect width="820" height="580" fill="#071219"/>
+  <rect x="16" y="470" width="788" height="16" rx="8" fill="url(#benchTop)"/>
+  <rect x="16" y="484" width="788" height="12" rx="6" fill="#0a151c"/>
+
+  <!-- підставка під жолоб -->
+  <ellipse cx="430" cy="470" rx="26" ry="6" fill="#223541" stroke="#5c727f" stroke-width="1.5"/>
+  <line id="chutePost" x1="430" y1="470" x2="430" y2="391" stroke="#7f9fac" stroke-width="8"/>
+  <rect x="596" y="448" width="48" height="22" fill="#223541" stroke="#5c727f" stroke-width="1.5"/>
+
+  <!-- похилий жолоб -->
+  <g id="chuteG" transform="translate(620 430) rotate(15)">
+    <rect x="-560" y="-6" width="560" height="24" rx="6" fill="#5c727f" stroke="#334650" stroke-width="1.5"/>
+    <line x1="-552" y1="2" x2="-8" y2="2" stroke="#223541" stroke-width="3"/>
+    <line x1="-560" y1="-6" x2="0" y2="-6" stroke="#9fb4c2" stroke-width="2"/>
+    <rect x="-446" y="18" width="400" height="16" fill="#f3e9cf" stroke="#8a6d42" stroke-width="1.2"/>
+    <line x1="-446" y1="18" x2="-446" y2="34" stroke="#5c4a2f" stroke-width="1.2"/>
+    <text x="-446" y="47" text-anchor="middle" font-family="Inter,sans-serif" font-size="8.5" fill="#41586a">0</text>
+    <line x1="-442" y1="18" x2="-442" y2="29" stroke="#5c4a2f" stroke-width="0.6"/>
+    <line x1="-438" y1="18" x2="-438" y2="29" stroke="#5c4a2f" stroke-width="0.6"/>
+    <line x1="-434" y1="18" x2="-434" y2="29" stroke="#5c4a2f" stroke-width="0.6"/>
+    <line x1="-430" y1="18" x2="-430" y2="29" stroke="#5c4a2f" stroke-width="0.6"/>
+    <line x1="-426" y1="18" x2="-426" y2="31" stroke="#5c4a2f" stroke-width="0.9"/>
+    <line x1="-422" y1="18" x2="-422" y2="29" stroke="#5c4a2f" stroke-width="0.6"/>
+    <line x1="-418" y1="18" x2="-418" y2="29" stroke="#5c4a2f" stroke-width="0.6"/>
+    <line x1="-414" y1="18" x2="-414" y2="29" stroke="#5c4a2f" stroke-width="0.6"/>
+    <line x1="-410" y1="18" x2="-410" y2="29" stroke="#5c4a2f" stroke-width="0.6"/>
+    <line x1="-406" y1="18" x2="-406" y2="34" stroke="#5c4a2f" stroke-width="1.2"/>
+    <text x="-406" y="47" text-anchor="middle" font-family="Inter,sans-serif" font-size="8.5" fill="#41586a">10</text>
+    <line x1="-402" y1="18" x2="-402" y2="29" stroke="#5c4a2f" stroke-width="0.6"/>
+    <line x1="-398" y1="18" x2="-398" y2="29" stroke="#5c4a2f" stroke-width="0.6"/>
+    <line x1="-394" y1="18" x2="-394" y2="29" stroke="#5c4a2f" stroke-width="0.6"/>
+    <line x1="-390" y1="18" x2="-390" y2="29" stroke="#5c4a2f" stroke-width="0.6"/>
+    <line x1="-386" y1="18" x2="-386" y2="31" stroke="#5c4a2f" stroke-width="0.9"/>
+    <line x1="-382" y1="18" x2="-382" y2="29" stroke="#5c4a2f" stroke-width="0.6"/>
+    <line x1="-378" y1="18" x2="-378" y2="29" stroke="#5c4a2f" stroke-width="0.6"/>
+    <line x1="-374" y1="18" x2="-374" y2="29" stroke="#5c4a2f" stroke-width="0.6"/>
+    <line x1="-370" y1="18" x2="-370" y2="29" stroke="#5c4a2f" stroke-width="0.6"/>
+    <line x1="-366" y1="18" x2="-366" y2="34" stroke="#5c4a2f" stroke-width="1.2"/>
+    <text x="-366" y="47" text-anchor="middle" font-family="Inter,sans-serif" font-size="8.5" fill="#41586a">20</text>
+    <line x1="-362" y1="18" x2="-362" y2="29" stroke="#5c4a2f" stroke-width="0.6"/>
+    <line x1="-358" y1="18" x2="-358" y2="29" stroke="#5c4a2f" stroke-width="0.6"/>
+    <line x1="-354" y1="18" x2="-354" y2="29" stroke="#5c4a2f" stroke-width="0.6"/>
+    <line x1="-350" y1="18" x2="-350" y2="29" stroke="#5c4a2f" stroke-width="0.6"/>
+    <line x1="-346" y1="18" x2="-346" y2="31" stroke="#5c4a2f" stroke-width="0.9"/>
+    <line x1="-342" y1="18" x2="-342" y2="29" stroke="#5c4a2f" stroke-width="0.6"/>
+    <line x1="-338" y1="18" x2="-338" y2="29" stroke="#5c4a2f" stroke-width="0.6"/>
+    <line x1="-334" y1="18" x2="-334" y2="29" stroke="#5c4a2f" stroke-width="0.6"/>
+    <line x1="-330" y1="18" x2="-330" y2="29" stroke="#5c4a2f" stroke-width="0.6"/>
+    <line x1="-326" y1="18" x2="-326" y2="34" stroke="#5c4a2f" stroke-width="1.2"/>
+    <text x="-326" y="47" text-anchor="middle" font-family="Inter,sans-serif" font-size="8.5" fill="#41586a">30</text>
+    <line x1="-322" y1="18" x2="-322" y2="29" stroke="#5c4a2f" stroke-width="0.6"/>
+    <line x1="-318" y1="18" x2="-318" y2="29" stroke="#5c4a2f" stroke-width="0.6"/>
+    <line x1="-314" y1="18" x2="-314" y2="29" stroke="#5c4a2f" stroke-width="0.6"/>
+    <line x1="-310" y1="18" x2="-310" y2="29" stroke="#5c4a2f" stroke-width="0.6"/>
+    <line x1="-306" y1="18" x2="-306" y2="31" stroke="#5c4a2f" stroke-width="0.9"/>
+    <line x1="-302" y1="18" x2="-302" y2="29" stroke="#5c4a2f" stroke-width="0.6"/>
+    <line x1="-298" y1="18" x2="-298" y2="29" stroke="#5c4a2f" stroke-width="0.6"/>
+    <line x1="-294" y1="18" x2="-294" y2="29" stroke="#5c4a2f" stroke-width="0.6"/>
+    <line x1="-290" y1="18" x2="-290" y2="29" stroke="#5c4a2f" stroke-width="0.6"/>
+    <line x1="-286" y1="18" x2="-286" y2="34" stroke="#5c4a2f" stroke-width="1.2"/>
+    <text x="-286" y="47" text-anchor="middle" font-family="Inter,sans-serif" font-size="8.5" fill="#41586a">40</text>
+    <line x1="-282" y1="18" x2="-282" y2="29" stroke="#5c4a2f" stroke-width="0.6"/>
+    <line x1="-278" y1="18" x2="-278" y2="29" stroke="#5c4a2f" stroke-width="0.6"/>
+    <line x1="-274" y1="18" x2="-274" y2="29" stroke="#5c4a2f" stroke-width="0.6"/>
+    <line x1="-270" y1="18" x2="-270" y2="29" stroke="#5c4a2f" stroke-width="0.6"/>
+    <line x1="-266" y1="18" x2="-266" y2="31" stroke="#5c4a2f" stroke-width="0.9"/>
+    <line x1="-262" y1="18" x2="-262" y2="29" stroke="#5c4a2f" stroke-width="0.6"/>
+    <line x1="-258" y1="18" x2="-258" y2="29" stroke="#5c4a2f" stroke-width="0.6"/>
+    <line x1="-254" y1="18" x2="-254" y2="29" stroke="#5c4a2f" stroke-width="0.6"/>
+    <line x1="-250" y1="18" x2="-250" y2="29" stroke="#5c4a2f" stroke-width="0.6"/>
+    <line x1="-246" y1="18" x2="-246" y2="34" stroke="#5c4a2f" stroke-width="1.2"/>
+    <text x="-246" y="47" text-anchor="middle" font-family="Inter,sans-serif" font-size="8.5" fill="#41586a">50</text>
+    <line x1="-242" y1="18" x2="-242" y2="29" stroke="#5c4a2f" stroke-width="0.6"/>
+    <line x1="-238" y1="18" x2="-238" y2="29" stroke="#5c4a2f" stroke-width="0.6"/>
+    <line x1="-234" y1="18" x2="-234" y2="29" stroke="#5c4a2f" stroke-width="0.6"/>
+    <line x1="-230" y1="18" x2="-230" y2="29" stroke="#5c4a2f" stroke-width="0.6"/>
+    <line x1="-226" y1="18" x2="-226" y2="31" stroke="#5c4a2f" stroke-width="0.9"/>
+    <line x1="-222" y1="18" x2="-222" y2="29" stroke="#5c4a2f" stroke-width="0.6"/>
+    <line x1="-218" y1="18" x2="-218" y2="29" stroke="#5c4a2f" stroke-width="0.6"/>
+    <line x1="-214" y1="18" x2="-214" y2="29" stroke="#5c4a2f" stroke-width="0.6"/>
+    <line x1="-210" y1="18" x2="-210" y2="29" stroke="#5c4a2f" stroke-width="0.6"/>
+    <line x1="-206" y1="18" x2="-206" y2="34" stroke="#5c4a2f" stroke-width="1.2"/>
+    <text x="-206" y="47" text-anchor="middle" font-family="Inter,sans-serif" font-size="8.5" fill="#41586a">60</text>
+    <line x1="-202" y1="18" x2="-202" y2="29" stroke="#5c4a2f" stroke-width="0.6"/>
+    <line x1="-198" y1="18" x2="-198" y2="29" stroke="#5c4a2f" stroke-width="0.6"/>
+    <line x1="-194" y1="18" x2="-194" y2="29" stroke="#5c4a2f" stroke-width="0.6"/>
+    <line x1="-190" y1="18" x2="-190" y2="29" stroke="#5c4a2f" stroke-width="0.6"/>
+    <line x1="-186" y1="18" x2="-186" y2="31" stroke="#5c4a2f" stroke-width="0.9"/>
+    <line x1="-182" y1="18" x2="-182" y2="29" stroke="#5c4a2f" stroke-width="0.6"/>
+    <line x1="-178" y1="18" x2="-178" y2="29" stroke="#5c4a2f" stroke-width="0.6"/>
+    <line x1="-174" y1="18" x2="-174" y2="29" stroke="#5c4a2f" stroke-width="0.6"/>
+    <line x1="-170" y1="18" x2="-170" y2="29" stroke="#5c4a2f" stroke-width="0.6"/>
+    <line x1="-166" y1="18" x2="-166" y2="34" stroke="#5c4a2f" stroke-width="1.2"/>
+    <text x="-166" y="47" text-anchor="middle" font-family="Inter,sans-serif" font-size="8.5" fill="#41586a">70</text>
+    <line x1="-162" y1="18" x2="-162" y2="29" stroke="#5c4a2f" stroke-width="0.6"/>
+    <line x1="-158" y1="18" x2="-158" y2="29" stroke="#5c4a2f" stroke-width="0.6"/>
+    <line x1="-154" y1="18" x2="-154" y2="29" stroke="#5c4a2f" stroke-width="0.6"/>
+    <line x1="-150" y1="18" x2="-150" y2="29" stroke="#5c4a2f" stroke-width="0.6"/>
+    <line x1="-146" y1="18" x2="-146" y2="31" stroke="#5c4a2f" stroke-width="0.9"/>
+    <line x1="-142" y1="18" x2="-142" y2="29" stroke="#5c4a2f" stroke-width="0.6"/>
+    <line x1="-138" y1="18" x2="-138" y2="29" stroke="#5c4a2f" stroke-width="0.6"/>
+    <line x1="-134" y1="18" x2="-134" y2="29" stroke="#5c4a2f" stroke-width="0.6"/>
+    <line x1="-130" y1="18" x2="-130" y2="29" stroke="#5c4a2f" stroke-width="0.6"/>
+    <line x1="-126" y1="18" x2="-126" y2="34" stroke="#5c4a2f" stroke-width="1.2"/>
+    <text x="-126" y="47" text-anchor="middle" font-family="Inter,sans-serif" font-size="8.5" fill="#41586a">80</text>
+    <line x1="-122" y1="18" x2="-122" y2="29" stroke="#5c4a2f" stroke-width="0.6"/>
+    <line x1="-118" y1="18" x2="-118" y2="29" stroke="#5c4a2f" stroke-width="0.6"/>
+    <line x1="-114" y1="18" x2="-114" y2="29" stroke="#5c4a2f" stroke-width="0.6"/>
+    <line x1="-110" y1="18" x2="-110" y2="29" stroke="#5c4a2f" stroke-width="0.6"/>
+    <line x1="-106" y1="18" x2="-106" y2="31" stroke="#5c4a2f" stroke-width="0.9"/>
+    <line x1="-102" y1="18" x2="-102" y2="29" stroke="#5c4a2f" stroke-width="0.6"/>
+    <line x1="-98" y1="18" x2="-98" y2="29" stroke="#5c4a2f" stroke-width="0.6"/>
+    <line x1="-94" y1="18" x2="-94" y2="29" stroke="#5c4a2f" stroke-width="0.6"/>
+    <line x1="-90" y1="18" x2="-90" y2="29" stroke="#5c4a2f" stroke-width="0.6"/>
+    <line x1="-86" y1="18" x2="-86" y2="34" stroke="#5c4a2f" stroke-width="1.2"/>
+    <text x="-86" y="47" text-anchor="middle" font-family="Inter,sans-serif" font-size="8.5" fill="#41586a">90</text>
+    <line x1="-82" y1="18" x2="-82" y2="29" stroke="#5c4a2f" stroke-width="0.6"/>
+    <line x1="-78" y1="18" x2="-78" y2="29" stroke="#5c4a2f" stroke-width="0.6"/>
+    <line x1="-74" y1="18" x2="-74" y2="29" stroke="#5c4a2f" stroke-width="0.6"/>
+    <line x1="-70" y1="18" x2="-70" y2="29" stroke="#5c4a2f" stroke-width="0.6"/>
+    <line x1="-66" y1="18" x2="-66" y2="31" stroke="#5c4a2f" stroke-width="0.9"/>
+    <line x1="-62" y1="18" x2="-62" y2="29" stroke="#5c4a2f" stroke-width="0.6"/>
+    <line x1="-58" y1="18" x2="-58" y2="29" stroke="#5c4a2f" stroke-width="0.6"/>
+    <line x1="-54" y1="18" x2="-54" y2="29" stroke="#5c4a2f" stroke-width="0.6"/>
+    <line x1="-50" y1="18" x2="-50" y2="29" stroke="#5c4a2f" stroke-width="0.6"/>
+    <line x1="-46" y1="18" x2="-46" y2="34" stroke="#5c4a2f" stroke-width="1.2"/>
+    <text x="-46" y="47" text-anchor="middle" font-family="Inter,sans-serif" font-size="8.5" fill="#41586a">100</text>
+    <polygon points="-453,16 -439,16 -446,26" fill="#e05252"/>
+    <g id="ballG" class="act" tabindex="0" role="button" aria-label="Металева кулька" transform="translate(-446 -4)">
+      <circle cx="0" cy="0" r="17" fill="transparent" pointer-events="all"/>
+      <circle cx="0" cy="0" r="14" fill="url(#steelGrad)" stroke="#6b7885" stroke-width="1.4"/>
+      <g id="ballSpin">
+        <line x1="-14" y1="0" x2="14" y2="0" stroke="rgba(51,70,80,.55)" stroke-width="2"/>
+        <line x1="0" y1="-14" x2="0" y2="14" stroke="rgba(51,70,80,.55)" stroke-width="2"/>
+        <circle cx="8" cy="0" r="3" fill="#334650"/>
+      </g>
+    </g>
+    <rect x="-46" y="-34" width="14" height="52" rx="5" fill="url(#steelGrad)" stroke="#6b7885" stroke-width="1.4"/>
+    <text x="-39" y="-44" text-anchor="middle" font-family="Inter,sans-serif" font-size="9.5" fill="#9fc0ce">циліндрик</text>
+    <rect x="-6" y="-10" width="10" height="32" fill="#46525c"/>
+    <g id="chuteHandle">
+      <circle cx="-560" cy="0" r="19" fill="transparent" pointer-events="all"/>
+      <circle cx="-560" cy="0" r="11" fill="#173f52" stroke="#5fd7f5" stroke-width="2.5"/>
+      <circle cx="-560" cy="0" r="4.5" fill="#5fd7f5"/>
+    </g>
+  </g>
+
+  <!-- секундомір -->
+  <g id="stopwatchG">
+    <rect x="640" y="300" width="150" height="120" rx="10" fill="#22303a" stroke="#43586a" stroke-width="1.5"/>
+    <text x="715" y="288" text-anchor="middle" font-family="Inter,sans-serif" font-size="11" fill="#9fc0ce">секундомір</text>
+    <rect x="656" y="322" width="118" height="34" rx="6" fill="#08130d" stroke="#17a05e" stroke-width="1.5"/>
+    <text id="swDisplay" x="665" y="346" font-family="Consolas,monospace" font-size="18" fill="#7CFC9A">0.00 с</text>
+    <g id="swStartBtn" class="act" tabindex="0" role="button" aria-label="Старт секундоміра">
+      <circle cx="672" cy="392" r="13" fill="#173f52" stroke="#5fd7f5" stroke-width="2"/>
+      <polygon points="668,386 668,398 678,392" fill="#5fd7f5"/>
+    </g>
+    <g id="swStopBtn" class="act" tabindex="0" role="button" aria-label="Стоп секундоміра">
+      <circle cx="712" cy="392" r="13" fill="#173f52" stroke="#5fd7f5" stroke-width="2"/>
+      <rect x="706" y="386" width="12" height="12" fill="#5fd7f5"/>
+    </g>
+    <text x="672" y="420" text-anchor="middle" font-family="Inter,sans-serif" font-size="9.5" fill="#9fc0ce">старт</text>
+    <text x="712" y="420" text-anchor="middle" font-family="Inter,sans-serif" font-size="9.5" fill="#9fc0ce">стоп</text>
+  </g>
+
+  <g id="lensG" transform="translate(580 20)" style="display:none" pointer-events="none"></g>
+</svg>
+      </div>
+      <div class="stage-foot"><span><b>Порада:</b> дотримуйтесь порядку кроків праворуч.</span></div>
+    </section>
+    <aside class="panel">
+      <section class="card pad">
+        <div class="card-head"><h2>Хід роботи</h2><span class="precision">Lab №2</span></div>
+        <ol class="steps" id="steps">
+          <li data-step="1" class="active"><span class="n">1</span><div><b>Підготовка</b><span class="s">Установіть жолоб під невеликим кутом до горизонту, кульку — на верхній кінець, циліндрик — біля нижнього.</span></div></li>
+          <li data-step="2"><span class="n">2</span><div><b>Вимірювання s і часу</b><span class="s">Виміряйте відстань s від точки пуску до зрізу циліндрика та п'ять разів виміряйте час руху кульки секундоміром.</span></div></li>
+          <li data-step="3"><span class="n">3</span><div><b>Прискорення №1</b><span class="s">Обчисліть прискорення кульки за середнім часом: a = 2s/t².</span></div></li>
+          <li data-step="4"><span class="n">4</span><div><b>Другий кут нахилу</b><span class="s">Змініть кут нахилу жолоба та повторіть вимірювання s і часу.</span></div></li>
+          <li data-step="5"><span class="n">5</span><div><b>Похибки та висновок</b><span class="s">Обчисліть межі прискорення aₘᵢₙ і aₘₐₓ та порівняйте значення за двох кутів.</span></div></li>
+        </ol>
+      </section>
+      <section class="card pad wide-card">
+        <div class="card-head"><h2>Вимірювання</h2><span class="precision" id="stepTag">крок 1 з 5</span></div>
+        <label class="task-label" id="taskLabel">Установіть нахил жолоба</label>
+        <div class="answer-row">
+          <div class="answer-box locked" id="mainBox">
+            <input id="mainInput" type="text" inputmode="decimal" autocomplete="off" placeholder="—" disabled>
+            <span class="unit" id="mainUnit">—</span>
+          </div>
+          <button class="btn" id="mainBtn" type="button" disabled>ОК</button>
+        </div>
+        <p class="task-hint" id="taskHint">Повертайте жолоб повзунком або ручкою на його верхньому кінці та натисніть «ОК», коли кут нахилу вас влаштовує.</p>
+        <p class="task-hint" id="runsList">Часи ще не виміряно.</p>
+        <div class="feedback" id="feedback" aria-live="polite">Почніть із установлення кута нахилу жолоба.</div>
+      </section>
+      <section class="card pad wide-card">
+        <div class="card-head"><h2>Керування</h2><span class="precision">жолоб і секундомір</span></div>
+        <div class="ctl-label"><span>Кут нахилу жолоба</span><b>тягніть ручку на схемі</b></div>
+        <input type="range" id="angleRange" min="8" max="25" step="0.5" value="15" aria-label="Кут нахилу жолоба">
+        <div class="range-scale"><span>менший кут</span><span>більший кут</span></div>
+        <button class="btn wide" id="startBtn" type="button">Пуск: відпустити кульку</button>
+        <button class="btn wide" id="stopBtn" type="button">Стоп секундоміра</button>
+        <p class="task-hint">Кнопки старту й стопу є також на корпусі секундоміра на схемі; кульку можна пускати кліком по ній.</p>
+      </section>
+      <section class="card pad wide-card">
+        <div class="card-head"><h2>Результати вимірювань</h2><span class="precision">s = at²/2</span></div>
+        <table class="tbl">
+          <tr><th>№ досліду</th><th>s, м</th><th>tс, с</th><th>a, м/с²</th></tr>
+          <tr><td>1</td><td id="s1">—</td><td id="tc1">—</td><td id="a1">—</td></tr>
+          <tr><td>2</td><td id="s2">—</td><td id="tc2">—</td><td id="a2">—</td></tr>
+        </table>
+        <table class="tbl" style="margin-top:10px">
+          <tr><th>aₘᵢₙ (дослід 1), м/с²</th><th>aₘₐₓ (дослід 1), м/с²</th></tr>
+          <tr><td id="aminVal">—</td><td id="amaxVal">—</td></tr>
+        </table>
+      </section>
+      <section class="card pad wide-card result hidden" id="resultCard">
+        <h3>Висновок</h3>
+        <p id="resultText"></p>
+        <button class="btn primary wide" id="newRunBtn" type="button">Новий дослід</button>
+      </section>
+      <p class="footer-note">Кулька, пущена без початкової швидкості, рухається рівноприскорено: s = at²/2, тож a = 2s/t². Межі прискорення з похибками Δs = 0,5 см і Δt = 0,5 с: aₘᵢₙ = 2(s−Δs)/(t+Δt)², aₘₐₓ = 2(s+Δs)/(t−Δt)².</p>
+    </aside>
+  </main>
+</div>
+<script>
+(() => {
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const easeIO = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+  const fmtTrim = (n, d = 2) => {
+    let s = Number(n).toFixed(d);
+    if (s.includes(".")) s = s.replace(/0+$/, "").replace(/\.$/, "");
+    return s.replace(".", ",");
+  };
+  function parseNum(raw) {
+    const s = String(raw).trim().replace(/\s+/g, "").replace(",", ".");
+    if (!s) return NaN;
+    const v = Number(s);
+    return Number.isFinite(v) ? v : NaN;
+  }
+  function cleanInput(raw) {
+    const c = String(raw).replace(/[^\d.,]/g, "");
+    const i = c.search(/[.,]/);
+    if (i < 0) return c;
+    return c.slice(0, i + 1) + c.slice(i + 1).replace(/[.,]/g, "");
+  }
+
+  /* ---------- установка ---------- */
+  const PIVOT = { x: 620, y: 430 };
+  const BALL_X0 = -446, BALL_X1 = -60, BALL_R = 14;   // у локальних координатах жолоба
+  const S_TRUE = 1.0;                                  // відстань від пуску до зрізу циліндра, м
+  const RUNS_PER_TRIAL = 5;                            // за описом роботи: не менше п'яти спроб
+  const S = {
+    phase: "setAngle1", busy: false, alpha: 15, alpha1: null,
+    ballX: BALL_X0, ballSpin: 0, ballRunning: false, ballResetting: false, ballHit: false, ballStart: 0, trueT: 0,
+    swRunning: false, pendingReset: false,
+    runs: [], runIdx: 0,
+    vals: { s1: null, tc1: null, a1: null, s2: null, tc2: null, a2: null, amin: null, amax: null }
+  };
+  let lastKey = "";
+
+  function trueAccel(alphaDeg) { return (5 / 7) * 9.8 * Math.sin(alphaDeg * Math.PI / 180); }
+  function tween(dur, fn) {
+    return new Promise(resolve => {
+      const start = performance.now();
+      function frame(now) {
+        const p = clamp((now - start) / dur, 0, 1);
+        fn(easeIO(p), p);
+        if (p < 1) requestAnimationFrame(frame); else resolve(true);
+      }
+      requestAnimationFrame(frame);
+    });
+  }
+  function setFeedback(kind, text) {
+    const el = $("feedback");
+    el.className = "feedback" + (kind ? " " + kind : "");
+    el.textContent = text;
+  }
+  function wrong(text) { setFeedback("error", text); }
+  function focusInput() {
+    const inp = $("mainInput");
+    if (!inp || inp.disabled) return;
+    try { inp.focus({ preventScroll: false }); if (inp.select) inp.select(); }
+    catch (e) { try { inp.focus(); } catch (_) {} }
+  }
+
+  /* ---------- сцена ---------- */
+  function applyBall() {
+    const bg = $("ballG");
+    if (bg) bg.setAttribute("transform", `translate(${S.ballX.toFixed(1)} -4)`);
+    const bs = $("ballSpin");
+    if (bs) bs.setAttribute("transform", `rotate(${S.ballSpin.toFixed(1)})`);
+  }
+  function setSwDisplay(sec) {
+    const el = $("swDisplay");
+    if (el) el.textContent = `${sec.toFixed(2)} с`;
+  }
+  function renderScene() {
+    const cg = $("chuteG");
+    if (cg) cg.setAttribute("transform", `translate(${PIVOT.x} ${PIVOT.y}) rotate(${S.alpha.toFixed(1)})`);
+    applyBall();
+    const post = $("chutePost");
+    if (post) {
+      const yAxis = PIVOT.y - 190 * Math.tan(S.alpha * Math.PI / 180);
+      post.setAttribute("y2", (yAxis + 12).toFixed(1));
+    }
+    const sl = $("angleRange");
+    if (sl && document.activeElement !== sl) sl.value = String(S.alpha);
+    if (sl) sl.disabled = !["setAngle1", "setAngle2"].includes(S.phase) || S.busy;
+  }
+  function svgPoint(evt) {
+    const scene = $("scene");
+    const r = scene.getBoundingClientRect();
+    return { x: (evt.clientX - r.left) * 820 / r.width, y: (evt.clientY - r.top) * 580 / r.height };
+  }
+  function setupDrag() {
+    const handle = $("chuteHandle");
+    let dragging = false;
+    const setFromEvent = e => {
+      const p = svgPoint(e);
+      let a = Math.atan2(PIVOT.y - p.y, PIVOT.x - p.x) * 180 / Math.PI;
+      S.alpha = clamp(a, 8, 25);
+      renderScene(); updateUI();
+    };
+    if (handle) {
+      handle.addEventListener("pointerdown", e => {
+        if (S.busy || !["setAngle1", "setAngle2"].includes(S.phase)) return;
+        dragging = true;
+        try { handle.setPointerCapture(e.pointerId); } catch (_) {}
+        setFromEvent(e);
+        e.preventDefault();
+      });
+    }
+    window.addEventListener("pointermove", e => { if (dragging) setFromEvent(e); });
+    window.addEventListener("pointerup", () => { dragging = false; });
+    const sl = $("angleRange");
+    if (sl) sl.addEventListener("input", e => {
+      if (!["setAngle1", "setAngle2"].includes(S.phase)) return;
+      S.alpha = clamp(Number(e.target.value), 8, 25);
+      renderScene(); updateUI();
+    });
+  }
+
+  /* ---------- горизонтальна лупа для вимірювання s ---------- */
+  function renderLens() {
+    const el = $("lensG");
+    if (!el) return;
+    const show = (S.phase === "measS1" || S.phase === "measS2") && !S.busy;
+    el.style.display = show ? "" : "none";
+    if (!show) return;
+    const lenCm = S_TRUE * 100;
+    const x0 = 22, x1 = 202, scale = (x1 - x0) / 120;
+    const xm = x0 + lenCm * scale;
+    let ticks = "";
+    for (let cm = 0; cm <= 120; cm += 2) {
+      const x = (x0 + cm * scale).toFixed(1);
+      const h = cm % 20 === 0 ? 16 : (cm % 10 === 0 ? 11 : 7);
+      const w = cm % 20 === 0 ? 1.4 : (cm % 10 === 0 ? 1 : 0.7);
+      ticks += `<line x1="${x}" y1="82" x2="${x}" y2="${82 - h}" stroke="#5c4a2f" stroke-width="${w}"/>`;
+      if (cm % 20 === 0) ticks += `<text x="${x}" y="98" text-anchor="middle" font-family="Inter,sans-serif" font-size="10.5" font-weight="700" fill="#5c4a2f">${cm}</text>`;
+    }
+    el.innerHTML = `<rect width="224" height="148" rx="14" fill="#eef8fc" stroke="#5fd7f5" stroke-width="2.5"/>`
+      + `<text x="112" y="22" text-anchor="middle" font-family="Inter,sans-serif" font-size="13" font-weight="700" fill="#2b5060">Довжина ділянки s, см</text>`
+      + `<path d="M ${xm - 9} 38 L ${xm + 9} 38 L ${xm} 52 Z" fill="#d23c22"/>`
+      + `<line x1="${xm.toFixed(1)}" y1="52" x2="${xm.toFixed(1)}" y2="88" stroke="#d23c22" stroke-width="3"/>`
+      + `<text x="${(xm + 12).toFixed(1)}" y="50" font-family="Inter,sans-serif" font-size="13" font-weight="700" fill="#d23c22">s</text>`
+      + `<rect x="${x0}" y="52" width="${x1 - x0}" height="30" fill="#f3e9cf" stroke="#8a6d42" stroke-width="1.5"/>`
+      + ticks
+      + `<line x1="${x0}" y1="112" x2="${xm.toFixed(1)}" y2="112" stroke="#e05252" stroke-width="3.5"/>`
+      + `<line x1="${x0}" y1="105" x2="${x0}" y2="119" stroke="#e05252" stroke-width="2.5"/>`
+      + `<line x1="${xm.toFixed(1)}" y1="105" x2="${xm.toFixed(1)}" y2="119" stroke="#e05252" stroke-width="2.5"/>`
+      + `<text x="112" y="134" text-anchor="middle" font-family="Inter,sans-serif" font-size="10.5" fill="#2b5060">ціна поділки: 2 см</text>`;
+  }
+
+  /* ---------- секундомір і рух кульки ---------- */
+  async function resetBall() {
+    const bg = $("ballG");
+    if (bg) bg.style.opacity = "1";
+    S.ballX = BALL_X0; S.ballSpin = 0; S.ballRunning = false; S.ballResetting = false; S.ballHit = false; S.pendingReset = false;
+    applyBall();
+  }
+  async function fadeBallOutIn() {
+    if (S.ballResetting) return;
+    S.ballResetting = true;
+    S.ballRunning = false;
+    const bg = $("ballG");
+    if (bg) {
+      await tween(220, e => { bg.style.opacity = String(1 - e); });
+      S.ballX = BALL_X0; S.ballSpin = 0;
+      applyBall();
+      await tween(220, e => { bg.style.opacity = String(e); });
+    } else {
+      S.ballX = BALL_X0; S.ballSpin = 0; applyBall();
+    }
+    S.ballRunning = false; S.ballResetting = false; S.ballHit = false;
+  }
+  function startRun() {
+    if (S.busy || !["runs1", "runs2"].includes(S.phase) || S.ballRunning || S.ballResetting || S.swRunning) return;
+    S.trueT = Math.sqrt(2 * S_TRUE / trueAccel(S.alpha));
+    S.ballRunning = true;
+    S.pendingReset = false;
+    S.ballHit = false;
+    S.ballStart = performance.now();
+    S.swRunning = true;
+    setSwDisplay(0);
+    updateUI();
+    setFeedback("", "Секундомір іде — стежте за кулькою і натисніть «Стоп», щойно вона вдариться об циліндрик.");
+  }
+  function stopRun(auto) {
+    if (!S.swRunning) return;
+    const t = (performance.now() - S.ballStart) / 1000;
+    S.swRunning = false;
+    setSwDisplay(t);
+    S.runs[S.runIdx] = Math.round(t * 100) / 100;
+    const idx = S.runIdx;
+    setFeedback(auto ? "error" : "success",
+      auto ? `Запізно: секундомір спинився сам (${t.toFixed(2)} с). Наступного разу клацайте «Стоп» у момент удару об циліндрик.`
+        : `Час спроби ${idx + 1}: ${t.toFixed(2)} с — записано.`);
+    S.runIdx += 1;
+    if (!S.ballHit) S.pendingReset = true;
+    else fadeBallOutIn().then(() => updateUI());
+    updateRunsList();
+    updateUI();
+  }
+  function updateRunsList() {
+    const el = $("runsList");
+    if (!el) return;
+    const arr = S.runs.filter(x => x != null);
+    el.textContent = arr.length ? `Виміряні часи: ${arr.map(x => x.toFixed(2) + " с").join("; ")}` : "Часи ще не виміряно.";
+  }
+  function tick(now) {
+    if (S.ballRunning) {
+      const el = (now - S.ballStart) / 1000;
+      const frac = clamp(el / S.trueT, 0, 1);
+      S.ballX = BALL_X0 + (BALL_X1 - BALL_X0) * frac * frac;
+      S.ballSpin = ((S.ballX - BALL_X0) / BALL_R) * 180 / Math.PI;
+      applyBall();
+      if (frac >= 1) {
+        if (!S.ballHit) S.ballHit = true;
+        if (S.pendingReset) {
+          S.pendingReset = false;
+          fadeBallOutIn().then(() => updateUI());
+        }
+      }
+      if (S.swRunning) {
+        setSwDisplay(el);
+        if (el > S.trueT + 1.0) stopRun(true);
+      }
+    }
+    requestAnimationFrame(tick);
+  }
+
+  /* ---------- текст кроків ---------- */
+  function taskInfo() {
+    const trial = S.phase.endsWith("2") ? 2 : 1;
+    switch (S.phase) {
+      case "setAngle1": return { label: "Дослід 1: установіть нахил жолоба", hint: "Повертайте жолоб повзунком або ручкою на його верхньому кінці та натисніть «ОК», коли кут нахилу вас влаштовує (невеликий кут до горизонту).", status: ["ready", "Установіть кут №1"] };
+      case "measS1": case "measS2": return { label: `Дослід ${trial}: виміряйте довжину s`, hint: "За збільшеною лупою-лінійкою прочитайте відстань від точки пуску кульки до зрізу циліндрика в сантиметрах і введіть її в метрах.", status: ["measure", "Виміряйте s"] };
+      case "runs1": case "runs2": return { label: `Дослід ${trial}: виміряйте час руху (спроба ${S.runIdx + 1} з ${RUNS_PER_TRIAL})`, hint: "Натисніть «Пуск» — кулька рухається по жолобу, а секундомір іде. Клацніть «Стоп» (або кнопку на секундомірі), щойно кулька вдариться об циліндрик.", status: ["ready", "Виміряйте час"] };
+      case "measTc1": case "measTc2": return { label: `Дослід ${trial}: середній час руху`, hint: "Обчисліть середнє значення п'яти виміряних часів і введіть його в секундах.", status: ["measure", "Обчисліть tс"] };
+      case "compA1": case "compA2": return { label: `Дослід ${trial}: обчисліть прискорення`, hint: "За формулою s = a·t²/2 обчисліть прискорення кульки: a = 2s/t² (s — у метрах, t — у секундах). Введіть результат.", status: ["measure", "Обчисліть a"] };
+      case "setAngle2": return { label: "Дослід 2: змініть кут нахилу", hint: `Змініть кут нахилу жолоба щонайменше на 5° від першого налаштування (зараз зміна становить ${Math.abs(S.alpha - (S.alpha1 || S.alpha)).toFixed(0)}°) і натисніть «ОК».`, status: ["ready", "Змініть кут №2"] };
+      case "errMin": return { label: "Межі прискорення: мінімальне значення", hint: "Для першого досліду обчисліть найменше можливе прискорення: aₘᵢₙ = 2(s−Δs)/(t+Δt)², де Δs = 0,005 м, Δt = 0,5 с, а s і t — ваші виміряні значення. Введіть результат.", status: ["measure", "Обчисліть aₘᵢₙ"] };
+      case "errMax": return { label: "Межі прискорення: максимальне значення", hint: "Обчисліть найбільше можливе прискорення першого досліду: aₘₐₓ = 2(s+Δs)/(t−Δt)² (Δs = 0,005 м, Δt = 0,5 с). Введіть результат.", status: ["measure", "Обчисліть aₘₐₓ"] };
+      default: return { label: "Готово", hint: "Дослід завершено. Порівняйте прискорення за двох кутів нахилу та натисніть «Новий дослід».", status: ["correct", "Готово"] };
+    }
+  }
+  function activeStep() {
+    if (S.phase === "done") return 5;
+    if (S.phase === "setAngle1") return 1;
+    if (["measS1", "runs1", "measTc1"].includes(S.phase)) return 2;
+    if (S.phase === "compA1") return 3;
+    if (["setAngle2", "measS2", "runs2", "measTc2", "compA2"].includes(S.phase)) return 4;
+    return 5;
+  }
+  function renderTable() {
+    const set = (id, txt) => { const el = $(id); if (el) el.textContent = txt; };
+    set("s1", S.vals.s1 != null ? fmtTrim(S.vals.s1, 2) : "—");
+    set("tc1", S.vals.tc1 != null ? fmtTrim(S.vals.tc1, 2) : "—");
+    set("a1", S.vals.a1 != null ? fmtTrim(S.vals.a1, 2) : "—");
+    set("s2", S.vals.s2 != null ? fmtTrim(S.vals.s2, 2) : "—");
+    set("tc2", S.vals.tc2 != null ? fmtTrim(S.vals.tc2, 2) : "—");
+    set("a2", S.vals.a2 != null ? fmtTrim(S.vals.a2, 2) : "—");
+    set("aminVal", S.vals.amin != null ? fmtTrim(S.vals.amin, 2) : "—");
+    set("amaxVal", S.vals.amax != null ? fmtTrim(S.vals.amax, 2) : "—");
+  }
+  function updateUI() {
+    const t = taskInfo();
+    const step = activeStep();
+    document.querySelectorAll("#steps li").forEach(li => {
+      const n = Number(li.dataset.step);
+      li.classList.toggle("active", S.phase !== "done" && n === step);
+      li.classList.toggle("done", n < step || S.phase === "done");
+    });
+    $("stepTag").textContent = `крок ${step} з 5`;
+    $("taskLabel").textContent = t.label;
+    $("taskHint").textContent = t.hint;
+    $("statusChip").className = "status " + (S.busy ? "busy" : t.status[0]);
+    $("statusText").textContent = S.busy ? "Зачекайте…" : t.status[1];
+    if (S.phase !== lastKey) {
+      lastKey = S.phase;
+      const inp0 = $("mainInput"); if (inp0) inp0.value = "";
+    }
+    const isMeas = ["measS1", "measS2", "measTc1", "measTc2", "compA1", "compA2", "errMin", "errMax"].includes(S.phase);
+    $("mainUnit").textContent = (S.phase.startsWith("compA") || S.phase === "errMin" || S.phase === "errMax") ? "м/с²" : (S.phase.startsWith("measS") ? "м" : (isMeas ? "с" : "—"));
+    const inp = $("mainInput");
+    inp.disabled = !isMeas || S.busy;
+    $("mainBox").classList.toggle("locked", !(isMeas && !S.busy));
+    $("mainBox").classList.toggle("awaiting", isMeas && !S.busy);
+    let btnOk = false;
+    if (!S.busy && S.phase !== "done") {
+      if (S.phase === "setAngle1") btnOk = true;
+      else if (S.phase === "setAngle2") btnOk = Math.abs(S.alpha - (S.alpha1 || S.alpha)) >= 5;
+      else if (isMeas) btnOk = true;
+    }
+    $("mainBtn").disabled = !btnOk;
+    const live = (id, on) => { const el = $(id); if (el) el.classList.toggle("live", !S.busy && on); };
+    live("chuteHandle", S.phase === "setAngle1" || S.phase === "setAngle2");
+    live("ballG", ["runs1", "runs2"].includes(S.phase) && !S.ballRunning && !S.ballResetting);
+    const sl = $("angleRange");
+    if (sl) sl.disabled = !["setAngle1", "setAngle2"].includes(S.phase) || S.busy;
+    const sb = $("startBtn"), tb = $("stopBtn");
+    if (sb) sb.disabled = !["runs1", "runs2"].includes(S.phase) || S.ballRunning || S.ballResetting || S.busy;
+    if (tb) tb.disabled = !S.swRunning || S.busy;
+    renderLens();
+    renderTable();
+    updateRunsList();
+  }
+  /* ---------- перевірка ---------- */
+  function finishAll() {
+    S.phase = "done";
+    const v = S.vals;
+    const biggerFirst = v.a1 >= v.a2;
+    $("resultText").innerHTML =
+      `Дослід 1: s = ${fmtTrim(v.s1, 2)} м, tс = ${fmtTrim(v.tc1, 2)} с, a = ${fmtTrim(v.a1, 2)} м/с² (межі ${fmtTrim(v.amin, 2)}…${fmtTrim(v.amax, 2)} м/с²).<br>` +
+      `Дослід 2: s = ${fmtTrim(v.s2, 2)} м, tс = ${fmtTrim(v.tc2, 2)} с, a = ${fmtTrim(v.a2, 2)} м/с².<br>` +
+      `<span style="opacity:.85">Висновок: прискорення кульки ${biggerFirst ? "у першому досліді" : "у другому досліді"} виявилося більшим — воно зростає зі збільшенням кута нахилу жолоба. Значення a₁ лежить у межах aₘᵢₙ…aₘₐₓ, розрахованих із похибок вимірювань (Δs = 0,5 см, Δt = 0,5 с); розбіжність зумовлена насамперед точністю ручного зупинення секундоміра в момент удару об циліндрик.</span>`;
+    $("resultCard").classList.remove("hidden");
+    $("doneCount").textContent = String(Number($("doneCount").textContent || "0") + 1);
+    updateUI();
+  }
+  function beginRuns(trial) {
+    S.runs = Array(RUNS_PER_TRIAL).fill(null);
+    S.runIdx = 0;
+    S.phase = "runs" + trial;
+    resetBall();
+    setSwDisplay(0);
+    updateUI();
+  }
+  function checkAnswer() {
+    if (S.busy || S.phase === "done") return;
+    const v = parseNum($("mainInput").value);
+    const needNum = ["measS1", "measS2", "measTc1", "measTc2", "compA1", "compA2", "errMin", "errMax"].includes(S.phase);
+    if (needNum && !Number.isFinite(v)) { wrong("Введіть число (можна з комою)."); return; }
+    if (S.phase === "setAngle1") {
+      S.alpha1 = S.alpha;
+      S.phase = "measS1";
+      setFeedback("success", `Кут нахилу встановлено. Тепер виміряйте довжину ділянки s від точки пуску до зрізу циліндрика.`);
+      updateUI(); focusInput(); return;
+    }
+    if (S.phase === "measS1" || S.phase === "measS2") {
+      const trial = S.phase.endsWith("1") ? 1 : 2;
+      if (Math.abs(v - S_TRUE) > 0.015) { wrong("Неправильно. Прочитайте ще раз відстань від точки пуску до зрізу циліндрика за лупою (у метрах)."); return; }
+      S.vals["s" + trial] = v;
+      beginRuns(trial);
+      setFeedback("success", `s = ${fmtTrim(v, 2)} м — записано. Тепер виконайте п'ять пусків кульки з вимірюванням часу секундоміром.`);
+      return;
+    }
+    if (S.phase === "measTc1" || S.phase === "measTc2") {
+      const trial = S.phase.endsWith("1") ? 1 : 2;
+      const mean = S.runs.reduce((a, b) => a + b, 0) / RUNS_PER_TRIAL;
+      if (Math.abs(v - mean) > 0.06) { wrong("Неправильно. Обчисліть середнє арифметичне п'яти записаних часів."); return; }
+      S.vals["tc" + trial] = v;
+      S.phase = "compA" + trial;
+      setFeedback("success", `tс = ${fmtTrim(v, 2)} с — записано. Обчисліть прискорення a = 2s/t².`);
+      updateUI(); focusInput(); return;
+    }
+    if (S.phase === "compA1" || S.phase === "compA2") {
+      const trial = S.phase.endsWith("1") ? 1 : 2;
+      const sE = S.vals["s" + trial], tE = S.vals["tc" + trial];
+      const aCons = 2 * sE / (tE * tE);
+      const aTrue = trueAccel(trial === 1 ? S.alpha1 : S.alpha);
+      if (Math.abs(v - aCons) > aCons * 0.12 && Math.abs(v - aTrue) > aTrue * 0.12) {
+        wrong("Неправильно. Обчисліть a = 2s/t² за своїми виміряними s і tс.");
+        return;
+      }
+      S.vals["a" + trial] = v;
+      if (trial === 1) {
+        S.phase = "setAngle2";
+        setFeedback("success", `a = ${fmtTrim(v, 2)} м/с² — записано. Тепер змініть кут нахилу жолоба щонайменше на 5°.`);
+        updateUI(); return;
+      }
+      S.phase = "errMin";
+      setFeedback("success", `a = ${fmtTrim(v, 2)} м/с² — записано. Обчисліть межі прискорення першого досліду.`);
+      updateUI(); focusInput(); return;
+    }
+    if (S.phase === "setAngle2") {
+      if (Math.abs(S.alpha - S.alpha1) < 5) { wrong("Змініть кут нахилу щонайменше на 5° від першого налаштування."); return; }
+      S.phase = "measS2";
+      setFeedback("success", "Кут нахилу змінено. Виміряйте довжину ділянки s ще раз.");
+      updateUI(); focusInput(); return;
+    }
+    if (S.phase === "errMin") {
+      const sE = S.vals.s1, tE = S.vals.tc1;
+      const cons = 2 * (sE - 0.005) / Math.pow(tE + 0.5, 2);
+      if (Math.abs(v - cons) > cons * 0.12) { wrong("Неправильно. aₘᵢₙ = 2(s−Δs)/(t+Δt)² при Δs = 0,005 м і Δt = 0,5 с."); return; }
+      S.vals.amin = v;
+      S.phase = "errMax";
+      setFeedback("success", `aₘᵢₙ = ${fmtTrim(v, 2)} м/с² — записано. Обчисліть aₘₐₓ.`);
+      updateUI(); focusInput(); return;
+    }
+    if (S.phase === "errMax") {
+      const sE = S.vals.s1, tE = S.vals.tc1;
+      const cons = 2 * (sE + 0.005) / Math.pow(Math.max(tE - 0.5, 0.05), 2);
+      if (Math.abs(v - cons) > cons * 0.12) { wrong("Неправильно. aₘₐₓ = 2(s+Δs)/(t−Δt)² при Δs = 0,005 м і Δt = 0,5 с."); return; }
+      S.vals.amax = v;
+      setFeedback("success", `aₘₐₓ = ${fmtTrim(v, 2)} м/с² — записано. Усі досліди виконано.`);
+      finishAll(); return;
+    }
+  }
+  // перехід від п'ятої спроби до середнього часу
+  function afterRunsCompleteCheck() {
+    if (S.runIdx >= RUNS_PER_TRIAL && ["runs1", "runs2"].includes(S.phase) && !S.ballRunning && !S.ballResetting) {
+      const trial = S.phase === "runs1" ? 1 : 2;
+      S.phase = "measTc" + trial;
+      setFeedback("success", `П'ять спроб виконано: ${S.runs.map(x => x.toFixed(2) + " с").join("; ")}. Обчисліть середній час tс.`);
+      updateUI(); focusInput();
+    }
+  }
+
+  /* ---------- події ---------- */
+  function onActivate(el, fn) {
+    if (!el) return;
+    el.addEventListener("click", fn);
+    el.addEventListener("keydown", e => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); }
+    });
+  }
+  onActivate($("ballG"), () => { if (["runs1", "runs2"].includes(S.phase) && !S.ballRunning && !S.ballResetting) startRun(); });
+  onActivate($("swStartBtn"), startRun);
+  onActivate($("swStopBtn"), () => stopRun(false));
+  const sb = $("startBtn"), tb = $("stopBtn");
+  if (sb) sb.addEventListener("click", startRun);
+  if (tb) tb.addEventListener("click", () => stopRun(false));
+  $("mainBtn").addEventListener("click", checkAnswer);
+  $("mainInput").addEventListener("input", e => { e.target.value = cleanInput(e.target.value); });
+  $("mainInput").addEventListener("keydown", e => { if (e.key === "Enter" && !$("mainBtn").disabled) checkAnswer(); });
+  $("resetBtn").addEventListener("click", () => location.reload());
+  const nr = $("newRunBtn");
+  if (nr) nr.addEventListener("click", () => location.reload());
+  setupDrag();
+
+  // контроль завершення п'ятої спроби після повернення кульки
+  setInterval(() => { if (S.runIdx >= RUNS_PER_TRIAL) afterRunsCompleteCheck(); }, 250);
+
+  applyBall();
+  renderScene();
+  updateUI();
+  requestAnimationFrame(tick);
+})();
+
+</script>
+</body>
+</html>
