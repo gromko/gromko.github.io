@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Віртуальні лабораторні роботи — Фізика, 11 клас</title>
+<style>
+  :root{
+    --bg0:#061016; --bg1:#0a1820;
+    --brd:rgba(255,255,255,.09);
+    --text:#e9f2f6; --muted:#92a8b4;
+    --cyan:#5fd7f5; --cyan2:#a9edff;
+    --green:#7fe3b0;
+    --shadow:0 24px 60px rgba(0,0,0,.5);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    min-height:100vh; color:var(--text);
+    font-family:"Inter","Segoe UI",Roboto,system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+    background:
+      radial-gradient(1100px 620px at 14% -14%, #173441 0%, transparent 60%),
+      radial-gradient(950px 620px at 104% 2%, #102a38 0%, transparent 58%),
+      linear-gradient(180deg,var(--bg1),var(--bg0) 62%);
+    background-attachment:fixed;
+  }
+  .wrap{max-width:1240px;margin:0 auto;padding:30px 22px 46px}
+
+  header.top{margin-bottom:22px}
+  .eyebrow{display:flex;align-items:center;gap:9px;font-size:10.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--cyan);font-weight:650}
+  .eyebrow::before{content:"";width:24px;height:1px;background:linear-gradient(90deg,transparent,var(--cyan))}
+  h1{font-size:clamp(26px,3vw,38px);line-height:1.12;letter-spacing:-.02em;margin:10px 0 9px;font-weight:760}
+  h1 em{font-style:normal;color:var(--cyan2)}
+  .sub{margin:0;max-width:720px;font-size:13.5px;line-height:1.65;color:var(--muted)}
+
+  .toolbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:20px 0 16px}
+  .search{
+    flex:1;min-width:min(320px,100%);display:flex;align-items:center;gap:10px;
+    border:1px solid rgba(95,215,245,.24);background:rgba(4,26,34,.55);
+    border-radius:13px;padding:11px 15px;transition:border-color .2s ease,box-shadow .2s ease;
+  }
+  .search:focus-within{border-color:rgba(95,215,245,.7);box-shadow:0 0 0 3px rgba(95,215,245,.12)}
+  .search svg{flex:0 0 auto;color:#7f9fac}
+  .search input{width:100%;min-width:0;border:0;background:transparent;color:#eafbff;font:inherit;font-size:14px;outline:none}
+  .search input::placeholder{color:#4f6d7a}
+  .count{font-size:11.5px;color:#9db2bd;border:1px solid var(--brd);background:rgba(255,255,255,.04);border-radius:11px;padding:10px 14px;white-space:nowrap}
+  .count b{color:#eafbff;font-weight:700;font-variant-numeric:tabular-nums}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(262px,1fr));gap:14px}
+  .card{
+    display:flex;flex-direction:column;gap:11px;text-decoration:none;color:inherit;
+    border:1px solid var(--brd);border-radius:18px;padding:18px 18px 15px;
+    background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.022));
+    box-shadow:0 16px 34px rgba(0,0,0,.28);
+    transition:transform .16s ease,background .16s ease,border-color .16s ease,box-shadow .16s ease;
+  }
+  .card:hover,.card:focus-visible{
+    background:linear-gradient(180deg,rgba(95,215,245,.1),rgba(255,255,255,.03));
+    border-color:rgba(95,215,245,.45);transform:translateY(-3px);
+    box-shadow:0 22px 42px rgba(0,0,0,.38),0 0 0 3px rgba(95,215,245,.08);
+    outline:none;
+  }
+  .card:active{transform:translateY(-1px) scale(.995)}
+  .card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+  .icon{
+    width:46px;height:46px;flex:0 0 auto;display:grid;place-items:center;border-radius:13px;color:var(--cyan);
+    border:1px solid rgba(95,215,245,.26);background:rgba(95,215,245,.08);
+  }
+  .card:hover .icon{color:var(--cyan2);border-color:rgba(95,215,245,.5)}
+  .tag{font-size:9.5px;letter-spacing:.09em;text-transform:uppercase;color:#7fa3b3;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);border-radius:999px;padding:4px 9px;white-space:nowrap}
+  .card h2{margin:0;font-size:16px;line-height:1.3;font-weight:700;color:#eef7fb}
+  .card p{margin:0;font-size:12.5px;line-height:1.55;color:#93a8b4;flex:1}
+  .open{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:650;color:var(--cyan)}
+  .open svg{transition:transform .16s ease}
+  .card:hover .open svg{transform:translateX(3px)}
+
+  .empty{
+    display:none;border:1px dashed rgba(255,255,255,.16);border-radius:18px;padding:34px 20px;
+    text-align:center;color:var(--muted);font-size:13.5px;line-height:1.6;
+  }
+  .empty.show{display:block}
+  .empty b{color:#e3f3f9}
+  .footer-note{font-size:11px;line-height:1.6;color:#5f7682;margin:22px 0 0}
+  ::selection{background:rgba(95,215,245,.28)}
+
+  @media (max-width:640px){
+    .wrap{padding:20px 14px 34px}
+    .grid{grid-template-columns:1fr}
+    .count{width:100%}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="eyebrow">Фізика · 11 клас · віртуальні лабораторні роботи</div>
+    <h1>Лабораторні роботи <em>онлайн</em></h1>
+    <p class="sub">Оберіть лабораторну роботу зі списку: кожен симулятор відкриється в новій вкладці. Виконайте вимірювання на установці та введіть відповіді у панелі праворуч.</p>
+  </header>
+
+  <div class="toolbar">
+    <label class="search">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-3.6-3.6"/></svg>
+      <input id="searchInput" type="search" autocomplete="off" placeholder="Пошук роботи, наприклад: струм, резистор, опір…" aria-label="Пошук лабораторної роботи">
+    </label>
+    <span class="count">Робіт: <b id="shownCount">5</b> з 5</span>
+  </div>
+
+  <main class="grid" id="grid">
+    <a class="card" href="series-connection/index.html" target="_blank" rel="noopener" data-text="перевірка законів послідовного зєднання провідників резистори коло ключ амперметр вольтметр напруга сила струму опір похибка">
+      <span class="card-top">
+        <span class="icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17h4l2-5 3 8 3-8 2 5h4"/><circle cx="7" cy="17" r="0.6" fill="currentColor"/><circle cx="17" cy="17" r="0.6" fill="currentColor"/></svg></span>
+        <span class="tag">Електричний струм</span>
+      </span>
+      <h2>Перевірка законів послідовного з’єднання провідників</h2>
+      <p>Виміряйте напруги U₁, U₂, U та струм I₁, I₂, I у трьох точках кола двома резисторами, обчисліть опори та перевірте U = U₁ + U₂ і R = R₁ + R₂ з похибками.</p>
+      <span class="open">Відкрити симулятор <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span>
+    </a>
+
+    <a class="card" href="parallel-connection/index.html" target="_blank" rel="noopener" data-text="перевірка законів паралельного зєднання провідників резистори гілки коло ключ амперметри вольтметр напруга сила струму опір похибка">
+      <span class="card-top">
+        <span class="icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h5M8 12l4-5h4M8 12l4 5h4M16 7h4M16 17h4"/><circle cx="8" cy="12" r="1" fill="currentColor"/><circle cx="20" cy="7" r="1" fill="currentColor"/><circle cx="20" cy="17" r="1" fill="currentColor"/></svg></span>
+        <span class="tag">Електричний струм</span>
+      </span>
+      <h2>Перевірка законів паралельного з’єднання провідників</h2>
+      <p>Виміряйте напруги U₁, U₂, U на двох паралельних резисторах і струми I₁, I₂, I у гілках та головній ділянці, обчисліть опори та перевірте I = I₁ + I₂ і R = R₁R₂/(R₁ + R₂) з похибками.</p>
+      <span class="open">Відкрити симулятор <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span>
+    </a>
+
+    <a class="card" href="temperature-coefficient/index.html" target="_blank" rel="noopener" data-text="вимірювання температурного коефіцієнта опору металу мідь мультиметр цифровий нагрівник термометр пробірка обмотка опору графік альфа">
+      <span class="card-top">
+        <span class="icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19h16M6 19V9M9 19v-3M12 19V6M15 19v-5M18 19V8"/></svg></span>
+        <span class="tag">Електричний струм</span>
+      </span>
+      <h2>Вимірювання температурного коефіцієнта опору металу</h2>
+      <p>Нагрівайте мідну обмотку у воді, вимірюйте опір цифровим мультиметром за температур від 30 до 90 °С, побудуйте графік R(t), знайдіть R₀ та обчисліть температурний коефіцієнт α.</p>
+      <span class="open">Відкрити симулятор <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span>
+    </a>
+
+    <a class="card" href="emf-internal-resistance/index.html" target="_blank" rel="noopener" data-text="вимірювання ерс внутрішнього опору джерела струму батарея вольтметр амперметр реостат ключ коло повне коло графік">
+      <span class="card-top">
+        <span class="icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 2v20M15 2v20M9 7h6M9 12h6M9 17h6"/></svg></span>
+        <span class="tag">Електричний струм</span>
+      </span>
+      <h2>Вимірювання ЕРС і внутрішнього опору джерела струму</h2>
+      <p>Спочатку виміряйте ЕРС вольтметром на клемах при розімкненому ключі, потім у чотирьох дослідах реостатом змінюйте струм, міряйте I та U, обчисліть r = (ℰ − U)/I і перевірте ЕРС за графіком U(I).</p>
+      <span class="open">Відкрити симулятор <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span>
+    </a>
+
+    <a class="card" href="inductance-of-coil/index.html" target="_blank" rel="noopener" data-text="вимірювання індуктивності котушки осердя змінний струм мультиметр активний опір повний опір вольтметр міліамперметр регулятор напруги самоіндукція">
+      <span class="card-top">
+        <span class="icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9c2-3 6-3 8 0s6 3 8 0M4 15c2-3 6-3 8 0s6 3 8 0M7 5v14M17 5v14"/></svg></span>
+        <span class="tag">Електромагнітна індукція</span>
+      </span>
+      <h2>Вимірювання індуктивності котушки</h2>
+      <p>На постійному струмі за струмом і напругою визначте активний опір котушки, потім на змінному струмі за чотирьох напруг міряйте струм — з осердям і без нього — та обчисліть індуктивність L за повним опором Z.</p>
+      <span class="open">Відкрити симулятор <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span>
+    </a>
+
+  </main>
+
+  <div class="empty" id="emptyBox">
+    <b>Роботу не знайдено.</b><br>Спробуйте інше слово, наприклад «прискорення» чи «жолоб».
+  </div>
+
+  <p class="footer-note">Кожна картка відкриває окремий симулятор у сусідній папці. Повернутися до цього списку можна вкладкою браузера або кнопкою «Назад».</p>
+</div>
+
+<script>
+(() => {
+  "use strict";
+  const input = document.getElementById("searchInput");
+  const cards = Array.from(document.querySelectorAll(".card"));
+  const shown = document.getElementById("shownCount");
+  const empty = document.getElementById("emptyBox");
+  const norm = s => String(s).toLowerCase().replace(/[’']/g, "'").replace(/\s+/g, " ").trim();
+
+  function applyFilter() {
+    const q = norm(input.value);
+    let visible = 0;
+    for (const card of cards) {
+      const hay = norm(card.textContent + " " + (card.dataset.text || ""));
+      const hayWords = hay.split(/[\s.,;:()«»-]+/).filter(Boolean);
+      const wordMatches = word => {
+        if (hay.includes(word)) return true;
+        if (word.length <= 3) return false;
+        const stem = word.slice(0, Math.max(3, word.length - 2));
+        return hayWords.some(w => w.startsWith(stem));
+      };
+      const show = !q || q.split(" ").every(wordMatches);
+      card.style.display = show ? "" : "none";
+      if (show) visible++;
+    }
+    shown.textContent = String(visible);
+    empty.classList.toggle("show", visible === 0);
+  }
+
+  input.addEventListener("input", applyFilter);
+  applyFilter();
+})();
+</script>
+</body>
+</html>

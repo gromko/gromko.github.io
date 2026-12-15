@@ -160,6 +160,24 @@
     0%,100%{filter:drop-shadow(0 0 1px rgba(95,215,245,.3))}
     50%{filter:drop-shadow(0 0 8px rgba(95,215,245,.8))}
   }
+  @keyframes steamDrift{
+    0%{opacity:0;transform:translateY(9px) scaleX(.85)}
+    28%{opacity:.9}
+    65%{opacity:.55}
+    100%{opacity:0;transform:translateY(-17px) scaleX(1.18)}
+  }
+  #hotSteam .steam{
+    transform-box:fill-box;transform-origin:center bottom;
+    animation:steamDrift 3s ease-in-out infinite;
+  }
+  #hotSteam .s2{animation-delay:-.8s;animation-duration:3.4s}
+  #hotSteam .s3{animation-delay:-1.6s;animation-duration:2.7s}
+  #hotSteam .s4{animation-delay:-2.3s;animation-duration:3.1s}
+  @keyframes targetPulse{
+    0%,100%{opacity:.42}
+    50%{opacity:1}
+  }
+  #targetHalo.active{animation:targetPulse 1.25s ease-in-out infinite}
   @media (max-width:1080px){
     .layout{grid-template-columns:1fr}
     .panel{display:grid;grid-template-columns:1fr 1fr;align-items:start}
@@ -294,42 +312,51 @@
           <rect x="16" y="484" width="788" height="12" rx="6" fill="#0a151c"/>
           <path d="M 28 474 H 792" stroke="#bfe2ef" opacity=".16"/>
 
+          <!-- тіні склянок лишаються на столі, коли склянки піднімають -->
+          <g id="glassShadows" pointer-events="none">
+            <ellipse id="coldShadow" cx="64" cy="472" rx="36" ry="6" fill="#04090c" opacity=".45"/>
+            <ellipse id="hotShadow" cx="140" cy="472" rx="36" ry="6" fill="#04090c" opacity=".45"/>
+          </g>
+
           <!-- склянка з холодною водою -->
           <g id="coldGlass" class="obj" tabindex="0" role="button" aria-label="Склянка з холодною водою" transform="translate(64 470)">
             <g class="glowable">
-              <rect x="-34" y="-92" width="68" height="98" fill="transparent"/>
-              <ellipse cx="0" cy="2" rx="29" ry="5" fill="#04090c" opacity=".45"/>
-              <g clip-path="url(#coldClip)">
-                <g id="coldWaterG">
-                  <rect id="coldWater" x="-160" y="-64" width="320" height="120" fill="url(#waterCold)"/>
-                  <ellipse id="coldSurface" cx="0" cy="-64" rx="25" ry="4.5" fill="#cdf1fc" opacity=".75"/>
+              <g transform="scale(1.25)">
+                <rect x="-34" y="-92" width="68" height="98" fill="transparent"/>
+                <g clip-path="url(#coldClip)">
+                  <g id="coldWaterG">
+                    <rect id="coldWater" x="-160" y="-64" width="320" height="120" fill="url(#waterCold)"/>
+                    <ellipse id="coldSurface" cx="0" cy="-64" rx="25" ry="4.5" fill="#cdf1fc" opacity=".75"/>
+                  </g>
                 </g>
+                <path d="M -25 -74 L -21 -6 Q -21 0 -13 0 L 13 0 Q 21 0 21 -6 L 25 -74" fill="url(#glassFill)" stroke="#bfe6f5" stroke-width="1.2"/>
+                <ellipse cx="0" cy="-74" rx="25" ry="5" fill="none" stroke="#d6f0fa" stroke-width="1.2" opacity=".65"/>
+                <path d="M -21 -20 L -18 -70" stroke="#ffffff" stroke-width="2" opacity=".25" stroke-linecap="round"/>
               </g>
-              <path d="M -25 -74 L -21 -6 Q -21 0 -13 0 L 13 0 Q 21 0 21 -6 L 25 -74" fill="url(#glassFill)" stroke="#bfe6f5" stroke-width="1.2"/>
-              <ellipse cx="0" cy="-74" rx="25" ry="5" fill="none" stroke="#d6f0fa" stroke-width="1.2" opacity=".65"/>
-              <path d="M -21 -20 L -18 -70" stroke="#ffffff" stroke-width="2" opacity=".25" stroke-linecap="round"/>
             </g>
           </g>
 
           <!-- склянка з гарячою водою -->
           <g id="hotGlass" class="obj" tabindex="0" role="button" aria-label="Склянка з гарячою водою" transform="translate(140 470)">
             <g class="glowable">
-              <rect x="-34" y="-92" width="68" height="98" fill="transparent"/>
-              <g id="hotSteam" opacity=".55">
-                <path d="M -10 -86 q -7 -11 1 -20 q 8 -9 1 -18" fill="none" stroke="#ffd9c2" stroke-width="2.2" stroke-linecap="round"/>
-                <path d="M 4 -90 q -7 -11 1 -20 q 8 -9 1 -16" fill="none" stroke="#ffe6d6" stroke-width="1.8" stroke-linecap="round"/>
-                <path d="M 14 -84 q -6 -9 1 -17" fill="none" stroke="#ffd9c2" stroke-width="1.6" stroke-linecap="round"/>
-              </g>
-              <ellipse cx="0" cy="2" rx="29" ry="5" fill="#04090c" opacity=".45"/>
-              <g clip-path="url(#hotClip)">
-                <g id="hotWaterG">
-                  <rect id="hotWater" x="-160" y="-60" width="320" height="120" fill="url(#waterHot)"/>
-                  <ellipse id="hotSurface" cx="0" cy="-60" rx="25" ry="4.5" fill="#ffe0cc" opacity=".8"/>
+              <g transform="scale(1.25)">
+                <rect x="-34" y="-92" width="68" height="98" fill="transparent"/>
+                <g id="hotSteam" opacity=".62">
+                  <path class="steam s1" d="M -14 -86 q -8 -12 1 -22 q 9 -10 1 -20" fill="none" stroke="#ffd9c2" stroke-width="2.2" stroke-linecap="round"/>
+                  <path class="steam s2" d="M 0 -90 q -8 -13 1 -23 q 9 -11 1 -21" fill="none" stroke="#ffe6d6" stroke-width="1.8" stroke-linecap="round"/>
+                  <path class="steam s3" d="M 13 -85 q -7 -11 1 -19 q 8 -9 1 -17" fill="none" stroke="#ffd9c2" stroke-width="1.6" stroke-linecap="round"/>
+                  <path class="steam s4" d="M 23 -88 q -6 -9 1 -16 q 7 -8 1 -14" fill="none" stroke="#ffe6d6" stroke-width="1.5" stroke-linecap="round"/>
                 </g>
+                <g clip-path="url(#hotClip)">
+                  <g id="hotWaterG">
+                    <rect id="hotWater" x="-160" y="-60" width="320" height="120" fill="url(#waterHot)"/>
+                    <ellipse id="hotSurface" cx="0" cy="-60" rx="25" ry="4.5" fill="#ffe0cc" opacity=".8"/>
+                  </g>
+                </g>
+                <path d="M -25 -74 L -21 -6 Q -21 0 -13 0 L 13 0 Q 21 0 21 -6 L 25 -74" fill="url(#glassFill)" stroke="#ffd7c2" stroke-width="1.2" stroke-opacity=".8"/>
+                <ellipse cx="0" cy="-74" rx="25" ry="5" fill="none" stroke="#ffe3d1" stroke-width="1.2" opacity=".6"/>
+                <path d="M -21 -20 L -18 -70" stroke="#ffffff" stroke-width="2" opacity=".22" stroke-linecap="round"/>
               </g>
-              <path d="M -25 -74 L -21 -6 Q -21 0 -13 0 L 13 0 Q 21 0 21 -6 L 25 -74" fill="url(#glassFill)" stroke="#ffd7c2" stroke-width="1.2" stroke-opacity=".8"/>
-              <ellipse cx="0" cy="-74" rx="25" ry="5" fill="none" stroke="#ffe3d1" stroke-width="1.2" opacity=".6"/>
-              <path d="M -21 -20 L -18 -70" stroke="#ffffff" stroke-width="2" opacity=".22" stroke-linecap="round"/>
             </g>
           </g>
 
@@ -378,8 +405,9 @@
           </g>
 
           <!-- мішалка -->
-          <g id="stirG" aria-hidden="true" pointer-events="none" transform="translate(570 304)">
+          <g id="stirG" class="obj" tabindex="0" role="button" aria-label="Мішалка" transform="translate(570 304)">
             <g class="glowable">
+              <rect x="-16" y="-10" width="32" height="138" fill="transparent" pointer-events="all"/>
               <path d="M 0 4 L 0 122" stroke="#d7eef7" stroke-width="4.5" stroke-linecap="round" opacity=".9"/>
               <path d="M 0 4 L 0 122" stroke="#8fd3ea" stroke-width="1.6" stroke-linecap="round" opacity=".8"/>
               <ellipse cx="0" cy="0" rx="12" ry="8" fill="none" stroke="#d7eef7" stroke-width="3.4" opacity=".9"/>
@@ -393,12 +421,6 @@
             <rect x="412" y="448" width="36" height="22" rx="4" fill="url(#woodHolder)" stroke="#3a2410" stroke-width="1.1"/>
             <rect x="418" y="444" width="24" height="6" rx="3" fill="#6e4a2c" stroke="#3a2410" stroke-width=".8"/>
             <ellipse cx="430" cy="447" rx="6" ry="2.4" fill="#2a1810"/>
-          </g>
-
-          <!-- струмінь під час переливання -->
-          <g id="streamG" pointer-events="none" opacity="0">
-            <path id="streamPath" d="" fill="none" stroke-width="6" stroke-linecap="round"/>
-            <path id="streamPath2" d="" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" opacity=".55"/>
           </g>
 
           <!-- назви предметів -->
@@ -429,6 +451,18 @@
 
           <!-- лупа: збільшена шкала під час вимірювання -->
           <g id="lensG" class="hidden" transform="translate(656 34)" pointer-events="none"></g>
+
+          <!-- шар поверх посудин: підсвічування цілі та струмінь -->
+          <g id="sceneOverlay" pointer-events="none">
+            <g id="targetHalo" style="display:none">
+              <ellipse id="haloGlow" cx="0" cy="0" rx="44" ry="9" fill="none" stroke="#5fd7f5" stroke-width="8" opacity=".22" filter="url(#softBlur)"/>
+              <ellipse id="haloRing" cx="0" cy="0" rx="44" ry="9" fill="none" stroke="#a9edff" stroke-width="2.6" stroke-dasharray="8 6"/>
+            </g>
+            <g id="streamG" opacity="0">
+              <path id="streamPath" d="" fill="none" stroke-width="11" stroke-linecap="round"/>
+              <path id="streamPath2" d="" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" opacity=".55"/>
+            </g>
+          </g>
 
         </svg>
       </div>
@@ -581,6 +615,18 @@
     cyl:{x:290,y:478}, cal:{x:560,y:466}, stir:{x:570,y:304}
   };
 
+  /* склянки збільшено в 1,25 раза; носик у локальних координатах після масштабу */
+  const GLASS_LIP = { x: -25*1.25, y: -74*1.25 };
+  const COLD_LIP  = { x: 290, y: 228 };
+  const HOT_LIP   = { x: 536.3, y: 304.1 };
+
+  /* параметри підсвічування чергового елемента */
+  const HALO = {
+    coldGlass:{rx:45,ry:9,dy:2}, hotGlass:{rx:45,ry:9,dy:2},
+    cylG:{rx:44,ry:9,dy:-6}, calG:{rx:92,ry:12,dy:4},
+    thermoG:{rx:25,ry:7,dy:0}, stirG:{rx:18,ry:8,dy:0}
+  };
+
   const S = {
     V1:0, t1:0, V2:0, t2:0, tExact:0, tRead:0,
     phase:"cold-pour", busy:false, selected:null,
@@ -694,13 +740,25 @@
     return { x: x + lx*c - ly*s, y: y + lx*s + ly*c };
   }
 
-  /* вертикальний струмінь: x, верх, дно; k — яку частину шляху вже пролетів */
-  function showStream(x, top, bottom, color, k){
-    $("streamG").style.opacity = "1";
-    const d = `M ${x} ${top} V ${lerp(top, bottom, clamp(k, 0, 1)).toFixed(1)}`;
-    $("streamPath").setAttribute("d", d);
+  /* вертикальний струмінь із носика посудини; k — частка довжини, що вже налита */
+  function showStream(from, to, hot, k = 1){
+    const x = from.x.toFixed(1);
+    const d = `M ${x} ${from.y.toFixed(1)} V ${to.y.toFixed(1)}`;
+    const color = hot ? "url(#streamHot)" : "url(#streamGrad)";
+    const paths = [$("streamPath"), $("streamPath2")];
+    paths.forEach(el => {
+      el.setAttribute("d", d);
+      el.style.strokeDasharray = "";
+      el.style.strokeDashoffset = "";
+    });
     $("streamPath").setAttribute("stroke", color);
-    $("streamPath2").setAttribute("d", d);
+    const len = $("streamPath").getTotalLength();
+    const part = clamp(k, 0, 1);
+    if (part < 1) paths.forEach(el => {
+      el.style.strokeDasharray = len.toFixed(1);
+      el.style.strokeDashoffset = (len*(1 - part)).toFixed(1);
+    });
+    $("streamG").style.opacity = "1";
   }
   function hideStream(){
     $("streamG").style.opacity = "0";
@@ -723,10 +781,20 @@
   /* положення посудини, за якого її носик опиняється в точці (x, y) */
   function pourPose(x, y, deg, lipX, lipY){
     const lip = rp(0, 0, deg, lipX, lipY);
-    return { x: x - lip.x, y: y - lip.y, rot: deg };
+    return { x: x - lip.x, y: y - lip.y, a: deg };
   }
   function moveVessel(id, home, pose, e){
     setXf($(id), lerp(home.x, pose.x, e), lerp(home.y, pose.y, e), pose.rot*e);
+  }
+
+  /* тінь склянки на столі: 0 — склянка стоїть, 1 — піднята */
+  function setGlassShadow(id, lift){
+    const el = $(id);
+    if (!el) return;
+    const k = clamp(lift, 0, 1);
+    el.setAttribute("rx", lerp(36, 25, k).toFixed(1));
+    el.setAttribute("ry", lerp(6, 3.5, k).toFixed(1));
+    el.setAttribute("opacity", lerp(.45, .14, k).toFixed(2));
   }
 
   /* ---------- анімація ---------- */
@@ -744,6 +812,14 @@
       }
       requestAnimationFrame(frame);
     });
+  }
+
+  /* швидке падіння струменя до дна — перед початком зміни рівня води */
+  async function dropStream(from, to, hot){
+    showStream(from, to, hot, .15);
+    const ok = await tween(220, e => showStream(from, to, hot, .15 + .85*e));
+    if (ok) showStream(from, to, hot, 1);
+    return ok;
   }
 
   $("swirlG").innerHTML =
@@ -910,6 +986,30 @@
     cell("cellQ2", m.q2 == null ? "—" : fmtInt(m.q2));
   }
 
+  function scenePos(id){
+    const t = ($(id).getAttribute("transform") || "");
+    const m = t.match(/translate\(([-\d.]+)[ ,]+([-\d.]+)\)/);
+    return m ? { x:+m[1], y:+m[2] } : { x:0, y:0 };
+  }
+
+  function setHalo(id){
+    const halo = $("targetHalo");
+    if (!id){
+      halo.classList.remove("active");
+      halo.style.display = "none";
+      return;
+    }
+    const p = scenePos(id);
+    const h = HALO[id] || { rx:40, ry:8, dy:0 };
+    halo.style.display = "";
+    halo.classList.add("active");
+    halo.setAttribute("transform", `translate(${p.x.toFixed(1)} ${(p.y + h.dy).toFixed(1)})`);
+    ["haloRing","haloGlow"].forEach(key => {
+      $(key).setAttribute("rx", h.rx);
+      $(key).setAttribute("ry", h.ry);
+    });
+  }
+
   function updateUI(){
     const step = activeStep();
     document.querySelectorAll(".steps li").forEach(li => {
@@ -954,6 +1054,8 @@
       $(id).classList.toggle("act", id === next);
       $(id).classList.toggle("selected", !S.busy && id === S.selected);
     });
+    $("stirG").classList.toggle("act", S.phase === "stir" && !S.busy);
+    setHalo(S.phase === "stir" && !S.busy ? "stirG" : next);
     /* термометр у посудині не перехоплює кліки по ній */
     $("thermoG").style.pointerEvents =
       (S.thermoP.x !== TP.stand.x && !(a && a[0] === "thermoG" && !S.selected)) ? "none" : "";
@@ -976,7 +1078,12 @@
     S.busyText = "";
   }
 
-  function bringToFront(el){ if (el && el.parentNode) el.parentNode.appendChild(el); }
+  function bringToFront(el){
+    const overlay = $("sceneOverlay");
+    if (!el || !el.parentNode) return;
+    if (overlay && el.parentNode === overlay.parentNode) el.parentNode.insertBefore(el, overlay);
+    else el.parentNode.appendChild(el);
+  }
   function waterTilt(id, deg){
     const el = $(id);
     if (el) el.setAttribute("transform", Math.abs(deg) < .01 ? "" : `rotate(${deg.toFixed(2)} 0 0)`);
@@ -991,19 +1098,22 @@
     if (S.busy || S.phase !== "cold-pour") return;
     busyOn("Наливаємо холодну воду в мірний циліндр…");
     const g = $("coldGlass");
-    const LIFT = { x: 338, y: 250, a: -55 };
+    const LIFT = pourPose(COLD_LIP.x, COLD_LIP.y, -55, GLASS_LIP.x, GLASS_LIP.y);
     try {
       bringToFront(g);
       let ok = await tween(650, e => {
-        setXf(g, lerp(64, LIFT.x, e), lerp(468, LIFT.y, e), LIFT.a*e);
+        setXf(g, lerp(HOME.cold.x, LIFT.x, e), lerp(HOME.cold.y, LIFT.y, e), LIFT.a*e);
         waterTilt("coldWaterG", -LIFT.a*e);
+        setGlassShadow("coldShadow", e);
       });
       if (!ok) return;
-      const LIP = rp(LIFT.x, LIFT.y, LIFT.a, -25, -74);
-      showStream({ x: LIP.x, y: LIP.y + 2 }, { x: 292, y: 252 }, false);
-      ok = await tween(1200, e => {
+      const LIP = rp(LIFT.x, LIFT.y, LIFT.a, GLASS_LIP.x, GLASS_LIP.y);
+      const FROM = { x: LIP.x, y: LIP.y + 2 }, TO = { x: 292, y: 466 };
+      ok = await dropStream(FROM, TO, false);
+      if (!ok) return;
+      ok = await tween(1000, e => {
         S.cylV = S.V1*e;
-        const ys = lerp(-64, -56, e);
+        const ys = lerp(-64, 0, e);
         $("coldWater").setAttribute("y", ys.toFixed(1));
         $("coldSurface").setAttribute("cy", ys.toFixed(1));
         $("coldSurface").setAttribute("opacity", "0");
@@ -1012,14 +1122,15 @@
       hideStream();
       if (!ok) return;
       await tween(650, e => {
-        setXf(g, lerp(LIFT.x, 64, e), lerp(LIFT.y, 468, e), LIFT.a*(1-e));
+        setXf(g, lerp(LIFT.x, HOME.cold.x, e), lerp(LIFT.y, HOME.cold.y, e), LIFT.a*(1-e));
         waterTilt("coldWaterG", -LIFT.a*(1-e));
+        setGlassShadow("coldShadow", 1-e);
       });
       S.cylV = S.V1;
       setLevels();
-      $("coldWater").setAttribute("y", "-56");
-      $("coldSurface").setAttribute("cy", "-56");
-      $("coldSurface").setAttribute("opacity", ".75");
+      $("coldWater").setAttribute("y", "0");
+      $("coldSurface").setAttribute("cy", "0");
+      $("coldSurface").setAttribute("opacity", "0");
       S.phase = "read-v1";
       setFeedback("", "Холодна вода в циліндрі. Прочитайте об'єм V₁ за шкалою та введіть його в поле.");
     } finally {
@@ -1034,37 +1145,45 @@
     if (S.busy || S.phase !== "hot-pour") return;
     busyOn("Наливаємо гарячу воду в калориметр…");
     const g = $("hotGlass");
-    const LIFT = { x: 610, y: 330, a: -52 };
+    const LIFT = pourPose(HOT_LIP.x, HOT_LIP.y, -52, GLASS_LIP.x, GLASS_LIP.y);
     try {
       bringToFront(g);
       let ok = await tween(650, e => {
-        setXf(g, lerp(140, LIFT.x, e), lerp(468, LIFT.y, e), LIFT.a*e);
+        setXf(g, lerp(HOME.hot.x, LIFT.x, e), lerp(HOME.hot.y, LIFT.y, e), LIFT.a*e);
         waterTilt("hotWaterG", -LIFT.a*e);
+        waterTilt("hotSteam", -LIFT.a*e);
+        setGlassShadow("hotShadow", e);
       });
       if (!ok) return;
-      const LIP = rp(LIFT.x, LIFT.y, LIFT.a, -25, -74);
-      showStream({ x: LIP.x, y: LIP.y + 2 }, { x: 556, y: 344 }, true);
-      ok = await tween(1150, e => {
+      const LIP = rp(LIFT.x, LIFT.y, LIFT.a, GLASS_LIP.x, GLASS_LIP.y);
+      const FROM = { x: LIP.x, y: LIP.y + 2 }, TO = { x: 556, y: 432 };
+      ok = await dropStream(FROM, TO, true);
+      if (!ok) return;
+      ok = await tween(1000, e => {
         S.calV = S.V2*e;
         S.calHot = S.V2*e;
-        const ys = lerp(-60, -52, e);
+        const ys = lerp(-60, 0, e);
         $("hotWater").setAttribute("y", ys.toFixed(1));
         $("hotSurface").setAttribute("cy", ys.toFixed(1));
         $("hotSurface").setAttribute("opacity", "0");
+        $("hotSteam").setAttribute("opacity", lerp(.62, 0, e).toFixed(2));
         setLevels();
       });
       hideStream();
       if (!ok) return;
       await tween(650, e => {
-        setXf(g, lerp(LIFT.x, 140, e), lerp(LIFT.y, 468, e), LIFT.a*(1-e));
+        setXf(g, lerp(LIFT.x, HOME.hot.x, e), lerp(LIFT.y, HOME.hot.y, e), LIFT.a*(1-e));
         waterTilt("hotWaterG", -LIFT.a*(1-e));
+        waterTilt("hotSteam", -LIFT.a*(1-e));
+        setGlassShadow("hotShadow", 1-e);
       });
       S.calV = S.V2;
       S.calHot = S.V2;
       setLevels();
-      $("hotWater").setAttribute("y", "-52");
-      $("hotSurface").setAttribute("cy", "-52");
-      $("hotSurface").setAttribute("opacity", ".8");
+      $("hotWater").setAttribute("y", "0");
+      $("hotSurface").setAttribute("cy", "0");
+      $("hotSurface").setAttribute("opacity", "0");
+      $("hotSteam").setAttribute("opacity", "0");
       S.phase = "insert-t2";
       setFeedback("", "Гаряча вода в калориметрі (приблизно третина посудини). Клацніть по термометру, щоб переставити його з циліндра в калориметр.");
     } finally {
@@ -1108,13 +1227,15 @@
     try {
       bringToFront(g);
       let ok = await tween(700, e => {
-        setXf(g, lerp(290, LIFT.x, e), lerp(456, LIFT.y, e), LIFT.a*e);
+        setXf(g, lerp(HOME.cyl.x, LIFT.x, e), lerp(HOME.cyl.y, LIFT.y, e), LIFT.a*e);
         waterTilt("cylWaterG", -LIFT.a*e);
       });
       if (!ok) return;
-      const LIP = rp(LIFT.x, LIFT.y, LIFT.a, 0, -212);
-      showStream({ x: LIP.x, y: LIP.y + 4 }, { x: 556, y: 352 }, false);
-      ok = await tween(1150, e => {
+      const LIP = rp(LIFT.x, LIFT.y, LIFT.a, 44, -219);
+      const FROM = { x: LIP.x, y: LIP.y + 4 }, TO = { x: 556, y: 432 };
+      ok = await dropStream(FROM, TO, false);
+      if (!ok) return;
+      ok = await tween(1000, e => {
         S.cylV = S.V1*(1-e);
         S.calV = S.V2 + S.V1*e;
         S.mercury = lerp(S.t2, S.tExact + 3.2, Math.min(1, e*1.1));
@@ -1124,7 +1245,7 @@
       hideStream();
       if (!ok) return;
       await tween(700, e => {
-        setXf(g, lerp(LIFT.x, 290, e), lerp(LIFT.y, 456, e), LIFT.a*(1-e));
+        setXf(g, lerp(LIFT.x, HOME.cyl.x, e), lerp(LIFT.y, HOME.cyl.y, e), LIFT.a*(1-e));
         waterTilt("cylWaterG", -LIFT.a*(1-e));
       });
       S.cylV = 0; S.calV = S.V1 + S.V2; S.calHot = S.V2;
@@ -1177,14 +1298,16 @@
       tween(700, e => setMercury(lerp(S.mercury, 24, e)));
       bringToFront(cal);
       let ok = await tween(700, e => {
-        setXf(cal, lerp(560, LIFT.x, e), lerp(456, LIFT.y, e), LIFT.a*e);
+        setXf(cal, lerp(HOME.cal.x, LIFT.x, e), lerp(HOME.cal.y, LIFT.y, e), LIFT.a*e);
         waterTilt("calWaterG", -LIFT.a*e);
       });
       if (!ok) return;
       const LIP = rp(LIFT.x, LIFT.y, LIFT.a, -52, -122);
-      showStream({ x: LIP.x, y: LIP.y + 4 }, { x: 292, y: 262 }, true);
+      const FROM = { x: LIP.x, y: LIP.y + 4 }, TO = { x: 292, y: 466 };
+      ok = await dropStream(FROM, TO, true);
+      if (!ok) return;
       const startCal = S.calV, totalV = S.V1 + S.V2;
-      ok = await tween(1200, e => {
+      ok = await tween(1000, e => {
         S.calV = startCal*(1-e);
         S.cylV = totalV*e;
         S.cylHot = S.V2*e;
@@ -1193,7 +1316,7 @@
       hideStream();
       if (!ok) return;
       await tween(700, e => {
-        setXf(cal, lerp(LIFT.x, 560, e), lerp(LIFT.y, 456, e), LIFT.a*(1-e));
+        setXf(cal, lerp(LIFT.x, HOME.cal.x, e), lerp(LIFT.y, HOME.cal.y, e), LIFT.a*(1-e));
         waterTilt("calWaterG", -LIFT.a*(1-e));
       });
       S.calV = 0; S.calHot = 0; S.cylV = totalV; S.cylHot = S.V2;
@@ -1349,10 +1472,16 @@
     setXf($("cylG"), HOME.cyl.x, HOME.cyl.y, 0);
     setXf($("calG"), HOME.cal.x, HOME.cal.y, 0);
     setXf($("stirG"), HOME.stir.x, HOME.stir.y, 0);
+    setGlassShadow("coldShadow", 0);
+    setGlassShadow("hotShadow", 0);
+    waterTilt("hotSteam", 0);
     hideStream();
     clearSwirl();
     $("coldWater").setAttribute("y", "-64"); $("coldSurface").setAttribute("cy", "-64");
+    $("coldSurface").setAttribute("opacity", ".75");
     $("hotWater").setAttribute("y", "-60"); $("hotSurface").setAttribute("cy", "-60");
+    $("hotSurface").setAttribute("opacity", ".8");
+    $("hotSteam").setAttribute("opacity", ".62");
     setMercury(20);
     setLevels();
 
@@ -1375,6 +1504,7 @@
   };
 
   OBJECTS.forEach(id => clickAct($(id), () => clickObject(id)));
+  clickAct($("stirG"), () => doStir());
 
   $("mainBtn").addEventListener("click", checkMain);
   $("mainInput").addEventListener("keydown", e => {

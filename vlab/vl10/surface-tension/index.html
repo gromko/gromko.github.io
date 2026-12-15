@@ -1,0 +1,1888 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Вимірювання поверхневого натягу рідини — онлайн-симулятор</title>
+<style>
+  :root{
+    --bg0:#061016; --bg1:#0a1820;
+    --brd:rgba(255,255,255,.09);
+    --text:#e9f2f6; --muted:#92a8b4;
+    --cyan:#5fd7f5; --cyan2:#a9edff;
+    --green:#7fe3b0; --red:#ff9187; --amber:#ffc776;
+    --warm:#ffb08f;
+    --shadow:0 24px 60px rgba(0,0,0,.5);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    min-height:100vh; color:var(--text);
+    font-family:"Inter","Segoe UI",Roboto,system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+    background:
+      radial-gradient(1100px 620px at 14% -14%, #173441 0%, transparent 60%),
+      radial-gradient(950px 620px at 104% 2%, #102a38 0%, transparent 58%),
+      linear-gradient(180deg,var(--bg1),var(--bg0) 62%);
+    background-attachment:fixed;
+  }
+  .wrap{max-width:1240px;margin:0 auto;padding:28px 22px 44px}
+  header.top{display:flex;align-items:flex-start;justify-content:space-between;gap:22px;margin-bottom:20px}
+  .eyebrow{display:flex;align-items:center;gap:9px;font-size:10.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--cyan);font-weight:650}
+  .eyebrow::before{content:"";width:24px;height:1px;background:linear-gradient(90deg,transparent,var(--cyan))}
+  h1{font-size:clamp(23px,2.6vw,34px);line-height:1.14;letter-spacing:-.02em;margin:9px 0 8px;font-weight:760}
+  h1 em{font-style:normal;color:var(--cyan2)}
+  .sub{margin:0;max-width:740px;font-size:13.5px;line-height:1.6;color:var(--muted)}
+  .top-actions{display:flex;align-items:center;gap:9px;flex-shrink:0;padding-top:6px;flex-wrap:wrap;justify-content:flex-end}
+  .counter{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:#9db2bd;border:1px solid var(--brd);background:rgba(255,255,255,.04);border-radius:11px;padding:9px 13px;white-space:nowrap}
+  .counter b{color:#eafbff;font-weight:700;font-variant-numeric:tabular-nums}
+  .btn{
+    appearance:none;border:1px solid var(--brd);border-radius:12px;background:rgba(255,255,255,.06);
+    color:var(--text);font:inherit;font-size:12.5px;font-weight:650;padding:10px 15px;cursor:pointer;
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;
+    transition:transform .15s ease,background .15s ease,border-color .15s ease,box-shadow .15s ease,opacity .15s ease;
+  }
+  .btn:hover{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.18);transform:translateY(-1px)}
+  .btn:active{transform:translateY(0) scale(.985)}
+  .btn:disabled{opacity:.38;cursor:not-allowed;transform:none;box-shadow:none}
+  .btn.primary{
+    background:linear-gradient(180deg,#8ae6fb,#3fc3e6);color:#04242e;border-color:rgba(255,255,255,.35);
+    box-shadow:0 10px 26px rgba(55,190,225,.24),inset 0 1px 0 rgba(255,255,255,.7);
+  }
+  .btn.primary:hover{background:linear-gradient(180deg,#a4efff,#50cdec);box-shadow:0 12px 30px rgba(55,190,225,.32),inset 0 1px 0 rgba(255,255,255,.75)}
+  .btn .ico{width:15px;height:15px;flex:0 0 auto}
+  .btn.wide{width:100%}
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:18px;align-items:start}
+  .stage{
+    position:relative;border:1px solid var(--brd);border-radius:22px;padding:14px;
+    background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.02));
+    box-shadow:var(--shadow);overflow:hidden;
+  }
+  .stage-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:2px 4px 12px}
+  .status{display:inline-flex;align-items:center;gap:9px;font-size:11.5px;font-weight:600;color:var(--muted)}
+  .status .dot{width:8px;height:8px;border-radius:50%;background:#7f95a3;box-shadow:0 0 0 4px rgba(127,149,163,.1);transition:all .25s ease}
+  .status.ready .dot{background:var(--cyan);box-shadow:0 0 0 4px rgba(95,215,245,.12),0 0 12px rgba(95,215,245,.5)}
+  .status.busy .dot{background:var(--amber);box-shadow:0 0 0 4px rgba(255,199,118,.12),0 0 12px rgba(255,199,118,.55);animation:blink 1s ease infinite}
+  .status.measure .dot{background:var(--cyan2);box-shadow:0 0 0 4px rgba(169,237,255,.12),0 0 12px rgba(169,237,255,.6)}
+  .status.correct .dot{background:var(--green);box-shadow:0 0 0 4px rgba(127,227,176,.14),0 0 14px rgba(127,227,176,.7)}
+  @keyframes blink{0%,100%{opacity:1}50%{opacity:.45}}
+  .stage-note{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#6f8794;white-space:nowrap}
+  .scene-wrap{border-radius:16px;overflow:hidden;background:radial-gradient(720px 520px at 48% 36%,#12303e 0%,#0a1b24 58%,#071219 100%);border:1px solid rgba(255,255,255,.05)}
+  .scene{display:block;width:100%;height:auto;user-select:none}
+  .stage-foot{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 5px 2px;font-size:11.5px;color:#718895}
+  .stage-foot b{color:#a9c2ce;font-weight:650}
+  .panel{display:flex;flex-direction:column;gap:14px}
+  .card{border:1px solid var(--brd);border-radius:18px;background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.022));box-shadow:0 16px 34px rgba(0,0,0,.28)}
+  .pad{padding:16px}
+  .card h2{margin:0;font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);font-weight:650}
+  .card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+  .precision{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:#758d9a;text-align:right}
+  .steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}
+  .steps li{display:flex;gap:10px;align-items:flex-start;padding:8px 9px;border-radius:10px;border:1px solid transparent;transition:background .2s ease,border-color .2s ease}
+  .steps .n{flex:0 0 auto;width:21px;height:21px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:700;color:#8ba1ad;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);font-variant-numeric:tabular-nums;transition:all .2s ease}
+  .steps b{display:block;font-size:12px;color:#cfe2ea;font-weight:650;line-height:1.3}
+  .steps .s{display:block;font-size:11px;color:#7d95a2;line-height:1.45;margin-top:2px}
+  .steps li.active{background:rgba(95,215,245,.075);border-color:rgba(95,215,245,.26)}
+  .steps li.active .n{background:linear-gradient(180deg,#8ae6fb,#3fc3e6);color:#05242e;border-color:rgba(255,255,255,.35);box-shadow:0 4px 12px rgba(63,195,230,.35)}
+  .steps li.active b{color:#eafbff}
+  .steps li.done .n{background:rgba(127,227,176,.16);color:#9ff0c8;border-color:rgba(127,227,176,.35)}
+  .task-label{display:block;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:#7f95a2;margin-bottom:8px}
+  .task-hint{font-size:11px;line-height:1.5;color:#7e95a1;margin:8px 0 0}
+  .answer-row{display:flex;align-items:stretch;gap:8px;margin-bottom:9px}
+  .answer-box{flex:1;display:flex;align-items:center;gap:6px;border:1px solid rgba(95,215,245,.24);background:rgba(4,26,34,.55);border-radius:12px;padding:2px 12px;transition:border-color .2s ease,box-shadow .2s ease,opacity .2s ease}
+  .answer-box:focus-within{border-color:rgba(95,215,245,.7);box-shadow:0 0 0 3px rgba(95,215,245,.12)}
+  .answer-box.locked{opacity:.45}
+  .answer-box.awaiting{border-color:rgba(95,215,245,.55);box-shadow:0 0 0 3px rgba(95,215,245,.09)}
+  .answer-box input:disabled{color:#8ea6b2}
+  .answer-box input{width:100%;min-width:0;border:0;background:transparent;color:#eafbff;font:inherit;font-size:20px;font-weight:700;padding:6px 0;outline:none;font-variant-numeric:tabular-nums}
+  .answer-box .unit{font-size:11px;font-weight:650;color:#7f9fac;white-space:nowrap}
+  .feedback{margin-top:2px;border-radius:10px;padding:9px 11px;font-size:11.5px;line-height:1.5;color:#9db2bd;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.06)}
+  .feedback.error{color:#ffb7b1;background:rgba(255,90,80,.09);border-color:rgba(255,120,110,.25)}
+  .feedback.success{color:#baf3d8;background:rgba(70,210,140,.1);border-color:rgba(110,230,170,.28)}
+  .tbl{width:100%;border-collapse:collapse;font-size:11.5px;font-variant-numeric:tabular-nums}
+  .tbl th{font-size:9px;letter-spacing:.07em;text-transform:uppercase;color:#7a919e;font-weight:650;padding:0 3px 7px;text-align:right;white-space:nowrap}
+  .tbl th:first-child{text-align:left}
+  .tbl td{padding:7px 3px;border-top:1px solid rgba(255,255,255,.07);text-align:right;color:#e3f1f7}
+  .tbl td:first-child{text-align:left;color:#a9bec9}
+  .tbl td.na{color:#4b636f}
+  .result{border:1px solid rgba(127,227,176,.32);border-radius:14px;padding:13px;background:linear-gradient(180deg,rgba(70,210,140,.12),rgba(70,210,140,.04))}
+  .result h3{margin:0 0 7px;font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:#9ff0c8;font-weight:700}
+  .result p{margin:0 0 9px;font-size:11.5px;line-height:1.55;color:#c6e8d7}
+  .hidden{display:none!important}
+  .footer-note{margin:2px 4px 0;font-size:10.5px;line-height:1.6;color:#6f8794}
+  .footer-note sub{font-size:.82em}
+  ::selection{background:rgba(95,215,245,.28)}
+  #handG{transition:opacity .18s ease}
+  #scene .act{cursor:default;outline:none}
+  #scene .act.live{cursor:pointer}
+  #scene .act.live .glowable{filter:drop-shadow(0 0 6px rgba(95,215,245,.65));transition:filter .2s ease}
+  #scene .act.live:hover .glowable,#scene .act.live:focus .glowable{filter:drop-shadow(0 0 11px rgba(95,215,245,.95))}
+  #ammeterG.live,#rheoG.live,#spoolG.live,#core40G.live,#spareCoilG.live,#compassG.live,#probnikG.live{filter:drop-shadow(0 0 6px rgba(95,215,245,.8)) drop-shadow(0 0 14px rgba(95,215,245,.5));animation:instGlowPulse 1.2s ease-in-out infinite}
+  @keyframes instGlowPulse{0%,100%{filter:drop-shadow(0 0 5px rgba(95,215,245,.65)) drop-shadow(0 0 12px rgba(95,215,245,.4))}50%{filter:drop-shadow(0 0 10px rgba(95,215,245,.95)) drop-shadow(0 0 22px rgba(95,215,245,.65))}}
+  @media (prefers-reduced-motion:reduce){#ammeterG.live,#rheoG.live,#spoolG.live,#core40G.live,#spareCoilG.live,#compassG.live,#probnikG.live{animation:none}}
+  #magnet1G.live,#magnet2G.live,#coilG.live{filter:drop-shadow(0 0 6px rgba(95,215,245,.8)) drop-shadow(0 0 14px rgba(95,215,245,.5));animation:instGlowPulse 1.2s ease-in-out infinite}
+  @media (prefers-reduced-motion:reduce){#magnet1G.live,#magnet2G.live,#coilG.live{animation:none}}
+  .choice-row{display:flex;gap:8px;margin:0 0 10px;flex-wrap:wrap}
+  .choice{flex:1;min-width:96px}
+  .choice.sel{background:rgba(95,215,245,.28);border-color:rgba(95,215,245,.75);color:#eafbff}
+  #scene .act:focus-visible{outline:2px solid rgba(95,215,245,.8);outline-offset:2px}
+  #stirG .halo{opacity:0;transition:opacity .2s ease}
+  #stirG.live .halo{opacity:.55;animation:stirPulse 1.2s ease-in-out infinite}
+  #stirG.live .glowable{filter:drop-shadow(0 0 4px rgba(95,215,245,.95)) drop-shadow(0 0 12px rgba(95,215,245,.9))}
+  @keyframes stirPulse{0%,100%{opacity:.25}50%{opacity:.8}}
+  @media (prefers-reduced-motion:reduce){#stirG.live .halo{animation:none}}
+  #metalG.hot .glowable{filter:drop-shadow(0 0 9px rgba(255,140,70,.95))!important}
+  #kettleBubbles{opacity:0;transition:opacity .3s ease}
+  #kettle.busy #kettleBubbles{opacity:1}
+  #kettleBubbles circle{animation:bubbleUp 1.15s linear infinite}
+  #kettleBubbles circle:nth-child(2){animation-delay:.38s}
+  #kettleBubbles circle:nth-child(3){animation-delay:.75s}
+  @keyframes bubbleUp{0%{transform:translateY(0);opacity:0}22%{opacity:.9}100%{transform:translateY(-34px);opacity:0}}
+  #kettleSteam{opacity:.85;transition:opacity .4s ease}
+  #kettle.busy #kettleSteam{opacity:1}
+  #kettleSteam path{transform-box:fill-box;transform-origin:50% 100%;animation:steamRise 2.8s ease-out infinite;opacity:0}
+  #kettle.busy #kettleSteam path{animation-duration:1.6s}
+  #kettleSteam path:nth-child(2){animation-delay:.9s}
+  #kettleSteam path:nth-child(3){animation-delay:1.8s}
+  @keyframes steamRise{
+    0%{transform:translate(0,10px) scale(.7,.5);opacity:0}
+    20%{opacity:.85}
+    55%{transform:translate(-3px,-8px) scale(1,.95);opacity:.65}
+    100%{transform:translate(4px,-30px) scale(1.15,1.25);opacity:0}
+  }
+  @media (prefers-reduced-motion:reduce){#kettleSteam path{animation:none;opacity:.5}}
+  @media (max-width:1080px){.layout{grid-template-columns:1fr}.panel{display:grid;grid-template-columns:1fr 1fr;align-items:start}.panel .wide-card{grid-column:1/-1}}
+  @media (max-width:720px){.wrap{padding:18px 14px 30px}.layout{grid-template-columns:1fr}}
+  #scene .flowdot{display:none;filter:drop-shadow(0 0 5px rgba(255,45,25,.95)) drop-shadow(0 0 2px rgba(255,60,20,.9))}
+  #scene.on .flowdot{display:block}
+  #rheoHandle{cursor:grab}
+  #rheoTrack{cursor:pointer;touch-action:none}
+  #rheoHandle{touch-action:none}
+  input[type=range]{width:100%;accent-color:#5fd7f5;margin:10px 0 2px}
+  .ctl-label{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:11px;color:#9db2bd;margin-top:12px}
+  .ctl-label b{color:#eafbff;font-variant-numeric:tabular-nums}
+  .range-scale{display:flex;justify-content:space-between;font-size:9.5px;color:#718895;margin-top:2px}
+  #lampBulb{fill:#7d8a94;transition:fill .25s}
+  #lampG.on #lampBulb{fill:#ffdf6b;filter:drop-shadow(0 0 12px rgba(255,215,94,.95))}
+  #mirrorHandle{cursor:grab;touch-action:none}
+  #mirrorG.live{filter:drop-shadow(0 0 6px rgba(95,215,245,.8)) drop-shadow(0 0 14px rgba(95,215,245,.5));animation:instGlowPulse 1.2s ease-in-out infinite}
+  @media (prefers-reduced-motion:reduce){#mirrorG.live{animation:none}}
+  .markTarget{cursor:pointer;animation:markPulse 1.1s ease-in-out infinite}
+  @keyframes markPulse{0%,100%{opacity:.35}50%{opacity:1}}
+  @media (prefers-reduced-motion:reduce){.markTarget{animation:none}}
+  #convLensG{cursor:grab}
+  #convLensG.live{filter:drop-shadow(0 0 6px rgba(95,215,245,.8)) drop-shadow(0 0 14px rgba(95,215,245,.5));animation:instGlowPulse 1.2s ease-in-out infinite}
+  @media (prefers-reduced-motion:reduce){#convLensG.live{animation:none}}
+  #ballG.live{filter:drop-shadow(0 0 6px rgba(95,215,245,.85)) drop-shadow(0 0 14px rgba(95,215,245,.5));animation:instGlowPulse 1.2s ease-in-out infinite}
+  @media (prefers-reduced-motion:reduce){#ballG.live{animation:none}}
+  #ballG{cursor:grab;touch-action:none}
+  #clampG{cursor:grab;touch-action:none}
+  #tubeG.live,#thermoG.live{filter:drop-shadow(0 0 6px rgba(95,215,245,.85)) drop-shadow(0 0 14px rgba(95,215,245,.5));animation:instGlowPulse 1.2s ease-in-out infinite}
+  #tubeG.live{cursor:pointer}
+  #cupG.live,#thermoDryG.live,#thermoWetG.live{filter:drop-shadow(0 0 6px rgba(95,215,245,.85)) drop-shadow(0 0 14px rgba(95,215,245,.5));animation:instGlowPulse 1.2s ease-in-out infinite}
+  #cupG.live{cursor:pointer}
+  #pistonG.live{filter:drop-shadow(0 0 6px rgba(95,215,245,.85)) drop-shadow(0 0 14px rgba(95,215,245,.5));animation:instGlowPulse 1.2s ease-in-out infinite;cursor:pointer}
+  #syringeG.live{filter:drop-shadow(0 0 6px rgba(95,215,245,.9)) drop-shadow(0 0 14px rgba(95,215,245,.55));animation:instGlowPulse 1.1s ease-in-out infinite;cursor:pointer}
+  #toothG.live,#penSvg.live,#caliperScene.live{filter:drop-shadow(0 0 6px rgba(95,215,245,.9)) drop-shadow(0 0 14px rgba(95,215,245,.55));animation:instGlowPulse 1.1s ease-in-out infinite;cursor:pointer}
+  @media (prefers-reduced-motion:reduce){#pistonG.live,#syringeG.live{animation:none}}
+  @media (prefers-reduced-motion:reduce){#cupG.live,#thermoDryG.live,#thermoWetG.live{animation:none}}
+  @media (prefers-reduced-motion:reduce){#tubeG.live,#thermoG.live{animation:none}}
+  #hotSteam{opacity:0;transition:opacity .3s ease} #hotSteam path{transform-box:fill-box;transform-origin:50% 100%;animation:steamRise 2.6s ease-out infinite;opacity:0} #hotSteam path:nth-child(2){animation-delay:.8s} #hotSteam path:nth-child(3){animation-delay:1.6s}
+  #clampG.live{filter:drop-shadow(0 0 6px rgba(95,215,245,.85)) drop-shadow(0 0 14px rgba(95,215,245,.5));animation:instGlowPulse 1.2s ease-in-out infinite}
+  @media (prefers-reduced-motion:reduce){#clampG.live{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <div class="eyebrow">Молекулярна фізика · 10 клас</div>
+      <h1>Вимірювання <em>поверхневого натягу рідини</em></h1>
+      <p class="sub">Крапля відривається від трубки шприца, коли сила тяжіння зрівнюється із силою поверхневого натягу: виміряйте діаметр отвору штангенциркулем, порахуйте краплі з 2 мл води та обчисліть σ.</p>
+    </div>
+    <div class="top-actions">
+      <span class="counter">Дослідів: <b id="doneCount">0</b></span>
+      <button class="btn" id="resetBtn" type="button">Скинути</button>
+    </div>
+  </header>
+  <main class="layout">
+    <section class="stage">
+      <div class="stage-bar">
+        <div class="status ready" id="statusChip"><span class="dot"></span><span id="statusText">Виміряйте діаметр отвору шприца</span></div>
+      </div>
+      <div class="scene-wrap">
+        <svg class="scene" id="scene" viewBox="0 0 820 580" role="img" aria-label="Шприц із водою у штативі над склянкою, штангенциркуль на столі">
+  <defs>
+    <linearGradient id="benchTop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#38505c"/><stop offset=".5" stop-color="#223541"/><stop offset="1" stop-color="#15252e"/></linearGradient>
+    <linearGradient id="steelGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d7dee5"/><stop offset=".5" stop-color="#8d99a3"/><stop offset="1" stop-color="#cfd8df"/></linearGradient>
+  </defs>
+  <rect width="820" height="580" fill="#071219"/>
+  <rect x="16" y="470" width="788" height="16" rx="8" fill="url(#benchTop)"/>
+  <rect x="16" y="484" width="788" height="12" rx="6" fill="#0a151c"/>
+
+  <!-- штатив -->
+  <rect x="590" y="454" width="120" height="16" rx="3" fill="#223541" stroke="#5c727f" stroke-width="1.5"/>
+  <line x1="650" y1="454" x2="650" y2="84" stroke="#7f9fac" stroke-width="7"/>
+  <line x1="452" y1="150" x2="650" y2="150" stroke="#7f9fac" stroke-width="6"/>
+  <rect x="638" y="140" width="24" height="20" rx="4" fill="#46525c" stroke="#223541" stroke-width="1.2"/>
+  <rect x="438" y="140" width="24" height="20" rx="4" fill="#46525c" stroke="#223541" stroke-width="1.2"/>
+
+  <!-- склянка з дистильованою водою -->
+  <path d="M 340 320 H 520 L 512 470 H 348 Z" fill="rgba(160,210,230,.10)" stroke="#8fb6c9" stroke-width="2"/>
+  <path d="M 346 380 H 514 L 508 462 H 352 Z" fill="#6fc3e7" opacity=".28"/>
+  <line x1="346" y1="380" x2="514" y2="380" stroke="#bfe6f7" stroke-width="2" opacity=".8"/>
+  <ellipse id="splashEl" cx="430" cy="381" rx="5" ry="2" fill="none" stroke="#bfe6f7" stroke-width="1.6" opacity="0"/>
+  <text x="430" y="428" text-anchor="middle" font-family="Inter,sans-serif" font-size="26" font-weight="700" fill="#cfe2ea" id="dropCounter">0</text>
+  <text x="430" y="450" text-anchor="middle" font-family="Inter,sans-serif" font-size="12" fill="#9db2bd">крапель</text>
+
+  <!-- крапля -->
+  <line id="dropNeck" x1="430" y1="330" x2="430" y2="330" stroke="#7cc4ff" stroke-width="2.5" opacity="0"/>
+  <ellipse id="dropEl" cx="430" cy="330" rx="0" ry="0" fill="#7cc4ff" opacity="0"/>
+
+  <!-- шприц без голки -->
+  <!-- шприц: корпус і поршень (надані зображення) -->
+  <g id="syringeG" transform="translate(-220 0)">
+  <g id="pistonG">
+    <svg id="plungerSvg" x="410" y="0" width="40" height="190" viewBox="0 0 112.26684 532.00006"><defs
+     id="defs21">
+    <linearGradient
+       id="glass"
+       x1="0"
+       y1="0"
+       x2="0"
+       y2="1">
+      <stop
+         offset="0"
+         stop-color="#fafdff"
+         stop-opacity=".96"
+         id="stop2" />
+      <stop
+         offset=".48"
+         stop-color="#dceaf0"
+         stop-opacity=".72"
+         id="stop4" />
+      <stop
+         offset="1"
+         stop-color="#b9d0dc"
+         stop-opacity=".88"
+         id="stop6" />
+    </linearGradient>
+    <linearGradient
+       id="metal"
+       x1="0"
+       y1="0"
+       x2="0"
+       y2="1">
+      <stop
+         offset="0"
+         stop-color="#f9fbfc"
+         id="stop9" />
+      <stop
+         offset=".45"
+         stop-color="#c5cdd2"
+         id="stop11" />
+      <stop
+         offset="1"
+         stop-color="#8c979e"
+         id="stop13" />
+    </linearGradient>
+    <linearGradient
+       id="rubber"
+       x1="871.14093"
+       y1="219.98965"
+       x2="871.14093"
+       y2="268.52832"
+       gradientTransform="matrix(0.78126112,0,0,2.0145904,0.97684841,-200.21522)"
+       gradientUnits="userSpaceOnUse">
+      <stop
+         offset="0"
+         stop-color="#454b50"
+         id="stop16" />
+      <stop
+         offset="1"
+         stop-color="#171b1f"
+         id="stop18" />
+    </linearGradient>
+    <linearGradient
+       inkscape:collect="always"
+       xlink:href="#metal"
+       id="linearGradient5427"
+       x1="64.19828"
+       y1="1275.7351"
+       x2="64.19828"
+       y2="1377.7939"
+       gradientTransform="matrix(4.5876642,0,0,0.36872295,-56.148362,-197.34193)"
+       gradientUnits="userSpaceOnUse" />
+    <linearGradient
+       inkscape:collect="always"
+       xlink:href="#metal"
+       id="linearGradient5429"
+       x1="240.82233"
+       y1="249.84395"
+       x2="240.82233"
+       y2="315.02063"
+       gradientTransform="matrix(0.90335825,0,0,1.7423,-29.035569,-200.21522)"
+       gradientUnits="userSpaceOnUse" />
+  </defs>
+  <!-- Syringe barrel, shown as a separate part -->
+  <!-- Plunger, separate from barrel -->
+  <g
+     id="plunger"
+     stroke-linejoin="round"
+     transform="rotate(90,268,80)">
+    <!-- rod -->
+    <rect
+       x="240.52946"
+       y="276.18683"
+       width="463.89624"
+       height="31.35952"
+       rx="8.6306276"
+       fill="url(#metal)"
+       stroke="#68747b"
+       stroke-width="5.20243"
+       id="rect60"
+       style="fill:url(#linearGradient5427)" />
+    <path
+       d="M 257.50034,283.98065 H 684.55917"
+       stroke="#ffffff"
+       stroke-width="5.23659"
+       opacity="0.8"
+       id="path62" />
+    <!-- rubber piston head -->
+    <rect
+       x="683.56128"
+       y="246.1282"
+       width="33.929634"
+       height="91.476746"
+       rx="6.9855127"
+       fill="url(#rubber)"
+       stroke="#101417"
+       stroke-width="5.01824"
+       id="rect64"
+       style="fill:url(#rubber)" />
+    <path
+       d="m 690.54676,255.59132 v 72.55053 m 18.96068,-72.55053 v 72.55053"
+       stroke="#737b80"
+       stroke-width="2.50912"
+       opacity="0.55"
+       id="path66" />
+    <!-- thumb rest -->
+    <path
+       d="m 205.47808,238.24228 h 39.91721 v 107.2486 h -39.91721 q -14.96896,0 -14.96896,-23.65778 v -59.93304 q 0,-23.65778 14.96896,-23.65778 z"
+       fill="url(#metal)"
+       stroke="#68747b"
+       stroke-width="5.01824"
+       id="path68"
+       style="fill:url(#linearGradient5429)" />
+    <path
+       d="m 204.50084,250.85976 h 33.92964"
+       stroke="#ffffff"
+       stroke-width="5.01824"
+       opacity="0.8"
+       id="path70" />
+  </g></svg>
+  </g>
+  <rect id="barrelWater" x="411" y="306" width="38" height="0" fill="#4da3ff" opacity=".45"/>
+    <svg x="404" y="126" width="52" height="204" viewBox="0 0 30.868769 121.83164" opacity="0.55"><defs
+     id="defs941">
+    <linearGradient
+       id="glass"
+       x1="0"
+       y1="0"
+       x2="0"
+       y2="1">
+      <stop
+         offset="0"
+         stop-color="#fafdff"
+         stop-opacity=".96"
+         id="stop2" />
+      <stop
+         offset=".48"
+         stop-color="#dceaf0"
+         stop-opacity=".72"
+         id="stop4" />
+      <stop
+         offset="1"
+         stop-color="#b9d0dc"
+         stop-opacity=".88"
+         id="stop6" />
+    </linearGradient>
+    <linearGradient
+       id="metal"
+       x1="652.93182"
+       y1="153.17065"
+       x2="652.93182"
+       y2="206.83629"
+       gradientTransform="scale(1.118034,0.89442719)"
+       gradientUnits="userSpaceOnUse">
+      <stop
+         offset="0"
+         stop-color="#f9fbfc"
+         id="stop9" />
+      <stop
+         offset=".45"
+         stop-color="#c5cdd2"
+         id="stop11" />
+      <stop
+         offset="1"
+         stop-color="#8c979e"
+         id="stop13" />
+    </linearGradient>
+    <linearGradient
+       inkscape:collect="always"
+       xlink:href="#glass"
+       id="linearGradient2577"
+       x1="51.289307"
+       y1="236.96948"
+       x2="51.289307"
+       y2="503.84772"
+       gradientTransform="scale(2.3006746,0.43465513)"
+       gradientUnits="userSpaceOnUse" />
+  </defs>
+  <g
+     inkscape:label="Шар 1"
+     inkscape:groupmode="layer"
+     id="layer1"
+     transform="translate(-86.104079,-86.853154)">
+    <g
+       id="g939"
+       transform="matrix(0,0.26458333,-0.26458333,0,144.13638,6.5875017)">
+      <g
+         id="syringe-barrel"
+         stroke-linejoin="round">
+        <g
+           id="g3498">
+          <g
+             id="g10590"
+             transform="matrix(0.71264218,0,0,1.0057704,219.27447,-0.92903373)">
+            <rect
+               x="120"
+               y="105"
+               width="610"
+               height="112"
+               rx="13"
+               fill="url(#glass)"
+               stroke="#667780"
+               stroke-width="4"
+               id="rect23"
+               style="fill:url(#linearGradient2577)" />
+            <path
+               d="M 137,118 H 706"
+               stroke="#ffffff"
+               stroke-width="8"
+               opacity="0.72"
+               id="path25" />
+            <path
+               d="M 137,204 H 706"
+               stroke="#8ea5b0"
+               stroke-width="3"
+               opacity="0.6"
+               id="path27" />
+            <path
+               d="m 731.3361,154.24127 h 30.36854 v 18.15117 H 731.3361"
+               fill="none"
+               stroke="#68747b"
+               stroke-width="4.86915"
+               id="path37"
+               style="fill:#f2f2f2" />
+            <g
+               stroke="#53646d"
+               stroke-width="3"
+               id="g41">
+              <path
+                 d="m 180,106 v 38 m 30,-38 v 23 m 30,-23 v 38 m 30,-38 v 23 m 30,-23 v 38 m 30,-38 v 23 m 30,-23 v 38 m 30,-38 v 23 m 30,-23 v 38 m 30,-38 v 23 m 30,-23 v 38 m 30,-38 v 23 m 30,-23 v 38 m 30,-38 v 23 m 30,-23 v 38 m 30,-38 v 23 m 30,-23 v 38"
+                 id="path39" />
+            </g>
+            <g
+               fill="#53646d"
+               font-family="Arial, sans-serif"
+               font-size="17px"
+               text-anchor="middle"
+               id="g55">
+              <text
+                 x="180"
+                 y="165"
+                 id="text43">1</text>
+              <text
+                 x="300"
+                 y="165"
+                 id="text45">2</text>
+              <text
+                 x="420"
+                 y="165"
+                 id="text47">3</text>
+              <text
+                 x="540"
+                 y="165"
+                 id="text49">4</text>
+              <text
+                 x="660"
+                 y="165"
+                 id="text51">5</text>
+              <text
+                 x="180"
+                 y="190"
+                 font-size="13px"
+                 id="text53">ml</text>
+            </g>
+            <path
+               d="M 120,105 V 217 M 730,105 v 112"
+               stroke="#5e7079"
+               stroke-width="4"
+               id="path57" />
+          </g>
+        </g>
+        <!-- barrel body -->
+        <!-- finger flanges -->
+        <!-- nozzle collar and tip -->
+        <!-- graduations -->
+        <!-- barrel end opening -->
+      </g>
+    </g>
+  </g></svg>
+  </g>
+  
+
+  <!-- цифровий штангенциркуль (надане зображення) -->
+  <svg id="caliperScene" x="24" y="330" width="260" height="147" viewBox="0 0 254.87086 143.71106">
+  
+  <defs
+     id="defs32">
+    <linearGradient
+       id="steel"
+       x1="0"
+       y1="0"
+       x2="0"
+       y2="1">
+      <stop
+         offset="0"
+         stop-color="#f8fafc"
+         id="stop2" />
+      <stop
+         offset=".45"
+         stop-color="#cbd2d9"
+         id="stop4" />
+      <stop
+         offset="1"
+         stop-color="#8e98a3"
+         id="stop6" />
+    </linearGradient>
+    <linearGradient
+       id="steelDark"
+       x1="0"
+       y1="0"
+       x2="0"
+       y2="1">
+      <stop
+         offset="0"
+         stop-color="#e9edf1"
+         id="stop9" />
+      <stop
+         offset="1"
+         stop-color="#7c8792"
+         id="stop11" />
+    </linearGradient>
+    <linearGradient
+       id="case"
+       x1="259.45065"
+       y1="156.28406"
+       x2="259.45065"
+       y2="441.12436"
+       gradientTransform="matrix(1.2603553,0,0,0.79342704,-45.051877,-2.8379618)"
+       gradientUnits="userSpaceOnUse">
+      <stop
+         offset="0"
+         stop-color="#454b53"
+         id="stop14" />
+      <stop
+         offset=".55"
+         stop-color="#20252b"
+         id="stop16" />
+      <stop
+         offset="1"
+         stop-color="#11161b"
+         id="stop18" />
+    </linearGradient>
+    <linearGradient
+       id="screen"
+       x1="227.36208"
+       y1="267.36209"
+       x2="227.36208"
+       y2="432.26205"
+       gradientTransform="matrix(1.6009706,0,0,0.6246211,-45.051877,-2.8379618)"
+       gradientUnits="userSpaceOnUse">
+      <stop
+         offset="0"
+         stop-color="#e5f0df"
+         id="stop21" />
+      <stop
+         offset="1"
+         stop-color="#b8c9b4"
+         id="stop23" />
+    </linearGradient>
+    <pattern
+       id="fineTicks"
+       width="8"
+       height="34"
+       patternUnits="userSpaceOnUse">
+      <path
+         d="M0 0V17"
+         stroke="#20262c"
+         stroke-width="1.5"
+         id="path26" />
+    </pattern>
+    <filter
+       id="shadow"
+       x="-0.011214953"
+       y="-0.46153846"
+       width="1.0224299"
+       height="1.9230769">
+      <feGaussianBlur
+         stdDeviation="5"
+         id="feGaussianBlur29" />
+    </filter>
+    <linearGradient
+       id="steel-3"
+       x1="444.25919"
+       y1="175.73357"
+       x2="444.25919"
+       y2="313.74078"
+       gradientTransform="matrix(-0.44716244,0,0,1.2500716,374.13034,51.799429)"
+       gradientUnits="userSpaceOnUse">
+      <stop
+         offset="0"
+         stop-color="#f8fafc"
+         id="stop2-6" />
+      <stop
+         offset=".45"
+         stop-color="#cbd2d9"
+         id="stop4-7" />
+      <stop
+         offset="1"
+         stop-color="#8e98a3"
+         id="stop6-5" />
+    </linearGradient>
+    <linearGradient
+       inkscape:collect="always"
+       xlink:href="#steel"
+       id="linearGradient2816"
+       x1="27.723829"
+       y1="595.742"
+       x2="27.723829"
+       y2="899.32562"
+       gradientTransform="matrix(2.1202838,0,0,0.30829612,33.004279,-4.6334203)"
+       gradientUnits="userSpaceOnUse" />
+    <linearGradient
+       inkscape:collect="always"
+       xlink:href="#steelDark"
+       id="linearGradient2818"
+       x1="355.83398"
+       y1="157.19762"
+       x2="355.83398"
+       y2="237.30379"
+       gradientTransform="matrix(0.86135677,0,0,1.1609591,-45.051877,-2.8379618)"
+       gradientUnits="userSpaceOnUse" />
+    <linearGradient
+       inkscape:collect="always"
+       xlink:href="#steel"
+       id="linearGradient2820"
+       x1="444.25919"
+       y1="175.73357"
+       x2="444.25919"
+       y2="313.74078"
+       gradientTransform="matrix(0.44716244,0,0,1.2500716,-13.2166,51.825274)"
+       gradientUnits="userSpaceOnUse" />
+    <linearGradient
+       inkscape:collect="always"
+       xlink:href="#steel"
+       id="linearGradient5016"
+       gradientUnits="userSpaceOnUse"
+       gradientTransform="matrix(-0.29161499,0,0,-0.71389731,316.01008,304.67797)"
+       x1="444.25919"
+       y1="175.73357"
+       x2="444.25919"
+       y2="313.74078" />
+    <linearGradient
+       inkscape:collect="always"
+       xlink:href="#steel"
+       id="linearGradient6609"
+       gradientUnits="userSpaceOnUse"
+       gradientTransform="matrix(0.29161499,0,0,-0.71389731,43.206158,305.11294)"
+       x1="444.25919"
+       y1="175.73357"
+       x2="444.25919"
+       y2="313.74078" />
+  </defs>
+  <!-- soft ground shadow -->
+  <!-- fixed jaw and beam -->
+  <!-- fixed upper and lower jaws -->
+  <!-- moving jaw carriage -->
+  <!-- beam scale -->
+  <!-- end stop -->
+  <!-- digital display housing -->
+  <!-- controls -->
+  <!-- thumb wheel -->
+  <!-- thumb roller and lock wheel -->
+  <!-- fine details -->
+  <g
+     id="g2814"
+     transform="matrix(0.395647,0,0,0.395647,-36.210009,-31.930865)">
+    <g
+       id="g6641">
+      <path
+         d="M 92.760962,180.5411 H 734.49576 v 90.5745 H 92.760962 Z"
+         fill="url(#steel)"
+         stroke="#424b54"
+         stroke-width="2.42551"
+         id="path36"
+         style="fill:url(#linearGradient2816)" />
+      <path
+         d="M 92.81908,266.22938 H 731.69907"
+         stroke="#66717c"
+         stroke-width="1.60828"
+         id="path40" />
+      <path
+         d="m 104,291 41,140"
+         fill="none"
+         stroke="#ffffff"
+         stroke-width="3"
+         opacity="0.55"
+         id="path50" />
+      <path
+         d="m 262.94812,181.16204 h 66 v 90 h -66 z"
+         fill="url(#steelDark)"
+         stroke="#414a53"
+         stroke-width="3"
+         id="path52"
+         style="fill:url(#linearGradient2818)" />
+      <path
+         d="m 200.34731,272.71405 h 45.7637 v 36.27737 l -28.42896,116.08752 -31.20253,17.7356 V 272.71405 Z"
+         fill="url(#steel)"
+         stroke="#414a53"
+         stroke-width="2.24296"
+         stroke-linejoin="round"
+         id="path56"
+         style="fill:url(#linearGradient2820)" />
+      <path
+         d="m 176.73532,178.53167 -55.46073,1.85355 5.0898,-22.39269 39.06616,-66.474187 20.34859,-10.128535 v 97.141862 z"
+         fill="url(#steel)"
+         stroke="#414a53"
+         stroke-width="1.36882"
+         stroke-linejoin="round"
+         id="path56-5-2"
+         style="fill:url(#linearGradient5016)"
+         sodipodi:nodetypes="ccccccc" />
+      <path
+         d="m 182.48092,178.96664 55.46073,1.85355 -5.0898,-22.39269 -39.06616,-66.474193 -20.34859,-10.12854 v 97.141873 z"
+         fill="url(#steel)"
+         stroke="#414a53"
+         stroke-width="1.36882"
+         stroke-linejoin="round"
+         id="path56-5-2-3"
+         style="fill:url(#linearGradient6609)"
+         sodipodi:nodetypes="ccccccc" />
+      <path
+         d="m 160.56646,272.68821 h -45.7637 v 36.27736 l 28.42897,116.08754 31.20251,17.73559 V 272.68821 Z"
+         fill="url(#steel)"
+         stroke="#414a53"
+         stroke-width="2.24296"
+         stroke-linejoin="round"
+         id="path56-3"
+         style="fill:url(#steel-3)" />
+      <g
+         stroke="#20262c"
+         stroke-width="2"
+         id="g68"
+         transform="translate(-281.479,39.310697)">
+        <path
+           d="m 374,190 v 35 m 80,-35 v 35 m 80,-35 v 35 m 80,-35 v 35 m 80,-35 v 35 m 80,-35 v 35 m 80,-35 v 35 m 80,-35 v 35 m 80,-35 v 35"
+           id="path66" />
+      </g>
+      <rect
+         x="291.94812"
+         y="132.16203"
+         width="355"
+         height="222"
+         rx="25"
+         fill="#080b0e"
+         opacity="0.22"
+         id="rect98" />
+      <rect
+         x="283.94812"
+         y="123.16204"
+         width="355"
+         height="222"
+         rx="25"
+         fill="url(#case)"
+         stroke="#11161b"
+         stroke-width="4"
+         id="rect100"
+         style="fill:url(#case)" />
+      <rect
+         x="295.94812"
+         y="135.16203"
+         width="331"
+         height="198"
+         rx="18"
+         fill="none"
+         stroke="#626a73"
+         stroke-width="2"
+         id="rect102" />
+      <rect
+         x="330.21967"
+         y="152.81064"
+         width="280"
+         height="119"
+         rx="10"
+         fill="#11181c"
+         stroke="#0b0e11"
+         stroke-width="4"
+         id="rect104" />
+      <rect
+         x="319.94812"
+         y="165.16203"
+         width="262"
+         height="101"
+         rx="6"
+         fill="url(#screen)"
+         stroke="#87958a"
+         stroke-width="2"
+         id="rect106"
+         style="fill:url(#screen)" />
+      <text
+         x="544.94812"
+         y="246.16203"
+         fill="#243027"
+         font-family="Arial, sans-serif"
+         font-size="19px"
+         id="text110">mm</text>
+      <g
+         font-family="Arial, sans-serif"
+         font-weight="bold"
+         font-size="15px"
+         fill="#f1f3f5"
+         id="g120"
+         transform="translate(-45.051877,-2.8379618)">
+        <text
+           x="363"
+           y="306"
+           id="text112">OFF</text>
+        <text
+           x="465"
+           y="306"
+           id="text114">ON</text>
+        <text
+           x="554"
+           y="306"
+           id="text116">ZERO</text>
+        <text
+           x="357"
+           y="151"
+           font-size="14px"
+           id="text118">mm / inch</text>
+      </g>
+      <rect
+         x="359.94812"
+         y="284.16205"
+         width="39"
+         height="23"
+         rx="8"
+         fill="#c93636"
+         stroke="#101418"
+         stroke-width="3"
+         id="rect122" />
+      <rect
+         x="460.94812"
+         y="284.16205"
+         width="39"
+         height="23"
+         rx="8"
+         fill="#d4aa28"
+         stroke="#101418"
+         stroke-width="3"
+         id="rect124" />
+      <rect
+         x="525.94812"
+         y="136.16203"
+         width="35"
+         height="15"
+         rx="6"
+         fill="#1976c9"
+         stroke="#11161b"
+         stroke-width="3"
+         id="rect126" />
+      <path
+         d="m 464.94812,127.16204 v 9"
+         stroke="#343c44"
+         stroke-width="5"
+         id="path134" />
+      <circle
+         cx="304.94812"
+         cy="144.16203"
+         r="3"
+         fill="#929ba4"
+         id="circle152" />
+      <circle
+         cx="617.94812"
+         cy="144.16203"
+         r="3"
+         fill="#929ba4"
+         id="circle154" />
+      <circle
+         cx="304.94812"
+         cy="324.16205"
+         r="3"
+         fill="#929ba4"
+         id="circle156" />
+      <circle
+         cx="617.94812"
+         cy="324.16205"
+         r="3"
+         fill="#929ba4"
+         id="circle158" />
+    </g>
+  </g>
+</svg>
+
+  <g id="toothG" transform="translate(298 310)" style="cursor:pointer">
+    <svg id="toothpickSvg" x="0" y="0" width="4" height="160" viewBox="0 0 7.1549935 402.12" preserveAspectRatio="none">
+  <defs
+     id="defs151" />
+  
+  <path
+     d="m 7.0199935,0.99499338 c -1.87,3.48000002 -0.27,18.42999962 -0.38,23.51999962 -0.44,20.65 -0.08,41.34 -0.08,62 0,74.219997 0,148.439997 0,222.669997 0,22.86 0.6,45.81 0.06,68.66 -0.14,5.54 -0.18,11.14 -0.12,16.67 0.02,1.52 -0.75,4.77 0.53,5.56 -0.01,1.14 -0.1,1.57 -1.22,1.92 -2.8,-4.61 -2.67,-20.55 -3.13,-26.48 -1.87000002,-23.83 -2.35000002,-48.09 -2.38000002,-72 -0.07,-45.67 0,-91.33 0,-137 0,-26.1 -0.48,-52.25 0.15,-78.329997 0.51,-20.64 0.62000002,-41.42 2.25000002,-62 0.61,-7.66 -0.03,-19.0999996 3.11,-26.05999962 0.4,0.29 0.81,0.58 1.21,0.87 z M 0.81999348,85.014993 c 0,77.329997 0,154.669997 0,231.999997 0,-77.33 0,-154.67 0,-231.999997 z"
+     fill="#f9a65f"
+     fill-rule="evenodd"
+     stroke="#f9a65f"
+     stroke-width="0.25"
+     stroke-linejoin="round"
+     id="path143" />
+  <path
+     d="m 3.8626705,0.93260408 c 1.387268,3.37050882 1.071752,9.08484792 1.337186,12.78088892 0.736203,10.281805 0.751228,20.58865 1.146874,30.88548 0.465762,11.989596 0.08514,24.059323 0.08514,36.058936 0,23.593551 -0.04508,47.187121 0,70.780681 0.02504,11.96956 -0.240394,24.11942 -1.136858,36.05893 -0.230377,3.07002 -0.410672,6.14004 -0.716171,9.20505 -0.120196,1.21699 -0.01002,3.06501 -0.711162,4.09669 -0.641048,-0.39564 -0.255418,-2.02331 -0.265434,-2.78454 -0.03005,-2.76953 -0.01002,-5.57412 0.0601,-8.34865 0.270442,-11.4437 -0.03005,-22.93749 -0.03005,-34.3862 0,-37.17576 0,-74.346512 0,-111.517264 0,-10.346912 -0.180294,-20.708847 0.04007,-31.05075 0.05509,-2.549166 -0.74622,-10.0364034 0.190311,-11.77925192 z M 0.75759548,43.011378 c 0,38.728298 0,77.461602 0,116.189902 0,-38.7283 0,-77.461604 0,-116.189902 z"
+     fill="#fcc873"
+     fill-rule="evenodd"
+     stroke="#fcc873"
+     stroke-width="0.125205"
+     stroke-linejoin="round"
+     id="path145" />
+</svg>
+    <line id="toothMark" x1="-3" y1="80" x2="7" y2="80" stroke="#d23c22" stroke-width="2.5" opacity="0"/>
+  </g>
+  <svg id="penSvg" x="498" y="372" width="110" height="110" viewBox="0 0 200 199.91815">
+  <defs
+     id="defs16" />
+  
+  <g
+     id="g3265"
+     transform="scale(0.69377215)">
+    <path
+       d="m 191.4594,69.446149 c 0.93,1.01 1.86,2.02 2.78,3.03 -0.29,0.72 -0.57,1.44 -0.86,2.16 0.5,0.78 0.99,1.56 1.49,2.33 -0.74,-0.31 -1.48,-0.63 -2.22,-0.95 -3.87,3.88 -7.73,7.75 -11.6,11.62 1.92,0.87 2.59,-1.01 3.93,-2.02 -0.11,0.78 -0.22,1.57 -0.33,2.35 2.12,-0.37 3.09,-3.37 4.33,-4.44 -1.58,0.06 -1.69,-0.31 -1.13,-1.89 1.71,-1.38 3.42,-2.76 5.13,-4.15 -0.11,0.74 -0.22,1.48 -0.33,2.22 1.26,0 1.51,-0.57 1.76,-1.74 0.86,-0.72 1.72,-1.44 2.57,-2.16 0.49,0.19 0.99,0.39 1.48,0.59 3.88,3.83 7.77,7.66 11.65,11.49 3.01,2.9 6.03,5.8 9.04,8.7 -0.2,1.85 -6.67,7.380001 -8.32,9.070001 -8.31,8.53 -16.64,17.19 -25.32,25.34 -30.82,28.9 -59.37,60.25 -89.760002,89.58 -6.49,6.26 -12.64,12.93 -19.13,19.19 -2.22,2.14 -5.54,7.46 -8.64,8.03 -1.33,0.24 -2.54,-0.36 -3.9,-0.4 0.19,-0.26 0.38,-0.53 0.57,-0.8 -0.62,-2.59 -4.33,-5.04 -6.21,-6.92 -4.66,-4.64 -10.95,-12.54 -16.16,-16.04 -0.47,0.09 -0.94,0.18 -1.41,0.26 -0.27,-1.08 -0.53,-2.17 -0.8,-3.26 0.56,-2.34 6.46,-7.03 8.44,-8.98 8.13,-7.94 16.25,-16.03 24.18,-24.14 28.930002,-29.58 58.190002,-58.97 87.840002,-87.840001 7.61,-7.4 14.87,-15.11 22.44,-22.55 2.36,-2.31 5.31,-6.9 8.49,-7.68 z m -10.14,18.53 c -1.41,-0.28 -7.75,6.43 -7.67,8.21 1,-0.63 2,-1.26 3.01,-1.88 0,0.52 0,1.05 0,1.57 0.91,-0.74 1.83,-1.49 2.75,-2.24 -0.36,-0.42 -0.73,-0.85 -1.09,-1.27 0.44,0.29 0.89,0.58 1.33,0.87 1.44,-1.53 2.89,-3.07 4.33,-4.6 -0.85,0.22 -1.7,0.44 -2.56,0.67 0,0.66 0,1.33 0,2 -2.91,0.3 -0.05,-2.52 -0.1,-3.33 z m -25.5,31.190001 c -3.78,5.57 -12.19,12.32 -17.19,17.3 -12.08,12.02 -23.97,24.25 -36.14,36.18 -5.630002,5.51 -18.780002,15.28 -8.750002,23.09 7.700002,5.99 17.110002,-7.09 21.950002,-11.94 11.81,-11.84 23.51,-23.8 35.46,-35.49 5.45,-5.34 12.01,-10.64 16.73,-16.61 3.87,-4.87 2.25,-12.65 -4.22,-14.32 -2.63,-0.67 -4.39,0.62 -6.73,0.86 -0.41,-1.61 -1.36,-0.87 -2.63,-1.6 0.9,-0.22 1.79,-0.44 2.69,-0.67 0.89,-0.94 1.77,-1.89 2.66,-2.83 -1.64,0.09 -2.35,2.03 -3.67,1.42 -0.03,-0.92 3.28,-3.96 4.67,-4.53 0,0.72 0,1.43 0,2.14 1.47,-0.52 3.03,-2.25 1.76,-3.53 0.22,0.03 1.11,0.49 1.14,0.47 0.94,-0.43 4.19,-3.29 4.2,-4.47 -0.75,0.11 -1.5,0.22 -2.26,0.33 0.4,-1.15 3.18,-3.44 4.49,-3.55 -0.44,0.77 -0.89,1.55 -1.33,2.32 1.39,0.06 2.93,-2.03 3.33,-3.3 -0.68,0.07 -1.37,0.13 -2.05,0.2 0.66,-0.33 3.4,-4.410001 3.39,-4.650001 -2.06,-0.12 -4.56,3.79 -5.99,5.170001 -4.45,4.34 -11.85,10.71 -15.28,15.48 0.87,0.67 1.74,1.33 2.61,2 0.55,-0.31 1.1,-0.61 1.66,-0.92 -0.17,0.48 -0.34,0.96 -0.5,1.45 z m -70.970002,65.25 c -3.19,1.01 -5.5,4.63 -7.56,7.03 -3.48,4.06 -14.41,12.11 -15.97,16.36 1.12,-0.5 2.25,-1 3.38,-1.5 0,0.52 0,1.05 0,1.57 1.33,-0.13 4.65,-3.33 2.44,-3.91 0.38,-0.89 0.76,-1.77 1.14,-2.66 1.5,-1 3,-2 4.5,-3 0,0.44 0,0.89 0,1.34 1.41,0.18 1.41,-1.07 2.3,-2.01 -0.44,-0.22 -0.87,-0.44 -1.31,-0.67 1.11,-1.12 0.75,-0.05 1.88,-0.08 1.18,-0.04 4.02,-3.1 4.24,-4.09 -0.78,0 -1.57,0 -2.35,0 1.05,-0.83 2.09,-1.66 3.14,-2.49 0,0.55 0,1.11 0,1.66 1.39,-1.11 2.78,-2.22 4.17,-3.33 0,-1.41 0,-2.81 0,-4.22 z m -23.87,24.02 c -1.82,-0.35 -3.33,2.63 -4.59,3.77 -2.2,2.01 -4.81,3.94 -6.65,6.34 -0.37,0.49 -0.65,2.27 -1.13,2.46 -0.07,0.03 -1.25,-0.41 -1.62,-0.37 1.26,1.04 0.99,1 -0.2,2 0.87,0.98 1.48,2.08 2.86,2.05 0.71,-1.13 1.43,-2.26 2.14,-3.38 -0.51,-0.23 -1.02,-0.45 -1.53,-0.67 1.02,-0.32 2.04,-0.65 3.06,-0.97 -3.14,-2.15 1.74,-3.22 3,-6.18 0.98,-0.29 1.97,-0.57 2.96,-0.85 -1.38,1.15 -2.27,1.33 -2.63,3.33 1.13,-0.27 7.07,-6.22 7.07,-7.33 -1.28,0.34 -3.39,1.9 -4.07,3 -0.12,-1.92 0.73,-1.92 1.33,-3.2 z"
+       fill="#ccd8e7"
+       fill-rule="evenodd"
+       stroke="#ccd8e7"
+       stroke-width="0.25"
+       stroke-linejoin="round"
+       id="path4" />
+    <path
+       d="m 268.5394,1.7461492 c -0.18,0.13 -0.37,0.26 -0.56,0.39 -0.61,0.48 -1.23,0.97 -1.85,1.45 -0.6,-0.59 -1.21,-1.17 -1.81,-1.76 0,-0.23 0,-0.46 0,-0.69 -0.39,-0.02 -0.78,-0.05 -1.17,-0.07 1.55,-1.70000004 4.08,-0.87000004 5.39,0.68 z m -7.42,1.31 c 0.04,0.19 0.08,0.39 0.12,0.58 0.9,0.8 1.79,1.59 2.69,2.39 -10.1,9.8099998 -20.19,19.6199998 -30.28,29.4299998 -0.86,-0.6 -1.73,-1.21 -2.59,-1.82 1.34,-0.42 0.48,-0.25 0.09,-1.08 9.99,-9.83 19.98,-19.67 29.97,-29.4999998 z m 11.35,2.74 c 3.78,3.75 7.56,7.5099998 11.35,11.2599998 -0.28,0 -0.56,-0.01 -0.84,-0.02 -0.44,0.67 -0.89,1.34 -1.33,2.02 -3.96,-4.08 -7.91,-8.15 -11.87,-12.2299998 0.73,-0.16 1.47,-0.31 2.2,-0.47 0.16,-0.19 0.33,-0.38 0.49,-0.56 z m -5.37,3.04 c 1.81,1.4499998 10.68,10.2799998 10.91,12.1399998 0.21,1.71 -1.82,2.61 -2.36,4.15 -0.56,0.17 -1.13,0.34 -1.69,0.51 -1.27,3.06 -5.03,4.29 -6.23,7.33 -0.59,0.23 -1.18,0.45 -1.77,0.67 -1.31,3.15 -5.01,4.36 -6.31,7.49 -1.46,0.5 -2.04,1.01 -2.46,2.51 -1.77,0.89 -4.83,3.39 -5.39,5.33 -0.46,0.23 -0.92,0.45 -1.39,0.67 0.49,1.25 0.98,2.51 1.47,3.76 -1.36,0.03 -3.09,-2.31 -4.15,-3.34 -3.56,-3.46 -6.79,-6.77 -10.44,-10.09 9.94,-10.37 19.88,-20.75 29.81,-31.1299998 z m -39.28,24.0099998 c 0.27,0.26 0.54,0.53 0.81,0.79 1.41,-0.23 2.19,-0.18 2.26,1.33 -0.62,-0.53 -0.78,-1.14 -1.91,-0.51 0.56,0.56 1.11,1.12 1.67,1.68 -9.36,9.17 -18.73,18.33 -28.09,27.5 0.18,0.39 0.35,0.79 0.52,1.18 -0.59,-0.6 -1.17,-1.2 -1.76,-1.81 -0.3,-0.12 -0.6,-0.25 -0.9,-0.37 -0.16,-0.44 -0.32,-0.89 -0.47,-1.33 -0.26,-0.07 -0.53,-0.13 -0.79,-0.19 9.55,-9.43 19.1,-18.85 28.66,-28.27 z m 24.06,20.55 c 0.59,0.62 1.18,1.24 1.77,1.85 0.33,0.03 0.67,0.05 1,0.07 0.27,0.4 0.54,0.8 0.82,1.2 -0.33,1.66 -0.66,3.32 -0.99,4.98 -2.28,-2.04 -4.55,-4.07 -6.83,-6.11 -3.8,4.2 -7.61,8.39 -11.41,12.58 -3.29,1.99 -6.15,4.93 -8.26,8.22 -3.09,0.71 -3.83,4.59 -7.33,5.39 -1.37,-1.86 -3.27,-2.4 -4.95,-3.81 -3.15,-2.66 -6.71,-6.29 -9.24,-9.65 9.4,-9.36 18.79,-18.71 28.19,-28.06 1.22,1.28 2.44,2.56 3.67,3.84 0.44,-0.2 0.89,-0.4 1.33,-0.59 0.6,3.26 5.1,8.07 8.33,9.1 -0.09,1.69 3.32,5.19 5,5.99 0.39,-0.59 0.78,-1.17 1.17,-1.76 -0.76,-1.08 -1.52,-2.16 -2.27,-3.24 z m -50.32,19.06 c 2.87,2.53 9.86,8.56 9.97,12.18 1.43,-0.46 2.77,1.03 3.8,2 -0.56,0.92 -1.12,1.83 -1.68,2.75 -1.18,-0.5 -2.36,-1 -3.54,-1.5 -3.88,-3.83 -7.77,-7.66 -11.65,-11.49 -0.02,-0.06 -0.04,-0.11 -0.06,-0.16 1.05,-1.26 2.1,-2.52 3.16,-3.78 z m -45.74,46.710001 c 0.37,-0.31 0.74,-0.62 1.11,-0.93 2.34,-0.24 4.1,-1.53 6.73,-0.86 6.47,1.67 8.09,9.45 4.22,14.32 -4.72,5.97 -11.28,11.27 -16.73,16.61 -11.95,11.69 -23.65,23.65 -35.46,35.49 -4.84,4.85 -14.25,17.93 -21.950002,11.94 -10.03,-7.81 3.12,-17.58 8.750002,-23.09 12.17,-11.93 24.06,-24.16 36.14,-36.18 5,-4.98 13.41,-11.73 17.19,-17.3 z m -114.950002,104.95 c 0.05,0.28 0.09,0.57 0.14,0.85 0.96,0.87 1.91,1.73 2.87,2.59 -1.6,-0.01 -2.91,1.95 -3.99,3.16 -2.52,2.83 -9.72,7.86 -10.76,11.09 -0.71,-0.88 -1.43,-1.77 -2.15,-2.66 -0.27,0 -0.55,-0.01 -0.83,-0.01 4.91,-5.01 9.81,-10.02 14.72,-15.02 z m 5.38,5.99 c 2.84,2.84 5.69,5.69 8.53,8.53 -0.45,1.19 -0.01,1.39 0.66,2.33 1.33,-0.03 1.99,0.17 2.06,1.67 -1.41,1.86 -2.61,3.39 -4.85,4.13 -0.33,0.76 -0.67,1.52 -1,2.29 -2.14,0.42 -5.07,5.11 -7.67,6.64 -4.16,-3.81 -8.33,-7.61 -12.5,-11.42 2.66,-0.13 9.52,-8.39 11.74,-10.57 1.01,-0.99 2.78,-2.27 3.03,-3.6 z m -15.36,16.57 c 3.61,3.76 7.22,7.53 10.83,11.29 -0.69,1 -1.39,2 -2.08,3 -1.6,0.32 -2.57,-0.2 -3.66,-1.33 0.34,-0.72 0.67,-1.44 1,-2.16 -1.85,1.06 -3.69,2.11 -5.54,3.16 0.71,1 1.42,2 2.13,3 -1.12,1.33 -2.24,2.67 -3.36,4 -1.86,0.58 -5.97,4.9 -7.56,2.8 -0.56,0.2 -1.11,0.4 -1.67,0.6 -1.33,-1.31 -2.67,-2.62 -4.01,-3.92 3.51,-4.28 5.27,-9.73 8.36,-14.3 1.53,-2.24 4.66,-3.47 5.56,-6.14 z m -9.47,0.8 c 0.02,0.61 0.04,1.22 0.06,1.83 0.11,0.22 0.23,0.44 0.34,0.66 0.14,0.07 0.29,0.14 0.44,0.21 -2.37,5.01 -4.73,10.02 -7.09,15.03 -0.18,-0.12 -0.35,-0.25 -0.52,-0.37 -0.29,-0.04 -0.57,-0.08 -0.86,-0.13 2.54,-5.74 5.08,-11.49 7.63,-17.23 z m -8.66,18.33 c 0.07,0.15 0.15,0.3 0.22,0.45 0.33,0.02 0.66,0.03 0.98,0.05 0.12,0.18 0.23,0.35 0.35,0.53 -1.39,1.33 -2.78,2.66 -4.17,3.99 -0.1600004,-0.18 -0.3300004,-0.35 -0.4900004,-0.53 -0.3,-0.1 -0.6,-0.2 -0.9,-0.29 1.3400004,-1.4 2.6700004,-2.8 4.0100004,-4.2 z"
+       fill="#d50305"
+       fill-rule="evenodd"
+       stroke="#d50305"
+       stroke-width="0.25"
+       stroke-linejoin="round"
+       id="path6"
+       style="fill:#000000;stroke:#010000;stroke-opacity:1" />
+    <path
+       d="m 263.1494,1.0661492 c 0.39,0.02 0.78,0.05 1.17,0.07 0,0.23 0,0.46 0,0.69 0.6,0.59 1.21,1.17 1.81,1.76 1.22,1.08 2.43,2.16 3.65,3.24 3.96,4.0799998 7.91,8.1499998 11.87,12.2299998 0.44,-0.68 0.89,-1.35 1.33,-2.02 0.28,0.01 0.56,0.02 0.84,0.02 1.86,1.34 4.97,3.98 4.22,6.51 -0.97,3.23 -6.04,6.58 -8.36,8.93 -5.37,5.41 -10.78,10.78 -16.18,16.17 -2.42,2.42 -5.08,6.2 -8.03,7.85 -0.28,-0.4 -0.55,-0.8 -0.82,-1.2 -0.33,-0.02 -0.67,-0.04 -1,-0.07 -0.59,-0.61 -1.18,-1.23 -1.77,-1.85 -0.49,-1.25 -0.98,-2.51 -1.47,-3.76 0.47,-0.22 0.93,-0.44 1.39,-0.67 0.56,-1.94 3.62,-4.44 5.39,-5.33 0.42,-1.5 1,-2.01 2.46,-2.51 1.3,-3.13 5,-4.34 6.31,-7.49 0.59,-0.22 1.18,-0.44 1.77,-0.67 1.2,-3.04 4.96,-4.27 6.23,-7.33 0.56,-0.17 1.13,-0.34 1.69,-0.51 0.54,-1.54 2.57,-2.44 2.36,-4.15 -0.23,-1.86 -9.1,-10.69 -10.91,-12.1399998 -1.06,-0.94 -2.12,-1.87 -3.17,-2.81 -0.9,-0.8 -1.79,-1.59 -2.69,-2.39 -0.04,-0.19 -0.08,-0.39 -0.12,-0.58 0.68,-0.66 1.35,-1.33 2.03,-1.99 z m -8.67,60.4299998 c -1.15,1.93 -3.44,3.48 -5.02,5.11 -5.2,5.36 -10.52,10.6 -15.84,15.84 -2.37,2.35 -4.79,5.98 -7.97,7.18 -0.81,-0.44 -1.61,-0.88 -2.42,-1.32 -1.74,1.21 0.09,2.29 -0.14,4.03 -0.21,1.49 -2.63,3.71 -3.94,4.25 -3.01,-2.9 -6.03,-5.8 -9.04,-8.7 1.18,0.5 2.36,1 3.54,1.5 0.56,-0.92 1.12,-1.83 1.68,-2.75 -1.03,-0.97 -2.37,-2.46 -3.8,-2 -0.11,-3.62 -7.1,-9.65 -9.97,-12.18 -1.31,-1.14 -2.61,-2.28 -3.91,-3.42 -1,0.92 -2,1.83 -3,2.75 -0.75,-0.94 -1.49,-1.88 -2.24,-2.82 0.7,-1.08 1.4,-2.17 2.1,-3.25 1.33,-1.13 2.92,-0.8 4.14,0.27 0.46,-0.45 0.92,-0.9 1.38,-1.35 -0.47,-0.78 -0.95,-1.56 -1.42,-2.33 0.18,-0.4 0.37,-0.8 0.55,-1.19 0.26,0.06 0.53,0.12 0.79,0.19 0.15,0.44 0.31,0.89 0.47,1.33 0.3,0.12 0.6,0.25 0.9,0.37 0.59,0.61 1.17,1.21 1.76,1.81 1.13,1.1 2.25,2.2 3.38,3.3 2.53,3.36 6.09,6.99 9.24,9.65 1.68,1.41 3.58,1.95 4.95,3.81 3.5,-0.8 4.24,-4.68 7.33,-5.39 2.11,-3.29 4.97,-6.23 8.26,-8.22 3.8,-4.19 7.61,-8.38 11.41,-12.58 2.28,2.04 4.55,4.07 6.83,6.11 z M 64.079398,247.39615 c -4.62,4.2 -9.54,11.27 -14.66,14.48 -1.41,0.89 -2.71,-0.37 -4.01,0.34 -2.5,1.37 -3.96,4.36 -6.65,5.71 -4.78,2.41 -10.51,3.43 -15.03,6.3 -2.27,1.43 -3.96,3.99 -6.08,5.67 -0.7,-0.24 -1.23,-0.41 -1.92,-0.02 -4.26,2.41 -5.5,5.94 -11.0600004,7.35 -1.58,0.4 -3,1.57 -4.34999998,0.07 -1.42000002,-6.12 5.29999998,-11.23 8.32999998,-15.49 0.03,-0.6 0.07,-1.2 0.1,-1.8 0.3,0.09 0.6,0.19 0.9,0.29 0.16,0.18 0.33,0.35 0.4900004,0.53 0.5,0.5 1.01,1.01 1.51,1.51 1.68,-0.24 3.35,-2.32 4.28,-3.7 -0.54,-0.6 -1.08,-1.2 -1.62,-1.8 -0.12,-0.18 -0.23,-0.35 -0.35,-0.53 -0.32,-0.02 -0.65,-0.03 -0.98,-0.05 -0.07,-0.15 -0.15,-0.3 -0.22,-0.45 0.34,-0.37 0.69,-0.73 1.03,-1.1 0.29,0.05 0.57,0.09 0.86,0.13 0.17,0.12 0.34,0.25 0.52,0.37 0.6,0.64 1.2,1.27 1.8,1.91 1.34,1.3 2.68,2.61 4.01,3.92 0.56,-0.2 1.11,-0.4 1.67,-0.6 1.59,2.1 5.7,-2.22 7.56,-2.8 1.12,-1.33 2.24,-2.67 3.36,-4 -0.71,-1 -1.42,-2 -2.13,-3 1.85,-1.05 3.69,-2.1 5.54,-3.16 -0.33,0.72 -0.66,1.44 -1,2.16 1.09,1.13 2.06,1.65 3.66,1.33 0.69,-1 1.39,-2 2.08,-3 -3.61,-3.76 -7.22,-7.53 -10.83,-11.29 -1.08,-0.92 -2.16,-1.84 -3.24,-2.76 -1.8,2.09 -3.6,4.18 -5.39,6.26 -0.15,-0.07 -0.3,-0.14 -0.44,-0.21 -0.11,-0.22 -0.23,-0.44 -0.34,-0.66 -0.02,-0.61 -0.04,-1.22 -0.06,-1.83 1.54,-1.62 3.09,-3.23 4.63,-4.84 0.03,-1.17 0.07,-2.34 0.1,-3.5 0.28,0 0.56,0.01 0.83,0.01 0.72,0.89 1.44,1.78 2.15,2.66 0.79,0.82 1.57,1.65 2.35,2.47 4.17,3.81 8.34,7.61 12.5,11.42 2.6,-1.53 5.53,-6.22 7.67,-6.64 0.33,-0.77 0.67,-1.53 1,-2.29 2.24,-0.74 3.44,-2.27 4.85,-4.13 -0.07,-1.5 -0.73,-1.7 -2.06,-1.67 -0.67,-0.94 -1.11,-1.14 -0.66,-2.33 -2.84,-2.84 -5.69,-5.69 -8.53,-8.53 -0.79,-0.85 -1.58,-1.7 -2.37,-2.55 -0.96,-0.86 -1.91,-1.72 -2.87,-2.59 -0.05,-0.28 -0.09,-0.57 -0.14,-0.85 0,-0.07 0,-0.14 0,-0.22 0.47,-0.08 0.94,-0.17 1.41,-0.26 5.21,3.5 11.5,11.4 16.16,16.04 1.88,1.88 5.59,4.33 6.21,6.92 -0.19,0.27 -0.38,0.54 -0.57,0.8 z"
+       fill="#a90517"
+       fill-rule="evenodd"
+       stroke="#a90517"
+       stroke-width="0.25"
+       stroke-linejoin="round"
+       id="path8"
+       style="fill:#1a1a1a;stroke:#000000;stroke-opacity:1" />
+    <path
+       d="m 268.5394,1.7461492 c 1.31,1.35 2.62,2.7 3.93,4.05 -0.16,0.18 -0.33,0.37 -0.49,0.56 -0.73,0.16 -1.47,0.31 -2.2,0.47 -1.22,-1.08 -2.43,-2.16 -3.65,-3.24 0.62,-0.48 1.24,-0.97 1.85,-1.45 0.19,-0.13 0.38,-0.26 0.56,-0.39 z m -4.61,4.28 c 1.05,0.94 2.11,1.87 3.17,2.81 -9.93,10.3799998 -19.87,20.7599998 -29.81,31.1299998 3.65,3.32 6.88,6.63 10.44,10.09 1.06,1.03 2.79,3.37 4.15,3.34 0.75,1.08 1.51,2.16 2.27,3.24 -0.39,0.59 -0.78,1.17 -1.17,1.76 -1.68,-0.8 -5.09,-4.3 -5,-5.99 -3.23,-1.03 -7.73,-5.84 -8.33,-9.1 -0.44,0.19 -0.89,0.39 -1.33,0.59 -1.23,-1.28 -2.45,-2.56 -3.67,-3.84 -9.4,9.35 -18.79,18.7 -28.19,28.06 -1.13,-1.1 -2.25,-2.2 -3.38,-3.3 -0.17,-0.39 -0.34,-0.79 -0.52,-1.18 9.36,-9.17 18.73,-18.33 28.09,-27.5 -0.56,-0.56 -1.11,-1.12 -1.67,-1.68 1.13,-0.63 1.29,-0.02 1.91,0.51 -0.07,-1.51 -0.85,-1.56 -2.26,-1.33 -0.27,-0.26 -0.54,-0.53 -0.81,-0.79 0.94,-0.02 1.89,-0.04 2.83,-0.07 0.17,-0.07 0.33,-0.15 0.5,-0.22 0.39,0.83 1.25,0.66 -0.09,1.08 0.86,0.61 1.73,1.22 2.59,1.82 10.09,-9.81 20.18,-19.62 30.28,-29.4299998 z m -69.42,59.6899998 c -0.7,1.08 -1.4,2.17 -2.1,3.25 0.75,0.94 1.49,1.88 2.24,2.82 1,-0.92 2,-1.83 3,-2.75 1.3,1.14 2.6,2.28 3.91,3.42 -1.06,1.26 -2.11,2.52 -3.16,3.78 -1.38,-1.25 -2.77,-2.51 -4.16,-3.76 -0.92,-1.01 -1.85,-2.02 -2.78,-3.03 -0.06,-0.27 -0.13,-0.54 -0.19,-0.81 1.08,-0.97 2.16,-1.95 3.24,-2.92 z M 43.879398,227.55615 c 0.79,0.85 1.58,1.7 2.37,2.55 -0.25,1.33 -2.02,2.61 -3.03,3.6 -2.22,2.18 -9.08,10.44 -11.74,10.57 -0.78,-0.82 -1.56,-1.65 -2.35,-2.47 1.04,-3.23 8.24,-8.26 10.76,-11.09 1.08,-1.21 2.39,-3.17 3.99,-3.16 z m -12.99,19.12 c -0.9,2.67 -4.03,3.9 -5.56,6.14 -3.09,4.57 -4.85,10.02 -8.36,14.3 -0.6,-0.64 -1.2,-1.27 -1.8,-1.91 2.36,-5.01 4.72,-10.02 7.09,-15.03 1.79,-2.08 3.59,-4.17 5.39,-6.26 1.08,0.92 2.16,1.84 3.24,2.76 z m -16.58,20.16 c 0.54,0.6 1.08,1.2 1.62,1.8 -0.93,1.38 -2.6,3.46 -4.28,3.7 -0.5,-0.5 -1.01,-1.01 -1.51,-1.51 1.39,-1.33 2.78,-2.66 4.17,-3.99 z"
+       fill="#ef3f26"
+       fill-rule="evenodd"
+       stroke="#ef3f26"
+       stroke-width="0.25"
+       stroke-linejoin="round"
+       id="path10"
+       style="fill:#b3b3b3;stroke:#000000;stroke-opacity:1" />
+  </g>
+</svg>
+
+  <g id="lensG" transform="translate(636 12)" style="display:none" pointer-events="none"></g>
+</svg>
+      </div>
+      <div class="stage-foot"><span><b>Порада:</b> дотримуйтесь порядку кроків праворуч.</span></div>
+    </section>
+    <aside class="panel">
+      <section class="card pad">
+        <div class="card-head"><h2>Хід роботи</h2><span class="precision">Lab №7</span></div>
+        <ol class="steps" id="steps">
+          <li data-step="1" class="active"><span class="n">1</span><div><b>Діаметр отвору</b><span class="s">Виміряйте штангенциркулем внутрішній діаметр вихідного отвору шприца.</span></div></li>
+          <li data-step="2"><span class="n">2</span><div><b>Викапування</b><span class="s">Наберіть 2 мл води і, повільно натискаючи на поршень, порахуйте краплі. Повторіть дослід чотири рази.</span></div></li>
+          <li data-step="3"><span class="n">3</span><div><b>Обробка результатів</b><span class="s">Знайдіть середню кількість крапель Nсер і поверхневий натяг σсер = ρVg/(πdNсер).</span></div></li>
+          <li data-step="4"><span class="n">4</span><div><b>Похибка</b><span class="s">Порівняйте σсер із табличним значенням для води та оцініть відносну похибку.</span></div></li>
+          <li data-step="5"><span class="n">5</span><div><b>Висновок</b><span class="s">Зазначте виміряну величину, результат і причини похибки.</span></div></li>
+        </ol>
+      </section>
+      <section class="card pad wide-card">
+        <div class="card-head"><h2>Вимірювання</h2><span class="precision" id="stepTag">крок 1 з 5</span></div>
+        <label class="task-label" id="taskLabel">Діаметр отвору шприца d</label>
+        <div class="answer-row">
+          <div class="answer-box locked" id="mainBox">
+            <input id="mainInput" type="text" inputmode="decimal" autocomplete="off" placeholder="—" disabled>
+            <span class="unit" id="mainUnit">мм</span>
+          </div>
+          <button class="btn" id="mainBtn" type="button" disabled>ОК</button>
+        </div>
+        <p class="task-hint" id="taskHint">За лупою штангенциркуля виміряйте діаметр отвору в міліметрах.</p>
+        <div class="feedback" id="feedback" aria-live="polite">Почніть із вимірювання діаметра отвору шприца.</div>
+      </section>
+      <section class="card pad wide-card">
+        <div class="card-head"><h2>Керування</h2><span class="precision">шприц і поршень</span></div>
+        <div id="fillRow" style="display:none">
+          <button class="btn wide" id="fillBtn" type="button">Набрати 2 мл води</button>
+        </div>
+        <div id="dropRow" style="display:none">
+          <button class="btn wide" id="dropBtn" type="button">Викапати воду крапля за краплею</button>
+          <p class="task-hint">Шприц також можна клацнути прямо на схемі — він підсвічений.</p>
+        </div>
+        <p class="task-hint">Крапля відривається, коли сила тяжіння mg зрівнюється із силою поверхневого натягу σπd уздовж кола шийки краплі.</p>
+      </section>
+      <section class="card pad wide-card">
+        <div class="card-head"><h2>Результати вимірювань</h2><span class="precision">σсер = ρVg/(πdNсер)</span></div>
+        <table class="tbl">
+          <tr><th>№</th><th>d, мм</th><th>V, мл</th><th>N</th><th>σ, ×10⁻³ Н/м</th></tr>
+          <tr><td>1</td><td id="d_1">—</td><td>2,0</td><td id="n_1">—</td><td id="s_1">—</td></tr>
+          <tr><td>2</td><td id="d_2">—</td><td>2,0</td><td id="n_2">—</td><td id="s_2">—</td></tr>
+          <tr><td>3</td><td id="d_3">—</td><td>2,0</td><td id="n_3">—</td><td id="s_3">—</td></tr>
+          <tr><td>4</td><td id="d_4">—</td><td>2,0</td><td id="n_4">—</td><td id="s_4">—</td></tr>
+        </table>
+        <p class="task-hint" id="paramsLine"></p>
+      </section>
+      <section class="card pad wide-card result hidden" id="resultCard">
+        <h3>Висновок</h3>
+        <p id="resultText"></p>
+        <button class="btn primary wide" id="newRunBtn" type="button">Новий дослід</button>
+      </section>
+      <p class="footer-note">Теоретичні відомості: m₀g = σl, де l = πd — довжина кола шийки краплі; маса однієї краплі m₀ = ρV/Nсер. Табличне значення поверхневого натягу води за кімнатної температури — 73 ×10⁻³ Н/м.</p>
+    </aside>
+  </main>
+</div>
+<script>
+(() => {
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const fmtTrim = (n, d = 2) => {
+    let s = Number(n).toFixed(d);
+    if (s.includes(".")) s = s.replace(/0+$/, "").replace(/\.$/, "").replace("-0", "0");
+    return s.replace(".", ",");
+  };
+  function parseNum(raw) {
+    const s = String(raw).trim().replace(/\s+/g, "").replace(",", ".");
+    if (!s) return NaN;
+    const v = Number(s);
+    return Number.isFinite(v) ? v : NaN;
+  }
+  function cleanInput(raw) {
+    const c = String(raw).replace(/[^\d.,]/g, "");
+    const i = c.search(/[.,]/g, "");
+    if (i < 0) return c;
+    return c.slice(0, i + 1) + c.slice(i + 1).replace(/[.,]/g, "");
+  }
+  const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+
+  /* ---------- метод відриву крапель: шприц 2 мл, склянка води, штангенциркуль ---------- */
+  const RHO = 1000, V_ML = 2, G = 9.8, N_TURNS = 4;
+  const D_TRUE = pick([1.8, 2.0, 2.2]);              // мм, внутрішній діаметр отвору шприца
+  const SIGMA_TABLE = 73;                            // ×10⁻³ Н/м, вода за кімнатної температури
+  const N_MEAN = RHO * (V_ML * 1e-6) * G / (Math.PI * (D_TRUE / 1000) * SIGMA_TABLE * 1e-3);
+  const N_TRUE = [0, 1, 2, 3].map(() => Math.max(5, Math.round(N_MEAN + pick([-2, -1, 0, 1, 2]))));
+  const TIP_Y = 330, WATER_BOT = 306, BARREL_H = 118;
+
+  const S = {
+    phase: "prepTooth", busy: false, trial: 1,
+    syrDx: -280, syrDy: -80, tooth: { x: 298, y: 310 }, pen: { x: 498, y: 372 }, marked: false,
+    waterFrac: 0, dropCount: 0,
+    vals: { d: null, N: {}, Nser: null, sigma: null, err: null }
+  };
+  let lastKey = "";
+
+  function tween(dur, fn) {
+    return new Promise(resolve => {
+      const start = performance.now();
+      const timer = setInterval(() => {
+        const p = clamp((performance.now() - start) / dur, 0, 1);
+        fn(p);
+        if (p >= 1) { clearInterval(timer); resolve(true); }
+      }, 16);
+    });
+  }
+  function setFeedback(kind, text) {
+    const el = $("feedback");
+    el.className = "feedback" + (kind ? " " + kind : "");
+    el.textContent = text;
+  }
+  function wrong(text) { setFeedback("error", text); }
+  function focusInput() {
+    const inp = $("mainInput");
+    if (!inp || inp.disabled) return;
+    try { inp.focus({ preventScroll: false }); if (inp.select) inp.select(); }
+    catch (e) { try { inp.focus(); } catch (_) {} }
+  }
+
+  /* ---------- сцена ---------- */
+  function renderSyringe() {
+    const h = BARREL_H * clamp(S.waterFrac, 0, 1);
+    const sealY = WATER_BOT - h;
+    const bw = $("barrelWater");
+    if (bw) { bw.setAttribute("y", sealY.toFixed(1)); bw.setAttribute("height", Math.max(0, h).toFixed(1)); }
+    const pg = $("plungerSvg");
+    if (pg) pg.setAttribute("y", (sealY + 2 - 190).toFixed(1));
+    const cnt = $("dropCounter");
+    if (cnt) cnt.textContent = String(S.dropCount);
+  }
+  function renderScene() {
+    renderSyringe();
+    const sg = $("syringeG");
+    if (sg) sg.setAttribute("transform", `translate(${S.syrDx.toFixed(1)} ${S.syrDy.toFixed(1)})`);
+    const tg = $("toothG");
+    if (tg) tg.setAttribute("transform", `translate(${S.tooth.x.toFixed(1)} ${S.tooth.y.toFixed(1)})`);
+    const tm = $("toothMark");
+    if (tm) tm.style.opacity = S.marked ? "1" : "0";
+    const pg = $("penSvg");
+    if (pg) { pg.setAttribute("x", S.pen.x.toFixed(1)); pg.setAttribute("y", S.pen.y.toFixed(1)); }
+  }
+
+  /* ---------- лупа штангенциркуля ---------- */
+  function caliperLensHTML(dMm) {
+    const val = dMm.toFixed(2).replace(".", ",");
+    return `<rect width="316" height="238" rx="14" fill="#eef8fc" stroke="#5fd7f5" stroke-width="2.5"/>`
+      + `<text x="158" y="22" text-anchor="middle" font-family="Inter,sans-serif" font-size="13" font-weight="700" fill="#2b5060">Діаметр зубочистки d, мм</text>`
+      + `<svg x="8" y="30" width="300" height="169" viewBox="0 0 254.87086 143.71106">
+  
+  <defs
+     id="defs32">
+    <linearGradient
+       id="steel"
+       x1="0"
+       y1="0"
+       x2="0"
+       y2="1">
+      <stop
+         offset="0"
+         stop-color="#f8fafc"
+         id="stop2" />
+      <stop
+         offset=".45"
+         stop-color="#cbd2d9"
+         id="stop4" />
+      <stop
+         offset="1"
+         stop-color="#8e98a3"
+         id="stop6" />
+    </linearGradient>
+    <linearGradient
+       id="steelDark"
+       x1="0"
+       y1="0"
+       x2="0"
+       y2="1">
+      <stop
+         offset="0"
+         stop-color="#e9edf1"
+         id="stop9" />
+      <stop
+         offset="1"
+         stop-color="#7c8792"
+         id="stop11" />
+    </linearGradient>
+    <linearGradient
+       id="case"
+       x1="259.45065"
+       y1="156.28406"
+       x2="259.45065"
+       y2="441.12436"
+       gradientTransform="matrix(1.2603553,0,0,0.79342704,-45.051877,-2.8379618)"
+       gradientUnits="userSpaceOnUse">
+      <stop
+         offset="0"
+         stop-color="#454b53"
+         id="stop14" />
+      <stop
+         offset=".55"
+         stop-color="#20252b"
+         id="stop16" />
+      <stop
+         offset="1"
+         stop-color="#11161b"
+         id="stop18" />
+    </linearGradient>
+    <linearGradient
+       id="screen"
+       x1="227.36208"
+       y1="267.36209"
+       x2="227.36208"
+       y2="432.26205"
+       gradientTransform="matrix(1.6009706,0,0,0.6246211,-45.051877,-2.8379618)"
+       gradientUnits="userSpaceOnUse">
+      <stop
+         offset="0"
+         stop-color="#e5f0df"
+         id="stop21" />
+      <stop
+         offset="1"
+         stop-color="#b8c9b4"
+         id="stop23" />
+    </linearGradient>
+    <pattern
+       id="fineTicks"
+       width="8"
+       height="34"
+       patternUnits="userSpaceOnUse">
+      <path
+         d="M0 0V17"
+         stroke="#20262c"
+         stroke-width="1.5"
+         id="path26" />
+    </pattern>
+    <filter
+       id="shadow"
+       x="-0.011214953"
+       y="-0.46153846"
+       width="1.0224299"
+       height="1.9230769">
+      <feGaussianBlur
+         stdDeviation="5"
+         id="feGaussianBlur29" />
+    </filter>
+    <linearGradient
+       id="steel-3"
+       x1="444.25919"
+       y1="175.73357"
+       x2="444.25919"
+       y2="313.74078"
+       gradientTransform="matrix(-0.44716244,0,0,1.2500716,374.13034,51.799429)"
+       gradientUnits="userSpaceOnUse">
+      <stop
+         offset="0"
+         stop-color="#f8fafc"
+         id="stop2-6" />
+      <stop
+         offset=".45"
+         stop-color="#cbd2d9"
+         id="stop4-7" />
+      <stop
+         offset="1"
+         stop-color="#8e98a3"
+         id="stop6-5" />
+    </linearGradient>
+    <linearGradient
+       inkscape:collect="always"
+       xlink:href="#steel"
+       id="linearGradient2816"
+       x1="27.723829"
+       y1="595.742"
+       x2="27.723829"
+       y2="899.32562"
+       gradientTransform="matrix(2.1202838,0,0,0.30829612,33.004279,-4.6334203)"
+       gradientUnits="userSpaceOnUse" />
+    <linearGradient
+       inkscape:collect="always"
+       xlink:href="#steelDark"
+       id="linearGradient2818"
+       x1="355.83398"
+       y1="157.19762"
+       x2="355.83398"
+       y2="237.30379"
+       gradientTransform="matrix(0.86135677,0,0,1.1609591,-45.051877,-2.8379618)"
+       gradientUnits="userSpaceOnUse" />
+    <linearGradient
+       inkscape:collect="always"
+       xlink:href="#steel"
+       id="linearGradient2820"
+       x1="444.25919"
+       y1="175.73357"
+       x2="444.25919"
+       y2="313.74078"
+       gradientTransform="matrix(0.44716244,0,0,1.2500716,-13.2166,51.825274)"
+       gradientUnits="userSpaceOnUse" />
+    <linearGradient
+       inkscape:collect="always"
+       xlink:href="#steel"
+       id="linearGradient5016"
+       gradientUnits="userSpaceOnUse"
+       gradientTransform="matrix(-0.29161499,0,0,-0.71389731,316.01008,304.67797)"
+       x1="444.25919"
+       y1="175.73357"
+       x2="444.25919"
+       y2="313.74078" />
+    <linearGradient
+       inkscape:collect="always"
+       xlink:href="#steel"
+       id="linearGradient6609"
+       gradientUnits="userSpaceOnUse"
+       gradientTransform="matrix(0.29161499,0,0,-0.71389731,43.206158,305.11294)"
+       x1="444.25919"
+       y1="175.73357"
+       x2="444.25919"
+       y2="313.74078" />
+  </defs>
+  <!-- soft ground shadow -->
+  <!-- fixed jaw and beam -->
+  <!-- fixed upper and lower jaws -->
+  <!-- moving jaw carriage -->
+  <!-- beam scale -->
+  <!-- end stop -->
+  <!-- digital display housing -->
+  <!-- controls -->
+  <!-- thumb wheel -->
+  <!-- thumb roller and lock wheel -->
+  <!-- fine details -->
+  <g
+     id="g2814"
+     transform="matrix(0.395647,0,0,0.395647,-36.210009,-31.930865)">
+    <g
+       id="g6641">
+      <path
+         d="M 92.760962,180.5411 H 734.49576 v 90.5745 H 92.760962 Z"
+         fill="url(#steel)"
+         stroke="#424b54"
+         stroke-width="2.42551"
+         id="path36"
+         style="fill:url(#linearGradient2816)" />
+      <path
+         d="M 92.81908,266.22938 H 731.69907"
+         stroke="#66717c"
+         stroke-width="1.60828"
+         id="path40" />
+      <path
+         d="m 104,291 41,140"
+         fill="none"
+         stroke="#ffffff"
+         stroke-width="3"
+         opacity="0.55"
+         id="path50" />
+      <path
+         d="m 262.94812,181.16204 h 66 v 90 h -66 z"
+         fill="url(#steelDark)"
+         stroke="#414a53"
+         stroke-width="3"
+         id="path52"
+         style="fill:url(#linearGradient2818)" />
+      <path
+         d="m 200.34731,272.71405 h 45.7637 v 36.27737 l -28.42896,116.08752 -31.20253,17.7356 V 272.71405 Z"
+         fill="url(#steel)"
+         stroke="#414a53"
+         stroke-width="2.24296"
+         stroke-linejoin="round"
+         id="path56"
+         style="fill:url(#linearGradient2820)" />
+      <path
+         d="m 176.73532,178.53167 -55.46073,1.85355 5.0898,-22.39269 39.06616,-66.474187 20.34859,-10.128535 v 97.141862 z"
+         fill="url(#steel)"
+         stroke="#414a53"
+         stroke-width="1.36882"
+         stroke-linejoin="round"
+         id="path56-5-2"
+         style="fill:url(#linearGradient5016)"
+         sodipodi:nodetypes="ccccccc" />
+      <path
+         d="m 182.48092,178.96664 55.46073,1.85355 -5.0898,-22.39269 -39.06616,-66.474193 -20.34859,-10.12854 v 97.141873 z"
+         fill="url(#steel)"
+         stroke="#414a53"
+         stroke-width="1.36882"
+         stroke-linejoin="round"
+         id="path56-5-2-3"
+         style="fill:url(#linearGradient6609)"
+         sodipodi:nodetypes="ccccccc" />
+      <path
+         d="m 160.56646,272.68821 h -45.7637 v 36.27736 l 28.42897,116.08754 31.20251,17.73559 V 272.68821 Z"
+         fill="url(#steel)"
+         stroke="#414a53"
+         stroke-width="2.24296"
+         stroke-linejoin="round"
+         id="path56-3"
+         style="fill:url(#steel-3)" />
+      <g
+         stroke="#20262c"
+         stroke-width="2"
+         id="g68"
+         transform="translate(-281.479,39.310697)">
+        <path
+           d="m 374,190 v 35 m 80,-35 v 35 m 80,-35 v 35 m 80,-35 v 35 m 80,-35 v 35 m 80,-35 v 35 m 80,-35 v 35 m 80,-35 v 35 m 80,-35 v 35"
+           id="path66" />
+      </g>
+      <rect
+         x="291.94812"
+         y="132.16203"
+         width="355"
+         height="222"
+         rx="25"
+         fill="#080b0e"
+         opacity="0.22"
+         id="rect98" />
+      <rect
+         x="283.94812"
+         y="123.16204"
+         width="355"
+         height="222"
+         rx="25"
+         fill="url(#case)"
+         stroke="#11161b"
+         stroke-width="4"
+         id="rect100"
+         style="fill:url(#case)" />
+      <rect
+         x="295.94812"
+         y="135.16203"
+         width="331"
+         height="198"
+         rx="18"
+         fill="none"
+         stroke="#626a73"
+         stroke-width="2"
+         id="rect102" />
+      <rect
+         x="330.21967"
+         y="152.81064"
+         width="280"
+         height="119"
+         rx="10"
+         fill="#11181c"
+         stroke="#0b0e11"
+         stroke-width="4"
+         id="rect104" />
+      <rect
+         x="319.94812"
+         y="165.16203"
+         width="262"
+         height="101"
+         rx="6"
+         fill="url(#screen)"
+         stroke="#87958a"
+         stroke-width="2"
+         id="rect106"
+         style="fill:url(#screen)" />
+      <text
+         x="544.94812"
+         y="246.16203"
+         fill="#243027"
+         font-family="Arial, sans-serif"
+         font-size="19px"
+         id="text110">mm</text>
+      <g
+         font-family="Arial, sans-serif"
+         font-weight="bold"
+         font-size="15px"
+         fill="#f1f3f5"
+         id="g120"
+         transform="translate(-45.051877,-2.8379618)">
+        <text
+           x="363"
+           y="306"
+           id="text112">OFF</text>
+        <text
+           x="465"
+           y="306"
+           id="text114">ON</text>
+        <text
+           x="554"
+           y="306"
+           id="text116">ZERO</text>
+        <text
+           x="357"
+           y="151"
+           font-size="14px"
+           id="text118">mm / inch</text>
+      </g>
+      <rect
+         x="359.94812"
+         y="284.16205"
+         width="39"
+         height="23"
+         rx="8"
+         fill="#c93636"
+         stroke="#101418"
+         stroke-width="3"
+         id="rect122" />
+      <rect
+         x="460.94812"
+         y="284.16205"
+         width="39"
+         height="23"
+         rx="8"
+         fill="#d4aa28"
+         stroke="#101418"
+         stroke-width="3"
+         id="rect124" />
+      <rect
+         x="525.94812"
+         y="136.16203"
+         width="35"
+         height="15"
+         rx="6"
+         fill="#1976c9"
+         stroke="#11161b"
+         stroke-width="3"
+         id="rect126" />
+      <path
+         d="m 464.94812,127.16204 v 9"
+         stroke="#343c44"
+         stroke-width="5"
+         id="path134" />
+      <circle
+         cx="304.94812"
+         cy="144.16203"
+         r="3"
+         fill="#929ba4"
+         id="circle152" />
+      <circle
+         cx="617.94812"
+         cy="144.16203"
+         r="3"
+         fill="#929ba4"
+         id="circle154" />
+      <circle
+         cx="304.94812"
+         cy="324.16205"
+         r="3"
+         fill="#929ba4"
+         id="circle156" />
+      <circle
+         cx="617.94812"
+         cy="324.16205"
+         r="3"
+         fill="#929ba4"
+         id="circle158" />
+    </g>
+  </g>
+</svg>`
+      + `<circle cx="49" cy="150" r="${clamp(dMm * 1.5, 2.5, 5).toFixed(1)}" fill="#d9a05b" stroke="#8a5a28" stroke-width="2"/>`
+      + `<text x="171" y="93" text-anchor="middle" font-family="Inter,sans-serif" font-size="21" font-weight="700" fill="#1e3327">${val}</text>`
+      + `<text x="158" y="218" text-anchor="middle" font-family="Inter,sans-serif" font-size="11" fill="#2b5060">показання цифрового штангенциркуля</text>`
+      + `<text x="158" y="234" text-anchor="middle" font-family="Inter,sans-serif" font-size="11" fill="#2b5060">ціна поділки: 0,01 мм</text>`;
+  }
+  function renderLens() {
+    const el = $("lensG");
+    if (!el) return;
+    const html = S.phase === "measureD" ? caliperLensHTML(D_TRUE) : null;
+    el.setAttribute("transform", S.phase === "measureD" ? "translate(492 12)" : "translate(636 12)");
+    el.style.display = html ? "" : "none";
+    if (html) el.innerHTML = html;
+  }
+
+  /* ---------- текст кроків ---------- */
+  function taskInfo() {
+    const t = S.trial;
+    switch (S.phase) {
+      case "prepTooth": return { label: "Вставте зубочистку в отвір шприца", hint: "Шприц лежить поза штативом. Клацніть по зубочистці на столі (вона підсвічена) — вона вставиться в нижній отвір шприца.", status: ["ready", "Клацніть зубочистку"] };
+      case "prepPen": return { label: "Позначте зубочистку маркером", hint: "Клацніть по маркеру на столі (він підсвічений): маркер зробить позначку на зубочистці біля нижнього отвору шприца.", status: ["ready", "Клацніть маркер"] };
+      case "prepTooth2": return { label: "Заберіть зубочистку зі шприца", hint: "Клацніть по зубочистці в шприці (вона підсвічена) — вона одразу переміститься між губки штангенциркуля.", status: ["ready", "Клацніть зубочистку"] };
+      case "prepCaliper": return { label: "Виміряйте діаметр зубочистки", hint: "Клацніть по штангенциркулю на столі (він підсвічений): зубочистка стане між його губками, а на дисплеї з’явиться діаметр.", status: ["ready", "Клацніть штангенциркуль"] };
+      case "measureD": return { label: "Діаметр отвору шприца d (зубочистка)", hint: "Зубочистка між губками штангенциркуля: за лупою прочитайте її діаметр на цифровому дисплеї — він дорівнює внутрішньому діаметру отвору шприца. Введіть значення в міліметрах.", status: ["measure", "Виміряйте d"] };
+      case "fill": return { label: `Дослід ${t}: наберіть воду`, hint: "Натисніть кнопку або клацніть по шприцу (він підсвічений): шприц набере 2 мл дистильованої води зі склянки.", status: ["ready", "Наберіть воду"] };
+      case "dispense": return { label: `Дослід ${t}: викапування води`, hint: "Натисніть кнопку або клацніть по шприцу: натискаючи на поршень, вода повільно викапає крапля за краплею. Рахуйте краплі на склянці.", status: ["ready", "Викапайте воду"] };
+      case "countN": return { label: `Дослід ${t}: кількість крапель N`, hint: "Шприц спорожнів. Прочитайте кількість крапель на лічильнику склянки та введіть її.", status: ["measure", "Введіть N"] };
+      case "calcNavg": return { label: "Середня кількість крапель Nсер", hint: "Обчисліть середню кількість крапель за чотирма дослідами: Nсер = (N₁ + N₂ + N₃ + N₄)/4. Введіть результат.", status: ["measure", "Обчисліть Nсер"] };
+      case "calcSigma": return { label: "Поверхневий натяг σсер", hint: "Крапля відривається, коли mg = σπd, а маса краплі m = ρV/Nсер. Обчисліть σсер = ρVg/(πdNсер) (ρ = 1000 кг/м³, V = 2·10⁻⁶ м³, d — у метрах) і введіть у ×10⁻³ Н/м.", status: ["measure", "Обчисліть σсер"] };
+      case "calcErr": return { label: "Відносна похибка ε", hint: "Порівняйте власне σсер із табличним значенням для води (73 ×10⁻³ Н/м): ε = |σсер − 73|/73 · 100 %. Введіть відносну похибку у відсотках.", status: ["measure", "Обчисліть ε"] };
+      default: return { label: "Готово", hint: "Дослід завершено.", status: ["correct", "Готово"] };
+    }
+  }
+  function activeStep() {
+    const ph = S.phase;
+    if (ph === "done" || ph === "calcErr") return 5;
+    if (ph.startsWith("prep") || ph === "measureD" || ph === "fill") return 1;
+    if (ph === "dispense" || ph === "countN") return 2;
+    if (ph === "calcNavg" || ph === "calcSigma") return 3;
+    return 4;
+  }
+  function sigmaOf(N) {
+    if (S.vals.d === null || !N) return null;
+    return RHO * (V_ML * 1e-6) * G / (Math.PI * (S.vals.d / 1000) * N) * 1000;
+  }
+  function renderTable() {
+    const set = (id, txt) => { const el = $(id); if (el) el.textContent = txt; };
+    for (let i = 1; i <= 4; i++) {
+      set("d_" + i, S.vals.d !== null ? fmtTrim(S.vals.d, 1) : "—");
+      set("n_" + i, S.vals.N[i] != null ? String(Math.round(S.vals.N[i])) : "—");
+      const sg = sigmaOf(S.vals.N[i]);
+      set("s_" + i, sg !== null ? fmtTrim(sg, 1) : "—");
+    }
+    const pl = $("paramsLine");
+    if (pl) {
+      const parts = [];
+      if (S.vals.d !== null) parts.push(`d = ${fmtTrim(S.vals.d, 1)} мм`);
+      if (S.vals.Nser !== null) parts.push(`Nсер = ${fmtTrim(S.vals.Nser, 1)}`);
+      pl.textContent = parts.join(" · ");
+    }
+  }
+  function updateUI() {
+    const t = taskInfo();
+    const step = activeStep();
+    document.querySelectorAll("#steps li").forEach(li => {
+      const n = Number(li.dataset.step);
+      li.classList.toggle("active", S.phase !== "done" && n === step);
+      li.classList.toggle("done", n < step || S.phase === "done");
+    });
+    $("stepTag").textContent = `крок ${step} з 5 · дослід ${Math.min(S.trial, 4)} з 4`;
+    $("taskLabel").textContent = t.label;
+    $("taskHint").textContent = t.hint;
+    $("statusChip").className = "status " + (S.busy ? "busy" : t.status[0]);
+    $("statusText").textContent = S.busy ? "Зачекайте…" : t.status[1];
+    const uiKey = S.phase + "|" + S.trial;
+    if (uiKey !== lastKey) {
+      lastKey = uiKey;
+      const inp0 = $("mainInput"); if (inp0) inp0.value = "";
+    }
+    const isMeas = ["measureD", "countN", "calcNavg", "calcSigma", "calcErr"].includes(S.phase);
+    $("mainUnit").textContent = S.phase.startsWith("prep") ? "—" : S.phase === "measureD" ? "мм"
+      : S.phase === "countN" || S.phase === "calcNavg" ? "крапель"
+      : S.phase === "calcSigma" ? "×10⁻³ Н/м" : S.phase === "calcErr" ? "%" : "—";
+    const inp = $("mainInput");
+    inp.disabled = !isMeas || S.busy;
+    $("mainBox").classList.toggle("locked", !(isMeas && !S.busy));
+    $("mainBox").classList.toggle("awaiting", isMeas && !S.busy);
+    $("mainBtn").disabled = S.busy || !isMeas || S.phase === "done";
+    const disp = (id, on) => { const el = $(id); if (el) el.style.display = on ? "" : "none"; };
+    disp("fillRow", S.phase === "fill");
+    disp("dropRow", S.phase === "dispense");
+    const fb = $("fillBtn"); if (fb) fb.disabled = S.busy || S.phase !== "fill";
+    const db = $("dropBtn"); if (db) db.disabled = S.busy || S.phase !== "dispense";
+    const live = (id, on) => { const el = $(id); if (el) el.classList.toggle("live", !S.busy && on); };
+    live("syringeG", S.phase === "fill" || S.phase === "dispense");
+    live("toothG", !S.busy && (S.phase === "prepTooth" || S.phase === "prepTooth2"));
+    live("penSvg", !S.busy && S.phase === "prepPen");
+    live("caliperScene", !S.busy && S.phase === "prepCaliper");
+    renderScene();
+    renderLens();
+    renderTable();
+  }
+
+  /* ---------- набирання та викапування ---------- */
+  async function fillSyringe() {
+    if (S.busy || S.phase !== "fill") return;
+    S.busy = true; updateUI();
+    S.dropCount = 0;
+    if (S.syrDx < 0) {
+      await tween(850, p => { S.syrDx = lerp(-280, 0, p); S.syrDy = lerp(-80, 0, p); renderScene(); });
+      S.syrDx = 0;
+      S.syrDy = 0;
+      renderScene();
+    }
+    await tween(900, p => {
+      S.waterFrac = p;
+      renderScene();
+    });
+    S.waterFrac = 1;
+    renderScene();
+    S.busy = false;
+    S.phase = "dispense";
+    setFeedback("success", "Шприц набрав 2 мл води. Повільно викапайте її в склянку, рахуючи краплі.");
+    updateUI();
+  }
+  async function oneDrop() {
+    const drop = $("dropEl"), neck = $("dropNeck"), splash = $("splashEl");
+    await tween(50, p => {
+      if (drop) {
+        drop.setAttribute("rx", (1 + 4 * p).toFixed(1));
+        drop.setAttribute("ry", (2 + 6 * p).toFixed(1));
+        drop.setAttribute("cy", (TIP_Y + 2 + 6 * p).toFixed(1));
+        drop.style.opacity = "1";
+      }
+      if (neck) { neck.setAttribute("y2", (TIP_Y + 8 * p).toFixed(1)); neck.style.opacity = p > 0.15 ? "1" : "0"; }
+    });
+    await tween(110, p => {
+      if (drop) {
+        drop.setAttribute("cy", (TIP_Y + 8 + (378 - TIP_Y - 8) * p * p).toFixed(1));
+        drop.setAttribute("ry", "8");
+      }
+      if (neck) neck.style.opacity = "0";
+    });
+    if (drop) drop.style.opacity = "0";
+    if (splash) {
+      splash.setAttribute("rx", "5"); splash.setAttribute("ry", "2");
+      splash.style.opacity = "0.85";
+    }
+    await tween(60, p => {
+      if (splash) {
+        splash.setAttribute("rx", (5 + 15 * p).toFixed(1));
+        splash.setAttribute("ry", (2 + 5 * p).toFixed(1));
+        splash.style.opacity = String(0.85 * (1 - p));
+      }
+    });
+  }
+  async function dispense() {
+    if (S.busy || S.phase !== "dispense") return;
+    S.busy = true; updateUI();
+    const target = N_TRUE[S.trial - 1];
+    S.dropCount = 0;
+    renderScene();
+    for (let i = 1; i <= target; i++) {
+      await oneDrop();
+      S.dropCount = i;
+      S.waterFrac = 1 - i / target;
+      renderScene();
+    }
+    S.busy = false;
+    S.phase = "countN";
+    setFeedback("success", "Шприц спорожнів. Прочитайте кількість крапель на склянці та введіть її.");
+    updateUI(); focusInput();
+  }
+
+  /* ---------- перевірка ---------- */
+  function finishAll() {
+    S.phase = "done";
+    const sg = S.vals.sigma, er = S.vals.err;
+    $("resultText").innerHTML =
+      `Поверхневий натяг води: σсер = ${fmtTrim(sg, 1)} ×10⁻³ Н/м (табличне значення 73 ×10⁻³ Н/м; відносна похибка ε = ${fmtTrim(er, 1)} %).<br>` +
+      `<span style="opacity:.85">Висновок: крапля відривається, коли сила тяжіння зрівнюється із силою поверхневого натягу σπd уздовж кола шийки краплі; виміряне значення близьке до табличного для води. Основні причини похибки — неточне вимірювання діаметра отвору, відрив не всієї краплі (частина лишається на кінці трубки) і похибка рахунку крапель.</span>`;
+    $("resultCard").classList.remove("hidden");
+    $("doneCount").textContent = String(Number($("doneCount").textContent || "0") + 1);
+    updateUI();
+  }
+  function checkAnswer() {
+    if (S.busy || S.phase === "done") return;
+    const v = parseNum($("mainInput").value);
+    const measPhases = ["measureD", "countN", "calcNavg", "calcSigma", "calcErr"];
+    if (measPhases.includes(S.phase) && !Number.isFinite(v)) { wrong("Введіть число (можна з комою)."); return; }
+    const tr = S.trial;
+    if (S.phase === "measureD") {
+      if (Math.abs(v - D_TRUE) > 0.15) { wrong("Неправильно. Прочитайте ще раз діаметр отвору за лупою штангенциркуля."); return; }
+      S.vals.d = v;
+      S.phase = "fill";
+      setFeedback("success", `d = ${fmtTrim(v, 1)} мм — записано. Наберіть у шприц 2 мл води.`);
+      updateUI(); return;
+    }
+    if (S.phase === "countN") {
+      if (Math.abs(v - N_TRUE[tr - 1]) > 2) { wrong("Неправильно. Прочитайте ще раз кількість крапель на лічильнику склянки."); return; }
+      S.vals.N[tr] = v;
+      if (tr < 4) {
+        S.trial = tr + 1;
+        S.phase = "fill";
+        setFeedback("success", `N = ${fmtTrim(v, 0)} крапель — записано. Повторіть дослід ${S.trial}: наберіть воду ще раз.`);
+      } else {
+        S.phase = "calcNavg";
+        setFeedback("success", `N = ${fmtTrim(v, 0)} крапель — записано. Чотири досліди виконано; обчисліть середню кількість крапель.`);
+      }
+      updateUI(); focusInput(); return;
+    }
+    if (S.phase === "calcNavg") {
+      const cons = (S.vals.N[1] + S.vals.N[2] + S.vals.N[3] + S.vals.N[4]) / 4;
+      if (Math.abs(v - cons) > 1.5 && Math.abs(v - N_MEAN) > 2) { wrong("Неправильно. Усередніть власні кількості крапель за чотирма дослідами."); return; }
+      S.vals.Nser = v;
+      S.phase = "calcSigma";
+      setFeedback("success", `Nсер = ${fmtTrim(v, 1)} крапель — записано. Обчисліть поверхневий натяг.`);
+      updateUI(); focusInput(); return;
+    }
+    if (S.phase === "calcSigma") {
+      const cons = RHO * (V_ML * 1e-6) * G / (Math.PI * (S.vals.d / 1000) * S.vals.Nser) * 1000;
+      if (Math.abs(v - cons) > 3 && Math.abs(v - SIGMA_TABLE) > 5) {
+        wrong("Неправильно. σсер = ρVg/(πd·Nсер): діаметр візьміть у метрах, результат — у ×10⁻³ Н/м.");
+        return;
+      }
+      S.vals.sigma = v;
+      S.phase = "calcErr";
+      setFeedback("success", `σсер = ${fmtTrim(v, 1)} ×10⁻³ Н/м — записано. Порівняйте з табличним значенням.`);
+      updateUI(); focusInput(); return;
+    }
+    if (S.phase === "calcErr") {
+      const cons = Math.abs(S.vals.sigma - SIGMA_TABLE) / SIGMA_TABLE * 100;
+      if (Math.abs(v - cons) > 2 && Math.abs(v - cons) > cons * 0.5 + 1) { wrong("Неправильно. ε = |σсер − 73|/73 · 100 % за власним значенням σсер."); return; }
+      S.vals.err = v;
+      setFeedback("success", "Саме так. Результат — у висновку.");
+      finishAll(); return;
+    }
+  }
+
+  /* ---------- підготовка: зубочистка, маркер, штангенциркуль ---------- */
+    async function animateXY(get, set, to, dur) {
+      const from = get();
+      await tween(dur, p => set({ x: lerp(from.x, to.x, p), y: lerp(from.y, to.y, p) }));
+      set(to);
+      renderScene();
+    }
+    async function prepToothClick() {
+      if (S.busy) return;
+      if (S.phase === "prepTooth") {
+        S.busy = true; updateUI();
+        await animateXY(() => S.tooth, v => { S.tooth = v; }, { x: 148, y: 170 }, 750);
+        S.busy = false;
+        S.phase = "prepPen";
+        setFeedback("success", "Зубочистка вставлена в отвір шприца. Тепер клацніть маркер на столі.");
+        updateUI();
+      } else if (S.phase === "prepTooth2") {
+        S.busy = true; updateUI();
+        await animateXY(() => S.tooth, v => { S.tooth = v; }, { x: 58, y: 317 }, 850);
+        S.busy = false;
+        S.phase = "measureD";
+        setFeedback("success", "Зубочистка між губками штангенциркуля. Прочитайте її діаметр на цифровому дисплеї лупи.");
+        updateUI(); focusInput();
+      }
+    }
+    async function prepPenClick() {
+      if (S.busy || S.phase !== "prepPen") return;
+      S.busy = true; updateUI();
+      await animateXY(() => S.pen, v => { S.pen = v; }, { x: 148, y: 142 }, 650);
+      S.marked = true;
+      renderScene();
+      await waitMs(300);
+      await animateXY(() => S.pen, v => { S.pen = v; }, { x: 498, y: 372 }, 650);
+      S.busy = false;
+      S.phase = "prepTooth2";
+      setFeedback("success", "Позначку зроблено біля нижнього отвору шприца. Клацніть зубочистку, щоб забрати її.");
+      updateUI();
+    }
+    async function prepCaliperClick() {
+      if (S.busy || S.phase !== "prepCaliper") return;
+      S.busy = true; updateUI();
+      await animateXY(() => S.tooth, v => { S.tooth = v; }, { x: 58, y: 317 }, 800);
+      S.busy = false;
+      S.phase = "measureD";
+      setFeedback("success", "Зубочистка між губками штангенциркуля. Прочитайте її діаметр на цифровому дисплеї лупи.");
+      updateUI(); focusInput();
+    }
+    const waitMs = ms => new Promise(r => setTimeout(r, ms));
+    const tgEl = $("toothG");
+    if (tgEl) tgEl.addEventListener("pointerdown", e => { e.preventDefault(); prepToothClick(); });
+    const penEl = $("penSvg");
+    if (penEl) penEl.addEventListener("pointerdown", e => { e.preventDefault(); prepPenClick(); });
+    const calEl = $("caliperScene");
+    if (calEl) calEl.addEventListener("pointerdown", e => { e.preventDefault(); prepCaliperClick(); });
+
+    /* ---------- події ---------- */
+  const fb = $("fillBtn");
+  if (fb) fb.addEventListener("click", fillSyringe);
+  const db = $("dropBtn");
+  if (db) db.addEventListener("click", dispense);
+  const pg = $("pistonG");
+  if (pg) pg.addEventListener("pointerdown", e => {
+    if (S.busy) return;
+    if (S.phase === "fill") { e.preventDefault(); fillSyringe(); }
+    else if (S.phase === "dispense") { e.preventDefault(); dispense(); }
+  });
+  const sgEl = $("syringeG");
+  if (sgEl) sgEl.addEventListener("pointerdown", e => {
+    if (S.busy) return;
+    if (S.phase === "fill") { e.preventDefault(); fillSyringe(); }
+    else if (S.phase === "dispense") { e.preventDefault(); dispense(); }
+  });
+  $("mainBtn").addEventListener("click", checkAnswer);
+  $("mainInput").addEventListener("input", e => { e.target.value = cleanInput(e.target.value); });
+  $("mainInput").addEventListener("keydown", e => { if (e.key === "Enter" && !$("mainBtn").disabled) checkAnswer(); });
+  $("resetBtn").addEventListener("click", () => location.reload());
+  const nr = $("newRunBtn");
+  if (nr) nr.addEventListener("click", () => location.reload());
+  renderScene();
+  updateUI();
+})();
+
+</script>
+</body>
+</html>

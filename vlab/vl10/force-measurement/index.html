@@ -172,18 +172,20 @@
   #convLensG{cursor:grab}
   #convLensG.live{filter:drop-shadow(0 0 6px rgba(95,215,245,.8)) drop-shadow(0 0 14px rgba(95,215,245,.5));animation:instGlowPulse 1.2s ease-in-out infinite}
   @media (prefers-reduced-motion:reduce){#convLensG.live{animation:none}}
-  #bodyG.live{filter:drop-shadow(0 0 6px rgba(95,215,245,.85)) drop-shadow(0 0 14px rgba(95,215,245,.5));animation:instGlowPulse 1.2s ease-in-out infinite}
-  @media (prefers-reduced-motion:reduce){#bodyG.live{animation:none}}
-  #bodyG{cursor:grab;touch-action:none}
+  #ballG.live{filter:drop-shadow(0 0 6px rgba(95,215,245,.85)) drop-shadow(0 0 14px rgba(95,215,245,.5));animation:instGlowPulse 1.2s ease-in-out infinite}
+  @media (prefers-reduced-motion:reduce){#ballG.live{animation:none}}
+  #dynoLG,#dynoRG,#dynoLHandle,#dynoRHandle{cursor:grab;touch-action:none}
+  #dynoLG.live,#dynoRG.live{filter:drop-shadow(0 0 6px rgba(95,215,245,.85)) drop-shadow(0 0 14px rgba(95,215,245,.5));animation:instGlowPulse 1.2s ease-in-out infinite}
+  @media (prefers-reduced-motion:reduce){#dynoLG.live,#dynoRG.live{animation:none}}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header class="top">
     <div>
-      <div class="eyebrow">Кінематика · 10 клас</div>
+      <div class="eyebrow">Динаміка · 10 клас</div>
       <h1><em>Вимірювання</em> сил</h1>
-      <p class="sub">Виміряйте динамометром вагу тіла, перевірте додавання сил уздовж однієї прямої та правило паралелограма для сил під кутом.</p>
+      <p class="sub">Два динамометри тримають нитку з тягарцем під кутом: виміряйте кути й сили натягу, побудуйте паралелограм і знайдіть рівнодійну.</p>
     </div>
     <div class="top-actions">
       <span class="counter">Дослідів: <b id="doneCount">0</b></span>
@@ -193,182 +195,305 @@
   <main class="layout">
     <section class="stage">
       <div class="stage-bar">
-        <div class="status ready" id="statusChip"><span class="dot"></span><span id="statusText">Підвісьте брусок</span></div>
+        <div class="status ready" id="statusChip"><span class="dot"></span><span id="statusText">Установіть кути ниток</span></div>
       </div>
       <div class="scene-wrap">
-        <svg class="scene" id="scene" viewBox="0 0 820 580" role="img" aria-label="Лабораторний динамометр у штативі з підвішеним бруском і тягарцями">
+        <svg class="scene" id="scene" viewBox="0 0 820 580" role="img" aria-label="Два динамометри тримають нитку з тягарцем, транспортир у точці підвісу">
   <defs>
     <linearGradient id="benchTop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#38505c"/><stop offset=".5" stop-color="#223541"/><stop offset="1" stop-color="#15252e"/></linearGradient>
-    <linearGradient id="steelGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d7dee5"/><stop offset=".5" stop-color="#8d99a3"/><stop offset="1" stop-color="#cfd8df"/></linearGradient>
-    <linearGradient id="woodGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c9a06b"/><stop offset="1" stop-color="#9c7748"/></linearGradient>
+    <linearGradient id="weightGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#141518"/><stop offset=".42" stop-color="#64686f"/><stop offset=".72" stop-color="#2b2d31"/><stop offset="1" stop-color="#101114"/></linearGradient>
+    <marker id="markerF1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#e05252"/></marker>
+    <marker id="markerF2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#4da3ff"/></marker>
+    <marker id="markerR" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#3fb950"/></marker>
   </defs>
   <rect width="820" height="580" fill="#071219"/>
   <rect x="16" y="470" width="788" height="16" rx="8" fill="url(#benchTop)"/>
   <rect x="16" y="484" width="788" height="12" rx="6" fill="#0a151c"/>
 
-  <g id="dynoSetupG">
-    <rect x="160" y="454" width="100" height="16" rx="3" fill="#223541" stroke="#5c727f" stroke-width="1.5"/>
-    <line x1="210" y1="454" x2="210" y2="78" stroke="#7f9fac" stroke-width="7"/>
-    <line x1="210" y1="96" x2="330" y2="96" stroke="#7f9fac" stroke-width="7"/>
-    <rect x="197" y="83" width="26" height="26" rx="5" fill="#46525c" stroke="#223541" stroke-width="1.5"/>
-    <circle cx="330" cy="96" r="6" fill="none" stroke="#9fb4c2" stroke-width="2.5"/>
-    <rect x="310" y="95" width="40" height="150" rx="6" fill="#223541" stroke="#5c727f" stroke-width="1.5"/>
-    <rect x="319" y="108" width="22" height="132" fill="#f3e9cf" stroke="#8a6d42" stroke-width="1"/>
-      <line x1="319" y1="108.0" x2="332" y2="108.0" stroke="#5c4a2f" stroke-width="1.2"/>
-      <text x="344" y="111.0" text-anchor="middle" font-family="Inter,sans-serif" font-size="7.5" fill="#5c4a2f">0</text>
-      <line x1="319" y1="121.2" x2="327" y2="121.2" stroke="#5c4a2f" stroke-width="0.8"/>
-      <line x1="319" y1="134.4" x2="332" y2="134.4" stroke="#5c4a2f" stroke-width="1.2"/>
-      <text x="344" y="137.4" text-anchor="middle" font-family="Inter,sans-serif" font-size="7.5" fill="#5c4a2f">1</text>
-      <line x1="319" y1="147.6" x2="327" y2="147.6" stroke="#5c4a2f" stroke-width="0.8"/>
-      <line x1="319" y1="160.8" x2="332" y2="160.8" stroke="#5c4a2f" stroke-width="1.2"/>
-      <text x="344" y="163.8" text-anchor="middle" font-family="Inter,sans-serif" font-size="7.5" fill="#5c4a2f">2</text>
-      <line x1="319" y1="174.0" x2="327" y2="174.0" stroke="#5c4a2f" stroke-width="0.8"/>
-      <line x1="319" y1="187.2" x2="332" y2="187.2" stroke="#5c4a2f" stroke-width="1.2"/>
-      <text x="344" y="190.2" text-anchor="middle" font-family="Inter,sans-serif" font-size="7.5" fill="#5c4a2f">3</text>
-      <line x1="319" y1="200.4" x2="327" y2="200.4" stroke="#5c4a2f" stroke-width="0.8"/>
-      <line x1="319" y1="213.6" x2="332" y2="213.6" stroke="#5c4a2f" stroke-width="1.2"/>
-      <text x="344" y="216.6" text-anchor="middle" font-family="Inter,sans-serif" font-size="7.5" fill="#5c4a2f">4</text>
-      <line x1="319" y1="226.8" x2="327" y2="226.8" stroke="#5c4a2f" stroke-width="0.8"/>
-      <line x1="319" y1="240.0" x2="332" y2="240.0" stroke="#5c4a2f" stroke-width="1.2"/>
-      <text x="344" y="243.0" text-anchor="middle" font-family="Inter,sans-serif" font-size="7.5" fill="#5c4a2f">5</text>
-    <line id="dynoPointer" x1="314" y1="108" x2="344" y2="108" stroke="#d23c22" stroke-width="2.5"/>
-    <line id="dynoRod" x1="330" y1="245" x2="330" y2="250" stroke="#d7dee5" stroke-width="3"/>
-    <line id="bodyString" x1="330" y1="250" x2="560" y2="430" stroke="#cfd8df" stroke-width="2" opacity="0"/>
-    <g id="bodyG" class="act" tabindex="0" role="button" aria-label="Дерев'яний брусок" transform="translate(560 448)">
-      <polygon id="bodyTop" points="-35,-18 35,-18 55,-30 -15,-30" fill="#c9a06b" stroke="#7a5c36" stroke-width="1.4"/>
-      <polygon id="bodySide" points="35,-18 55,-30 55,12 35,24" fill="#8a6a42" stroke="#7a5c36" stroke-width="1.4"/>
-      <rect id="bodyFront" x="-35" y="-18" width="70" height="36" fill="url(#woodGrad)" stroke="#7a5c36" stroke-width="1.6"/>
-      <circle id="bodyMount" cx="10" cy="-24" r="4" fill="#223541" stroke="#e8f4fa" stroke-width="1.5"/>
-    </g>
-    <g id="dimTableG">
-      <rect x="34" y="150" width="158" height="110" rx="8" fill="#eef8fc" stroke="#5fd7f5" stroke-width="1.8"/>
-      <text x="113" y="173" text-anchor="middle" font-family="Inter,sans-serif" font-size="12" font-weight="700" fill="#2b5060">Розміри бруска</text>
-      <line x1="46" y1="182" x2="180" y2="182" stroke="#b9d9e4" stroke-width="1.2"/>
-      <text id="dimTabA" x="48" y="202" font-family="Inter,sans-serif" font-size="12.5" font-weight="700" fill="#334650">a = 10 см</text>
-      <text id="dimTabB" x="48" y="224" font-family="Inter,sans-serif" font-size="12.5" font-weight="700" fill="#334650">b = 5 см</text>
-      <text id="dimTabC" x="48" y="246" font-family="Inter,sans-serif" font-size="12.5" font-weight="700" fill="#334650">c = 4 см</text>
-      <line x1="46" y1="210" x2="180" y2="210" stroke="#b9d9e4" stroke-width="1"/>
-      <line x1="46" y1="232" x2="180" y2="232" stroke="#b9d9e4" stroke-width="1"/>
-    </g>
-    <g id="dynoHook" transform="translate(330 250)"><circle cx="0" cy="0" r="2" fill="none" stroke="#d7dee5" stroke-width="1.6"/></g>
-    <g id="weightsG" style="display:none">
-      <line id="weightString" x1="330" y1="254" x2="330" y2="262" stroke="#cfd8df" stroke-width="2"/>
-    <g id="bw1" transform="translate(330 277)"><rect x="-27" y="0" width="54" height="24" rx="5" fill="url(#steelGrad)" stroke="#6b7885" stroke-width="1.2"/><rect x="-8" y="-7" width="16" height="8" rx="3" fill="#8d99a3" stroke="#6b7885" stroke-width="1"/></g>
-    <g id="bw2" transform="translate(330 304)"><rect x="-27" y="0" width="54" height="24" rx="5" fill="url(#steelGrad)" stroke="#6b7885" stroke-width="1.2"/><rect x="-8" y="-7" width="16" height="8" rx="3" fill="#8d99a3" stroke="#6b7885" stroke-width="1"/></g>
-    <g id="bw3" transform="translate(330 331)"><rect x="-27" y="0" width="54" height="24" rx="5" fill="url(#steelGrad)" stroke="#6b7885" stroke-width="1.2"/><rect x="-8" y="-7" width="16" height="8" rx="3" fill="#8d99a3" stroke="#6b7885" stroke-width="1"/></g>
-    </g>
-    <g id="dynoBOppG" style="display:none">
-      <polyline id="oppConnector" points="430,278 430,340 360,340" fill="none" stroke="#9fb4c2" stroke-width="2"/>
-      <rect x="415" y="170" width="30" height="108" rx="5" fill="#223541" stroke="#5c727f" stroke-width="1.4"/>
-      <rect x="424" y="182" width="14" height="84" fill="#f3e9cf" stroke="#8a6d42" stroke-width="1"/>
-      <line x1="424" y1="182.0" x2="437" y2="182.0" stroke="#5c4a2f" stroke-width="1.2"/>
-      <text x="452" y="185.0" text-anchor="middle" font-family="Inter,sans-serif" font-size="7.5" fill="#5c4a2f">0</text>
-      <line x1="424" y1="203.0" x2="432" y2="203.0" stroke="#5c4a2f" stroke-width="0.8"/>
-      <line x1="424" y1="224.0" x2="437" y2="224.0" stroke="#5c4a2f" stroke-width="1.2"/>
-      <text x="452" y="227.0" text-anchor="middle" font-family="Inter,sans-serif" font-size="7.5" fill="#5c4a2f">1</text>
-      <line x1="424" y1="245.0" x2="432" y2="245.0" stroke="#5c4a2f" stroke-width="0.8"/>
-      <line x1="424" y1="266.0" x2="437" y2="266.0" stroke="#5c4a2f" stroke-width="1.2"/>
-      <text x="452" y="269.0" text-anchor="middle" font-family="Inter,sans-serif" font-size="7.5" fill="#5c4a2f">2</text>
-      <line id="oppPointer" x1="418" y1="182" x2="448" y2="182" stroke="#d23c22" stroke-width="2.2"/>
-      <g id="oppHandle" transform="translate(430 168)">
-        <line x1="-24" y1="0" x2="24" y2="0" stroke="#d7dee5" stroke-width="5" stroke-linecap="round"/>
-        <circle cx="0" cy="-9" r="7" fill="none" stroke="#d7dee5" stroke-width="2.5"/>
-        <line x1="0" y1="-2" x2="0" y2="4" stroke="#d7dee5" stroke-width="3"/>
-      </g>
-      <text x="430" y="296" text-anchor="middle" font-family="Inter,sans-serif" font-size="11" fill="#9fc0ce">динамометр II</text>
-    </g>
-    <g id="dynoBSameG" style="display:none">
-      <line id="sameLink" x1="330" y1="362" x2="330" y2="386" stroke="#9fb4c2" stroke-width="2"/>
-      <rect id="sameBody" x="312" y="386" width="36" height="92" rx="5" fill="#223541" stroke="#5c727f" stroke-width="1.4"/>
-      <rect id="samePlate" x="321" y="398" width="18" height="60" fill="#f3e9cf" stroke="#8a6d42" stroke-width="1"/>
-      <g id="sameTicks" transform="translate(0 386)">
-        <line x1="321" y1="12" x2="334" y2="12" stroke="#5c4a2f" stroke-width="1"/>
-        <line x1="321" y1="27" x2="330" y2="27" stroke="#5c4a2f" stroke-width="1"/>
-        <line x1="321" y1="42" x2="334" y2="42" stroke="#5c4a2f" stroke-width="1"/>
-        <line x1="321" y1="57" x2="330" y2="57" stroke="#5c4a2f" stroke-width="1"/>
-        <line x1="321" y1="72" x2="334" y2="72" stroke="#5c4a2f" stroke-width="1"/>
-      </g>
-      <line id="samePointer" x1="315" y1="398" x2="345" y2="398" stroke="#d23c22" stroke-width="2.2"/>
-      <g id="sameHandle" transform="translate(330 490)">
-        <line x1="0" y1="-12" x2="0" y2="0" stroke="#d7dee5" stroke-width="3"/>
-        <line x1="-24" y1="0" x2="24" y2="0" stroke="#d7dee5" stroke-width="5" stroke-linecap="round"/>
-        <circle cx="0" cy="10" r="7" fill="none" stroke="#d7dee5" stroke-width="2.5"/>
-      </g>
-      <text x="360" y="440" font-family="Inter,sans-serif" font-size="11" fill="#9fc0ce">динамометр II</text>
-    </g>
+  <!-- штативи -->
+  <rect x="165" y="454" width="90" height="16" rx="3" fill="#223541" stroke="#5c727f" stroke-width="1.5"/>
+  <line x1="210" y1="454" x2="210" y2="84" stroke="#7f9fac" stroke-width="7"/>
+  <rect x="565" y="454" width="90" height="16" rx="3" fill="#223541" stroke="#5c727f" stroke-width="1.5"/>
+  <line x1="610" y1="454" x2="610" y2="84" stroke="#7f9fac" stroke-width="7"/>
+  <line id="armL" x1="210" y1="180" x2="250" y2="180" stroke="#7f9fac" stroke-width="7"/>
+  <line id="armR" x1="610" y1="180" x2="570" y2="180" stroke="#7f9fac" stroke-width="7"/>
+  <rect id="clampL" x="198" y="169" width="24" height="22" rx="5" fill="#46525c" stroke="#223541" stroke-width="1.5"/>
+  <rect id="clampR" x="598" y="169" width="24" height="22" rx="5" fill="#46525c" stroke="#223541" stroke-width="1.5"/>
+
+  <!-- транспортир (аркуш із кутовою шкалою) -->
+  <g id="protractorG" transform="translate(410 330)">
+    <circle r="150" fill="rgba(238,248,252,.88)" stroke="#7fa3b3" stroke-width="1.5"/>
+        <line x1="-130.0" y1="-0.0" x2="-150.0" y2="-0.0" stroke="#5c4a2f" stroke-width="1.4"/>
+        <text x="-118.0" y="4.0" text-anchor="middle" font-family="Inter,sans-serif" font-size="10" font-weight="700" fill="#5c4a2f">90</text>
+        <line x1="-142.0" y1="-2.5" x2="-150.0" y2="-2.6" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="-141.9" y1="-5.0" x2="-149.9" y2="-5.2" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="-141.8" y1="-7.4" x2="-149.8" y2="-7.9" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="-141.7" y1="-9.9" x2="-149.6" y2="-10.5" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="-136.5" y1="-11.9" x2="-149.4" y2="-13.1" stroke="#5c4a2f" stroke-width="1.0"/>
+        <line x1="-141.2" y1="-14.8" x2="-149.2" y2="-15.7" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="-140.9" y1="-17.3" x2="-148.9" y2="-18.3" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="-140.6" y1="-19.8" x2="-148.5" y2="-20.9" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="-140.3" y1="-22.2" x2="-148.2" y2="-23.5" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="-128.0" y1="-22.6" x2="-147.7" y2="-26.0" stroke="#5c4a2f" stroke-width="1.4"/>
+        <text x="-116.2" y="-16.5" text-anchor="middle" font-family="Inter,sans-serif" font-size="10" font-weight="700" fill="#5c4a2f">80</text>
+        <line x1="-139.4" y1="-27.1" x2="-147.2" y2="-28.6" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="-138.9" y1="-29.5" x2="-146.7" y2="-31.2" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="-138.4" y1="-31.9" x2="-146.2" y2="-33.7" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="-137.8" y1="-34.4" x2="-145.5" y2="-36.3" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="-132.3" y1="-35.5" x2="-144.9" y2="-38.8" stroke="#5c4a2f" stroke-width="1.0"/>
+        <line x1="-136.5" y1="-39.1" x2="-144.2" y2="-41.3" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="-135.8" y1="-41.5" x2="-143.4" y2="-43.9" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="-135.1" y1="-43.9" x2="-142.7" y2="-46.4" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="-134.3" y1="-46.2" x2="-141.8" y2="-48.8" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="-122.2" y1="-44.5" x2="-141.0" y2="-51.3" stroke="#5c4a2f" stroke-width="1.4"/>
+        <text x="-110.9" y="-36.4" text-anchor="middle" font-family="Inter,sans-serif" font-size="10" font-weight="700" fill="#5c4a2f">70</text>
+        <line x1="-132.6" y1="-50.9" x2="-140.0" y2="-53.8" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="-131.7" y1="-53.2" x2="-139.1" y2="-56.2" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="-130.7" y1="-55.5" x2="-138.1" y2="-58.6" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="-129.7" y1="-57.8" x2="-137.0" y2="-61.0" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="-124.2" y1="-57.9" x2="-135.9" y2="-63.4" stroke="#5c4a2f" stroke-width="1.0"/>
+        <line x1="-127.6" y1="-62.2" x2="-134.8" y2="-65.8" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="-126.5" y1="-64.5" x2="-133.7" y2="-68.1" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="-125.4" y1="-66.7" x2="-132.4" y2="-70.4" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="-124.2" y1="-68.8" x2="-131.2" y2="-72.7" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="-112.6" y1="-65.0" x2="-129.9" y2="-75.0" stroke="#5c4a2f" stroke-width="1.4"/>
+        <text x="-102.2" y="-55.0" text-anchor="middle" font-family="Inter,sans-serif" font-size="10" font-weight="700" fill="#5c4a2f">60</text>
+        <line x1="-121.7" y1="-73.1" x2="-128.6" y2="-77.3" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="-120.4" y1="-75.2" x2="-127.2" y2="-79.5" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="-119.1" y1="-77.3" x2="-125.8" y2="-81.7" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="-117.7" y1="-79.4" x2="-124.4" y2="-83.9" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="-112.2" y1="-78.6" x2="-122.9" y2="-86.0" stroke="#5c4a2f" stroke-width="1.0"/>
+        <line x1="-114.9" y1="-83.5" x2="-121.4" y2="-88.2" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="-113.4" y1="-85.5" x2="-119.8" y2="-90.3" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="-111.9" y1="-87.4" x2="-118.2" y2="-92.3" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="-110.4" y1="-89.4" x2="-116.6" y2="-94.4" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="-99.6" y1="-83.6" x2="-114.9" y2="-96.4" stroke="#5c4a2f" stroke-width="1.4"/>
+        <text x="-90.4" y="-71.8" text-anchor="middle" font-family="Inter,sans-serif" font-size="10" font-weight="700" fill="#5c4a2f">50</text>
+        <line x1="-107.2" y1="-93.2" x2="-113.2" y2="-98.4" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="-105.5" y1="-95.0" x2="-111.5" y2="-100.4" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="-103.9" y1="-96.8" x2="-109.7" y2="-102.3" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="-102.1" y1="-98.6" x2="-107.9" y2="-104.2" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="-96.9" y1="-96.9" x2="-106.1" y2="-106.1" stroke="#5c4a2f" stroke-width="1.0"/>
+        <line x1="-98.6" y1="-102.1" x2="-104.2" y2="-107.9" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="-96.8" y1="-103.9" x2="-102.3" y2="-109.7" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="-95.0" y1="-105.5" x2="-100.4" y2="-111.5" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="-93.2" y1="-107.2" x2="-98.4" y2="-113.2" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="-83.6" y1="-99.6" x2="-96.4" y2="-114.9" stroke="#5c4a2f" stroke-width="1.4"/>
+        <text x="-75.8" y="-86.4" text-anchor="middle" font-family="Inter,sans-serif" font-size="10" font-weight="700" fill="#5c4a2f">40</text>
+        <line x1="-89.4" y1="-110.4" x2="-94.4" y2="-116.6" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="-87.4" y1="-111.9" x2="-92.3" y2="-118.2" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="-85.5" y1="-113.4" x2="-90.3" y2="-119.8" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="-83.5" y1="-114.9" x2="-88.2" y2="-121.4" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="-78.6" y1="-112.2" x2="-86.0" y2="-122.9" stroke="#5c4a2f" stroke-width="1.0"/>
+        <line x1="-79.4" y1="-117.7" x2="-83.9" y2="-124.4" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="-77.3" y1="-119.1" x2="-81.7" y2="-125.8" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="-75.2" y1="-120.4" x2="-79.5" y2="-127.2" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="-73.1" y1="-121.7" x2="-77.3" y2="-128.6" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="-65.0" y1="-112.6" x2="-75.0" y2="-129.9" stroke="#5c4a2f" stroke-width="1.4"/>
+        <text x="-59.0" y="-98.2" text-anchor="middle" font-family="Inter,sans-serif" font-size="10" font-weight="700" fill="#5c4a2f">30</text>
+        <line x1="-68.8" y1="-124.2" x2="-72.7" y2="-131.2" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="-66.7" y1="-125.4" x2="-70.4" y2="-132.4" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="-64.5" y1="-126.5" x2="-68.1" y2="-133.7" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="-62.2" y1="-127.6" x2="-65.8" y2="-134.8" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="-57.9" y1="-124.2" x2="-63.4" y2="-135.9" stroke="#5c4a2f" stroke-width="1.0"/>
+        <line x1="-57.8" y1="-129.7" x2="-61.0" y2="-137.0" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="-55.5" y1="-130.7" x2="-58.6" y2="-138.1" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="-53.2" y1="-131.7" x2="-56.2" y2="-139.1" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="-50.9" y1="-132.6" x2="-53.8" y2="-140.0" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="-44.5" y1="-122.2" x2="-51.3" y2="-141.0" stroke="#5c4a2f" stroke-width="1.4"/>
+        <text x="-40.4" y="-106.9" text-anchor="middle" font-family="Inter,sans-serif" font-size="10" font-weight="700" fill="#5c4a2f">20</text>
+        <line x1="-46.2" y1="-134.3" x2="-48.8" y2="-141.8" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="-43.9" y1="-135.1" x2="-46.4" y2="-142.7" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="-41.5" y1="-135.8" x2="-43.9" y2="-143.4" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="-39.1" y1="-136.5" x2="-41.3" y2="-144.2" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="-35.5" y1="-132.3" x2="-38.8" y2="-144.9" stroke="#5c4a2f" stroke-width="1.0"/>
+        <line x1="-34.4" y1="-137.8" x2="-36.3" y2="-145.5" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="-31.9" y1="-138.4" x2="-33.7" y2="-146.2" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="-29.5" y1="-138.9" x2="-31.2" y2="-146.7" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="-27.1" y1="-139.4" x2="-28.6" y2="-147.2" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="-22.6" y1="-128.0" x2="-26.0" y2="-147.7" stroke="#5c4a2f" stroke-width="1.4"/>
+        <text x="-20.5" y="-112.2" text-anchor="middle" font-family="Inter,sans-serif" font-size="10" font-weight="700" fill="#5c4a2f">10</text>
+        <line x1="-22.2" y1="-140.3" x2="-23.5" y2="-148.2" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="-19.8" y1="-140.6" x2="-20.9" y2="-148.5" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="-17.3" y1="-140.9" x2="-18.3" y2="-148.9" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="-14.8" y1="-141.2" x2="-15.7" y2="-149.2" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="-11.9" y1="-136.5" x2="-13.1" y2="-149.4" stroke="#5c4a2f" stroke-width="1.0"/>
+        <line x1="-9.9" y1="-141.7" x2="-10.5" y2="-149.6" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="-7.4" y1="-141.8" x2="-7.9" y2="-149.8" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="-5.0" y1="-141.9" x2="-5.2" y2="-149.9" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="-2.5" y1="-142.0" x2="-2.6" y2="-150.0" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="0.0" y1="-130.0" x2="0.0" y2="-150.0" stroke="#5c4a2f" stroke-width="1.4"/>
+        <line x1="2.5" y1="-142.0" x2="2.6" y2="-150.0" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="5.0" y1="-141.9" x2="5.2" y2="-149.9" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="7.4" y1="-141.8" x2="7.9" y2="-149.8" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="9.9" y1="-141.7" x2="10.5" y2="-149.6" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="11.9" y1="-136.5" x2="13.1" y2="-149.4" stroke="#5c4a2f" stroke-width="1.0"/>
+        <line x1="14.8" y1="-141.2" x2="15.7" y2="-149.2" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="17.3" y1="-140.9" x2="18.3" y2="-148.9" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="19.8" y1="-140.6" x2="20.9" y2="-148.5" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="22.2" y1="-140.3" x2="23.5" y2="-148.2" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="22.6" y1="-128.0" x2="26.0" y2="-147.7" stroke="#5c4a2f" stroke-width="1.4"/>
+        <text x="20.5" y="-112.2" text-anchor="middle" font-family="Inter,sans-serif" font-size="10" font-weight="700" fill="#5c4a2f">10</text>
+        <line x1="27.1" y1="-139.4" x2="28.6" y2="-147.2" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="29.5" y1="-138.9" x2="31.2" y2="-146.7" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="31.9" y1="-138.4" x2="33.7" y2="-146.2" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="34.4" y1="-137.8" x2="36.3" y2="-145.5" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="35.5" y1="-132.3" x2="38.8" y2="-144.9" stroke="#5c4a2f" stroke-width="1.0"/>
+        <line x1="39.1" y1="-136.5" x2="41.3" y2="-144.2" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="41.5" y1="-135.8" x2="43.9" y2="-143.4" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="43.9" y1="-135.1" x2="46.4" y2="-142.7" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="46.2" y1="-134.3" x2="48.8" y2="-141.8" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="44.5" y1="-122.2" x2="51.3" y2="-141.0" stroke="#5c4a2f" stroke-width="1.4"/>
+        <text x="40.4" y="-106.9" text-anchor="middle" font-family="Inter,sans-serif" font-size="10" font-weight="700" fill="#5c4a2f">20</text>
+        <line x1="50.9" y1="-132.6" x2="53.8" y2="-140.0" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="53.2" y1="-131.7" x2="56.2" y2="-139.1" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="55.5" y1="-130.7" x2="58.6" y2="-138.1" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="57.8" y1="-129.7" x2="61.0" y2="-137.0" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="57.9" y1="-124.2" x2="63.4" y2="-135.9" stroke="#5c4a2f" stroke-width="1.0"/>
+        <line x1="62.2" y1="-127.6" x2="65.8" y2="-134.8" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="64.5" y1="-126.5" x2="68.1" y2="-133.7" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="66.7" y1="-125.4" x2="70.4" y2="-132.4" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="68.8" y1="-124.2" x2="72.7" y2="-131.2" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="65.0" y1="-112.6" x2="75.0" y2="-129.9" stroke="#5c4a2f" stroke-width="1.4"/>
+        <text x="59.0" y="-98.2" text-anchor="middle" font-family="Inter,sans-serif" font-size="10" font-weight="700" fill="#5c4a2f">30</text>
+        <line x1="73.1" y1="-121.7" x2="77.3" y2="-128.6" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="75.2" y1="-120.4" x2="79.5" y2="-127.2" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="77.3" y1="-119.1" x2="81.7" y2="-125.8" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="79.4" y1="-117.7" x2="83.9" y2="-124.4" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="78.6" y1="-112.2" x2="86.0" y2="-122.9" stroke="#5c4a2f" stroke-width="1.0"/>
+        <line x1="83.5" y1="-114.9" x2="88.2" y2="-121.4" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="85.5" y1="-113.4" x2="90.3" y2="-119.8" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="87.4" y1="-111.9" x2="92.3" y2="-118.2" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="89.4" y1="-110.4" x2="94.4" y2="-116.6" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="83.6" y1="-99.6" x2="96.4" y2="-114.9" stroke="#5c4a2f" stroke-width="1.4"/>
+        <text x="75.8" y="-86.4" text-anchor="middle" font-family="Inter,sans-serif" font-size="10" font-weight="700" fill="#5c4a2f">40</text>
+        <line x1="93.2" y1="-107.2" x2="98.4" y2="-113.2" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="95.0" y1="-105.5" x2="100.4" y2="-111.5" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="96.8" y1="-103.9" x2="102.3" y2="-109.7" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="98.6" y1="-102.1" x2="104.2" y2="-107.9" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="96.9" y1="-96.9" x2="106.1" y2="-106.1" stroke="#5c4a2f" stroke-width="1.0"/>
+        <line x1="102.1" y1="-98.6" x2="107.9" y2="-104.2" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="103.9" y1="-96.8" x2="109.7" y2="-102.3" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="105.5" y1="-95.0" x2="111.5" y2="-100.4" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="107.2" y1="-93.2" x2="113.2" y2="-98.4" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="99.6" y1="-83.6" x2="114.9" y2="-96.4" stroke="#5c4a2f" stroke-width="1.4"/>
+        <text x="90.4" y="-71.8" text-anchor="middle" font-family="Inter,sans-serif" font-size="10" font-weight="700" fill="#5c4a2f">50</text>
+        <line x1="110.4" y1="-89.4" x2="116.6" y2="-94.4" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="111.9" y1="-87.4" x2="118.2" y2="-92.3" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="113.4" y1="-85.5" x2="119.8" y2="-90.3" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="114.9" y1="-83.5" x2="121.4" y2="-88.2" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="112.2" y1="-78.6" x2="122.9" y2="-86.0" stroke="#5c4a2f" stroke-width="1.0"/>
+        <line x1="117.7" y1="-79.4" x2="124.4" y2="-83.9" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="119.1" y1="-77.3" x2="125.8" y2="-81.7" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="120.4" y1="-75.2" x2="127.2" y2="-79.5" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="121.7" y1="-73.1" x2="128.6" y2="-77.3" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="112.6" y1="-65.0" x2="129.9" y2="-75.0" stroke="#5c4a2f" stroke-width="1.4"/>
+        <text x="102.2" y="-55.0" text-anchor="middle" font-family="Inter,sans-serif" font-size="10" font-weight="700" fill="#5c4a2f">60</text>
+        <line x1="124.2" y1="-68.8" x2="131.2" y2="-72.7" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="125.4" y1="-66.7" x2="132.4" y2="-70.4" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="126.5" y1="-64.5" x2="133.7" y2="-68.1" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="127.6" y1="-62.2" x2="134.8" y2="-65.8" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="124.2" y1="-57.9" x2="135.9" y2="-63.4" stroke="#5c4a2f" stroke-width="1.0"/>
+        <line x1="129.7" y1="-57.8" x2="137.0" y2="-61.0" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="130.7" y1="-55.5" x2="138.1" y2="-58.6" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="131.7" y1="-53.2" x2="139.1" y2="-56.2" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="132.6" y1="-50.9" x2="140.0" y2="-53.8" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="122.2" y1="-44.5" x2="141.0" y2="-51.3" stroke="#5c4a2f" stroke-width="1.4"/>
+        <text x="110.9" y="-36.4" text-anchor="middle" font-family="Inter,sans-serif" font-size="10" font-weight="700" fill="#5c4a2f">70</text>
+        <line x1="134.3" y1="-46.2" x2="141.8" y2="-48.8" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="135.1" y1="-43.9" x2="142.7" y2="-46.4" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="135.8" y1="-41.5" x2="143.4" y2="-43.9" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="136.5" y1="-39.1" x2="144.2" y2="-41.3" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="132.3" y1="-35.5" x2="144.9" y2="-38.8" stroke="#5c4a2f" stroke-width="1.0"/>
+        <line x1="137.8" y1="-34.4" x2="145.5" y2="-36.3" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="138.4" y1="-31.9" x2="146.2" y2="-33.7" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="138.9" y1="-29.5" x2="146.7" y2="-31.2" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="139.4" y1="-27.1" x2="147.2" y2="-28.6" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="128.0" y1="-22.6" x2="147.7" y2="-26.0" stroke="#5c4a2f" stroke-width="1.4"/>
+        <text x="116.2" y="-16.5" text-anchor="middle" font-family="Inter,sans-serif" font-size="10" font-weight="700" fill="#5c4a2f">80</text>
+        <line x1="140.3" y1="-22.2" x2="148.2" y2="-23.5" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="140.6" y1="-19.8" x2="148.5" y2="-20.9" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="140.9" y1="-17.3" x2="148.9" y2="-18.3" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="141.2" y1="-14.8" x2="149.2" y2="-15.7" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="136.5" y1="-11.9" x2="149.4" y2="-13.1" stroke="#5c4a2f" stroke-width="1.0"/>
+        <line x1="141.7" y1="-9.9" x2="149.6" y2="-10.5" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="141.8" y1="-7.4" x2="149.8" y2="-7.9" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="141.9" y1="-5.0" x2="149.9" y2="-5.2" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="142.0" y1="-2.5" x2="150.0" y2="-2.6" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="130.0" y1="-0.0" x2="150.0" y2="-0.0" stroke="#5c4a2f" stroke-width="1.4"/>
+        <text x="118.0" y="4.0" text-anchor="middle" font-family="Inter,sans-serif" font-size="10" font-weight="700" fill="#5c4a2f">90</text>
+<line x1="0" y1="-150" x2="0" y2="150" stroke="#d23c22" stroke-width="1.6" stroke-dasharray="6 5"/>
+    <path id="arcL" d="" fill="none" stroke="#d23c22" stroke-width="2.5"/>
+    <path id="arcR" d="" fill="none" stroke="#1c6fb8" stroke-width="2.5"/>
   </g>
 
-  <g id="angleSetupG" style="display:none">
-    <rect x="45" y="454" width="90" height="16" rx="3" fill="#223541" stroke="#5c727f" stroke-width="1.5"/>
-    <line x1="90" y1="454" x2="90" y2="70" stroke="#7f9fac" stroke-width="7"/>
-    <line x1="90" y1="96" x2="254" y2="96" stroke="#7f9fac" stroke-width="7"/>
-    <rect x="77" y="83" width="26" height="26" rx="5" fill="#46525c" stroke="#223541" stroke-width="1.5"/>
-    <rect x="715" y="454" width="90" height="16" rx="3" fill="#223541" stroke="#5c727f" stroke-width="1.5"/>
-    <line x1="760" y1="454" x2="760" y2="90" stroke="#7f9fac" stroke-width="7"/>
-    <line x1="760" y1="118" x2="650" y2="118" stroke="#7f9fac" stroke-width="7"/>
-    <rect x="747" y="105" width="26" height="26" rx="5" fill="#46525c" stroke="#223541" stroke-width="1.5"/>
-    <line x1="254" y1="96" x2="254" y2="106" stroke="#9fb4c2" stroke-width="3"/>
-    <line x1="650" y1="118" x2="650" y2="128" stroke="#9fb4c2" stroke-width="3"/>
-    <circle cx="254" cy="112" r="15" fill="#46525c" stroke="#9fb4c2" stroke-width="2.5"/>
-    <circle cx="254" cy="112" r="5" fill="#d7dee5"/>
-    <circle cx="650" cy="140" r="15" fill="#46525c" stroke="#9fb4c2" stroke-width="2.5"/>
-    <circle cx="650" cy="140" r="5" fill="#d7dee5"/>
-    <line x1="254" y1="127" x2="254" y2="164" stroke="#cfd8df" stroke-width="2"/>
-    <line x1="650" y1="155" x2="650" y2="182" stroke="#cfd8df" stroke-width="2"/>
-    <line x1="254" y1="112" x2="410" y2="320" stroke="#cfd8df" stroke-width="2"/>
-    <line x1="650" y1="140" x2="410" y2="320" stroke="#cfd8df" stroke-width="2"/>
-    <line x1="410" y1="320" x2="410" y2="330" stroke="#cfd8df" stroke-width="2"/>
-    <g transform="translate(254 164)"><rect x="-27" y="0" width="54" height="24" rx="5" fill="url(#steelGrad)" stroke="#6b7885" stroke-width="1.2"/><rect x="-8" y="-7" width="16" height="8" rx="3" fill="#8d99a3" stroke="#6b7885" stroke-width="1"/></g>
-    <g transform="translate(254 191)"><rect x="-27" y="0" width="54" height="24" rx="5" fill="url(#steelGrad)" stroke="#6b7885" stroke-width="1.2"/><rect x="-8" y="-7" width="16" height="8" rx="3" fill="#8d99a3" stroke="#6b7885" stroke-width="1"/></g>
-    <g transform="translate(254 218)"><rect x="-27" y="0" width="54" height="24" rx="5" fill="url(#steelGrad)" stroke="#6b7885" stroke-width="1.2"/><rect x="-8" y="-7" width="16" height="8" rx="3" fill="#8d99a3" stroke="#6b7885" stroke-width="1"/></g>
-    <g transform="translate(254 245)"><rect x="-27" y="0" width="54" height="24" rx="5" fill="url(#steelGrad)" stroke="#6b7885" stroke-width="1.2"/><rect x="-8" y="-7" width="16" height="8" rx="3" fill="#8d99a3" stroke="#6b7885" stroke-width="1"/></g>
-    <text x="254" y="292" text-anchor="middle" font-family="Inter,sans-serif" font-size="12" font-weight="700" fill="#e8f4fa">A · 4 Н</text>
-    <g transform="translate(650 182)"><rect x="-27" y="0" width="54" height="24" rx="5" fill="url(#steelGrad)" stroke="#6b7885" stroke-width="1.2"/><rect x="-8" y="-7" width="16" height="8" rx="3" fill="#8d99a3" stroke="#6b7885" stroke-width="1"/></g>
-    <g transform="translate(650 209)"><rect x="-27" y="0" width="54" height="24" rx="5" fill="url(#steelGrad)" stroke="#6b7885" stroke-width="1.2"/><rect x="-8" y="-7" width="16" height="8" rx="3" fill="#8d99a3" stroke="#6b7885" stroke-width="1"/></g>
-    <g transform="translate(650 236)"><rect x="-27" y="0" width="54" height="24" rx="5" fill="url(#steelGrad)" stroke="#6b7885" stroke-width="1.2"/><rect x="-8" y="-7" width="16" height="8" rx="3" fill="#8d99a3" stroke="#6b7885" stroke-width="1"/></g>
-    <text x="650" y="282" text-anchor="middle" font-family="Inter,sans-serif" font-size="12" font-weight="700" fill="#e8f4fa">B · 3 Н</text>
-    <g transform="translate(410 330)"><rect x="-27" y="0" width="54" height="24" rx="5" fill="url(#steelGrad)" stroke="#6b7885" stroke-width="1.2"/><rect x="-8" y="-7" width="16" height="8" rx="3" fill="#8d99a3" stroke="#6b7885" stroke-width="1"/></g>
-    <g transform="translate(410 357)"><rect x="-27" y="0" width="54" height="24" rx="5" fill="url(#steelGrad)" stroke="#6b7885" stroke-width="1.2"/><rect x="-8" y="-7" width="16" height="8" rx="3" fill="#8d99a3" stroke="#6b7885" stroke-width="1"/></g>
-    <g transform="translate(410 384)"><rect x="-27" y="0" width="54" height="24" rx="5" fill="url(#steelGrad)" stroke="#6b7885" stroke-width="1.2"/><rect x="-8" y="-7" width="16" height="8" rx="3" fill="#8d99a3" stroke="#6b7885" stroke-width="1"/></g>
-    <g transform="translate(410 411)"><rect x="-27" y="0" width="54" height="24" rx="5" fill="url(#steelGrad)" stroke="#6b7885" stroke-width="1.2"/><rect x="-8" y="-7" width="16" height="8" rx="3" fill="#8d99a3" stroke="#6b7885" stroke-width="1"/></g>
-    <g transform="translate(410 438)"><rect x="-27" y="0" width="54" height="24" rx="5" fill="url(#steelGrad)" stroke="#6b7885" stroke-width="1.2"/><rect x="-8" y="-7" width="16" height="8" rx="3" fill="#8d99a3" stroke="#6b7885" stroke-width="1"/></g>
-    <text x="410" y="490" text-anchor="middle" font-family="Inter,sans-serif" font-size="12" font-weight="700" fill="#e8f4fa">C · 5 Н</text>
-    <path d="M 400.4 307.2 L 413.2 297.6 L 422.8 310.4" fill="none" stroke="#5fd7f5" stroke-width="2"/>
-  <g id="vecF1" style="opacity:0">
-    <line x1="395.2" y1="308.6" x2="403.2" y2="302.6" stroke="#e05252" stroke-width="1.4"/>
-    <line x1="384.4" y1="294.2" x2="392.4" y2="288.2" stroke="#e05252" stroke-width="1.4"/>
-    <line x1="373.6" y1="279.8" x2="381.6" y2="273.8" stroke="#e05252" stroke-width="1.4"/>
-    <line x1="410" y1="320" x2="366.8" y2="262.4" stroke="#e05252" stroke-width="3"/>
-    <polygon points="366.8,262.4 382.4,273.2 372.8,280.4" fill="#e05252"/>
-    <text x="352.8" y="258.4" text-anchor="end" font-family="Inter,sans-serif" font-size="14" font-weight="700" fill="#ff9187">F₁ = 4 Н</text>
+  <!-- нитка з тягарцем -->
+  <line id="threadL" x1="190" y1="180" x2="410" y2="330" stroke="#7d93a8" stroke-width="3"/>
+  <line id="threadR" x1="630" y1="180" x2="410" y2="330" stroke="#7d93a8" stroke-width="3"/>
+  <line id="weightString" x1="410" y1="330" x2="410" y2="388" stroke="#7d93a8" stroke-width="3"/>
+  <g id="weightG" transform="translate(410 388)">
+    <circle cx="0" cy="0" r="9" fill="none" stroke="#30343a" stroke-width="3.5"/>
+    <circle cx="0" cy="0" r="9" fill="none" stroke="#9aa0a8" stroke-width="1" stroke-dasharray="5 24"/>
+    <rect x="-5" y="6" width="10" height="10" fill="url(#weightGrad)" stroke="#08090a" stroke-width="1"/>
+    <rect x="-31" y="14" width="62" height="34" rx="6" fill="url(#weightGrad)" stroke="#08090a" stroke-width="1.4"/>
+    <rect x="-21" y="19" width="8" height="24" rx="4" fill="#ffffff" opacity=".10"/>
   </g>
-  <g id="vecF2" style="opacity:0">
-    <line x1="421.4" y1="305.2" x2="427.4" y2="313.2" stroke="#e05252" stroke-width="1.4"/>
-    <line x1="435.8" y1="294.4" x2="441.8" y2="302.4" stroke="#e05252" stroke-width="1.4"/>
-    <line x1="410" y1="320" x2="453.2" y2="287.6" stroke="#e05252" stroke-width="3"/>
-    <polygon points="453.2,287.6 442.4,303.2 435.2,293.6" fill="#e05252"/>
-    <text x="465.2" y="289.6" font-family="Inter,sans-serif" font-size="14" font-weight="700" fill="#ff9187">F₂ = 3 Н</text>
+  <circle id="junctionRing" cx="410" cy="330" r="5" fill="#e05252" stroke="#fff" stroke-width="1.5"/>
+
+  <!-- вектори сил -->
+  <g id="vecG" style="opacity:0">
+    <line id="vecP1" x1="410" y1="330" x2="410" y2="330" stroke="#e05252" stroke-width="1.6" stroke-dasharray="6 4"/>
+    <line id="vecP2" x1="410" y1="330" x2="410" y2="330" stroke="#4da3ff" stroke-width="1.6" stroke-dasharray="6 4"/>
+    <line id="vecF1" x1="410" y1="330" x2="370" y2="280" stroke="#e05252" stroke-width="3" stroke-linecap="round" marker-end="url(#markerF1)"/>
+    <line id="vecF2" x1="410" y1="330" x2="450" y2="280" stroke="#4da3ff" stroke-width="3" stroke-linecap="round" marker-end="url(#markerF2)"/>
+    <line id="vecR" x1="410" y1="330" x2="410" y2="276" stroke="#3fb950" stroke-width="3.5" stroke-linecap="round" marker-end="url(#markerR)"/>
+    <text x="356" y="272" text-anchor="end" font-family="Inter,sans-serif" font-size="12" font-weight="700" fill="#ff9187">F₁</text>
+    <text x="464" y="272" font-family="Inter,sans-serif" font-size="12" font-weight="700" fill="#7cc4ff">F₂</text>
+    <text x="422" y="272" font-family="Inter,sans-serif" font-size="12" font-weight="700" fill="#7fe3b0">R</text>
   </g>
-  <g id="vecPara" style="opacity:0">
-    <line x1="366.8" y1="262.4" x2="410" y2="230" stroke="#e05252" stroke-width="2" stroke-dasharray="6 4"/>
-    <line x1="453.2" y1="287.6" x2="410" y2="230" stroke="#e05252" stroke-width="2" stroke-dasharray="6 4"/>
+
+  <!-- динамометри -->
+  <g id="dynoLG" transform="translate(190 180) rotate(140)">
+    <rect x="0" y="-13" width="95" height="26" rx="7" fill="#223541" stroke="#5c727f" stroke-width="1.5"/>
+    <rect x="8" y="-8" width="84" height="16" fill="#f3e9cf" stroke="#8a6d42" stroke-width="1"/>
+        <line x1="14" y1="8" x2="14" y2="-1" stroke="#5c4a2f" stroke-width="1.1"/>
+        <text x="14" y="20" text-anchor="middle" font-family="Inter,sans-serif" font-size="7.5" fill="#5c4a2f">0</text>
+        <line x1="22" y1="8" x2="22" y2="2" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="29" y1="8" x2="29" y2="2" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="36" y1="8" x2="36" y2="2" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="44" y1="8" x2="44" y2="-1" stroke="#5c4a2f" stroke-width="1.1"/>
+        <text x="44" y="20" text-anchor="middle" font-family="Inter,sans-serif" font-size="7.5" fill="#5c4a2f">1</text>
+        <line x1="52" y1="8" x2="52" y2="2" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="59" y1="8" x2="59" y2="2" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="66" y1="8" x2="66" y2="2" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="74" y1="8" x2="74" y2="-1" stroke="#5c4a2f" stroke-width="1.1"/>
+        <text x="74" y="20" text-anchor="middle" font-family="Inter,sans-serif" font-size="7.5" fill="#5c4a2f">2</text>
+        <line x1="82" y1="8" x2="82" y2="2" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="89" y1="8" x2="89" y2="2" stroke="#5c4a2f" stroke-width="0.7"/>
+    <line id="ptrL" x1="40" y1="-10" x2="40" y2="10" stroke="#d23c22" stroke-width="2.5"/>
+    <circle cx="0" cy="0" r="2.5" fill="#d7dee5"/>
+    <rect id="dynoLHandle" x="-2" y="-16" width="120" height="32" fill="transparent" pointer-events="all"/>
   </g>
-  <g id="vecRes" style="opacity:0">
-    <line x1="402" y1="302" x2="418" y2="302" stroke="#e05252" stroke-width="1.4"/>
-    <line x1="402" y1="284" x2="418" y2="284" stroke="#e05252" stroke-width="1.4"/>
-    <line x1="402" y1="266" x2="418" y2="266" stroke="#e05252" stroke-width="1.4"/>
-    <line x1="402" y1="248" x2="418" y2="248" stroke="#e05252" stroke-width="1.4"/>
-    <line x1="410" y1="320" x2="410" y2="230" stroke="#ff6b5e" stroke-width="3.5"/>
-    <polygon points="410,230 403,249 417,249" fill="#ff6b5e"/>
-    <text x="410" y="218" text-anchor="middle" font-family="Inter,sans-serif" font-size="15" font-weight="700" fill="#ff9187">F = 5 Н</text>
-  </g>
-  <g id="vecBal" style="opacity:0">
-    <line x1="452" y1="320" x2="452" y2="410" stroke="#e05252" stroke-width="2.5" stroke-dasharray="7 4"/>
-    <polygon points="452,410 445,391 459,391" fill="#e05252"/>
-    <text x="464" y="414" font-family="Inter,sans-serif" font-size="13" font-weight="700" fill="#ff9187">F₃</text>
-  </g>
-    <circle cx="410" cy="320" r="5" fill="#e05252" stroke="#fff" stroke-width="1.5"/>
-    <text x="398" y="338" text-anchor="end" font-family="Inter,sans-serif" font-size="13" font-weight="700" fill="#e8f4fa">O</text>
+  <g id="dynoRG" transform="translate(630 180) rotate(40)">
+    <rect x="0" y="-13" width="95" height="26" rx="7" fill="#223541" stroke="#5c727f" stroke-width="1.5"/>
+    <rect x="8" y="-8" width="84" height="16" fill="#f3e9cf" stroke="#8a6d42" stroke-width="1"/>
+        <line x1="14" y1="8" x2="14" y2="-1" stroke="#5c4a2f" stroke-width="1.1"/>
+        <text x="14" y="20" text-anchor="middle" font-family="Inter,sans-serif" font-size="7.5" fill="#5c4a2f">0</text>
+        <line x1="22" y1="8" x2="22" y2="2" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="29" y1="8" x2="29" y2="2" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="36" y1="8" x2="36" y2="2" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="44" y1="8" x2="44" y2="-1" stroke="#5c4a2f" stroke-width="1.1"/>
+        <text x="44" y="20" text-anchor="middle" font-family="Inter,sans-serif" font-size="7.5" fill="#5c4a2f">1</text>
+        <line x1="52" y1="8" x2="52" y2="2" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="59" y1="8" x2="59" y2="2" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="66" y1="8" x2="66" y2="2" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="74" y1="8" x2="74" y2="-1" stroke="#5c4a2f" stroke-width="1.1"/>
+        <text x="74" y="20" text-anchor="middle" font-family="Inter,sans-serif" font-size="7.5" fill="#5c4a2f">2</text>
+        <line x1="82" y1="8" x2="82" y2="2" stroke="#5c4a2f" stroke-width="0.7"/>
+        <line x1="89" y1="8" x2="89" y2="2" stroke="#5c4a2f" stroke-width="0.7"/>
+    <line id="ptrR" x1="40" y1="-10" x2="40" y2="10" stroke="#d23c22" stroke-width="2.5"/>
+    <circle cx="0" cy="0" r="2.5" fill="#d7dee5"/>
+    <rect id="dynoRHandle" x="-2" y="-16" width="120" height="32" fill="transparent" pointer-events="all"/>
   </g>
 
   <g id="lensG" transform="translate(580 12)" style="display:none" pointer-events="none"></g>
@@ -380,16 +505,16 @@
       <section class="card pad">
         <div class="card-head"><h2>Хід роботи</h2><span class="precision">Lab №4</span></div>
         <ol class="steps" id="steps">
-          <li data-step="1" class="active"><span class="n">1</span><div><b>Вага тіла у спокої</b><span class="s">Закріпіть динамометр вертикально у штативі, підвісьте брусок невідомої маси та виміряйте силу тяжіння.</span></div></li>
-          <li data-step="2"><span class="n">2</span><div><b>Рух і обчислення</b><span class="s">Простежте покази під час руху тіла вгору та вниз, обчисліть масу, об'єм і густину бруска.</span></div></li>
-          <li data-step="3"><span class="n">3</span><div><b>Сили вздовж прямої</b><span class="s">Додайте сили тягарців і другого динамометра у протилежних та в одному напрямах.</span></div></li>
-          <li data-step="4"><span class="n">4</span><div><b>Сили під кутом</b><span class="s">Для сил 4 Н і 3 Н, що діють під прямим кутом, побудуйте паралелограм та знайдіть рівнодійну.</span></div></li>
-          <li data-step="5"><span class="n">5</span><div><b>Висновок</b><span class="s">Порівняйте рівнодійну та зрівноважувальну сили й сформулюйте висновки.</span></div></li>
+          <li data-step="1" class="active"><span class="n">1</span><div><b>Підготовка установки</b><span class="s">Два динамометри в одній площині тримають нитку з тягарцем 100 г посередині; транспортир закріплено в точці підвісу.</span></div></li>
+          <li data-step="2"><span class="n">2</span><div><b>Вимірювання кутів і сил</b><span class="s">Задавши кути ниток, прочитайте α₁, α₂ за транспортиром і покази F₁, F₂ обох динамометрів.</span></div></li>
+          <li data-step="3"><span class="n">3</span><div><b>Рівнодійна</b><span class="s">Обчисліть рівнодійну за формулою та побудуйте паралелограм сил — виміряйте графічну рівнодійну.</span></div></li>
+          <li data-step="4"><span class="n">4</span><div><b>Повторення досліду</b><span class="s">Повторіть вимірювання за інших кутів — усього п’ять дослідів.</span></div></li>
+          <li data-step="5"><span class="n">5</span><div><b>Контрольне питання і висновок</b><span class="s">За якого кута рівнодійна двох рівних сил дорівнює складовій? Порівняйте R із вагою тягарця.</span></div></li>
         </ol>
       </section>
       <section class="card pad wide-card">
         <div class="card-head"><h2>Вимірювання</h2><span class="precision" id="stepTag">крок 1 з 5</span></div>
-        <label class="task-label" id="taskLabel">Виміряйте силу тяжіння бруска</label>
+        <label class="task-label" id="taskLabel">Установіть кути ниток</label>
         <div class="answer-row">
           <div class="answer-box locked" id="mainBox">
             <input id="mainInput" type="text" inputmode="decimal" autocomplete="off" placeholder="—" disabled>
@@ -397,42 +522,41 @@
           </div>
           <button class="btn" id="mainBtn" type="button" disabled>ОК</button>
         </div>
-        <p class="task-hint" id="taskHint">Натисніть «Підвісити брусок» до гачка динамометра та прочитайте покази за лупою.</p>
-        <p class="task-hint" id="runsList"></p>
-        <div class="feedback" id="feedback" aria-live="polite">Почніть із підвішування бруска до динамометра.</div>
+        <p class="task-hint" id="taskHint">Тягніть динамометри вздовж стійок або повзунками.</p>
+        <div class="feedback" id="feedback" aria-live="polite">Почніть із установлення кутів ниток.</div>
       </section>
       <section class="card pad wide-card">
-        <div class="card-head"><h2>Керування</h2><span class="precision">динамометри і діаграма</span></div>
-        <div id="hangRow">
-          <button class="btn wide" id="hangBtn" type="button">Підвісити брусок</button>
-        </div>
-        <div id="obsRow" style="display:none">
-          <button class="btn wide" id="obsUpBtn" type="button">Потягнути вгору з прискоренням</button>
-          <button class="btn wide" id="obsDownBtn" type="button">Відпустити вниз з прискоренням</button>
-        </div>
-        <div id="pullRow" style="display:none">
-          <div class="ctl-label"><span>Сила тяги (динамометр II)</span><b>установіть 1 Н</b></div>
-          <input type="range" id="pullRange" min="0" max="2" step="0.1" value="0" aria-label="Сила тяги другого динамометра">
-          <div class="range-scale"><span>0 Н</span><span>2 Н</span></div>
+        <div class="card-head"><h2>Керування</h2><span class="precision">динамометри і паралелограм</span></div>
+        <div id="angleRow">
+          <div class="ctl-label"><span>Висота лівого динамометра</span><b>тягніть динамометр на схемі</b></div>
+          <input type="range" id="h1Range" min="0" max="11" step="1" value="3" aria-label="Висота лівого динамометра">
+          <div class="range-scale"><span>вище</span><span>нижче</span></div>
+          <div class="ctl-label"><span>Висота правого динамометра</span><b>тягніть динамометр на схемі</b></div>
+          <input type="range" id="h2Range" min="0" max="11" step="1" value="3" aria-label="Висота правого динамометра">
+          <div class="range-scale"><span>вище</span><span>нижче</span></div>
         </div>
         <div id="vecRow" style="display:none">
-          <button class="btn wide" id="vec1Btn" type="button">Відкласти F₁ = 4 Н</button>
-          <button class="btn wide" id="vec2Btn" type="button">Відкласти F₂ = 3 Н</button>
           <button class="btn wide" id="paraBtn" type="button">Побудувати паралелограм</button>
         </div>
-        <p class="task-hint">Брусок можна підвісити кліком по ньому, а на кроці 2 — тягнути мишею вгору та вниз.</p>
+        <p class="task-hint">Незалежна змінна — кути ниток (висота динамометрів); залежні — покази динамометрів F₁ і F₂ та рівнодійна R. Вага тягарця mg = 0,98 Н — контрольована величина.</p>
       </section>
       <section class="card pad wide-card">
-        <div class="card-head"><h2>Результати вимірювань</h2><span class="precision">сили і тіло</span></div>
+        <div class="card-head"><h2>Результати вимірювань</h2><span class="precision">R = √(F₁²+F₂²+2F₁F₂cosα)</span></div>
         <table class="tbl">
-          <tr><td>Сила тяжіння бруска F, Н</td><td id="Fg">—</td></tr>
-          <tr><td>Маса бруска m, кг</td><td id="m">—</td></tr>
-          <tr><td>Об'єм бруска V, см³</td><td id="V">—</td></tr>
-          <tr><td>Густина ρ, кг/м³</td><td id="rho">—</td></tr>
-          <tr><td>Протилежні сили: покази динамометра, Н</td><td id="Fopp">—</td></tr>
-          <tr><td>Один напрям: покази динамометра, Н</td><td id="Fsame">—</td></tr>
-          <tr><td>Рівнодійна під кутом, Н</td><td id="Fres">—</td></tr>
-          <tr><td>Зрівноважувальна сила, Н</td><td id="Fbal">—</td></tr>
+          <tr><th>№</th><th>α₁, °</th><th>α₂, °</th><th>F₁, Н</th><th>F₂, Н</th><th>Rпр, Н</th></tr>
+          <tr><td>1</td><td id="a1_1">—</td><td id="a2_1">—</td><td id="F1_1">—</td><td id="F2_1">—</td><td id="Rp_1">—</td></tr>
+          <tr><td>2</td><td id="a1_2">—</td><td id="a2_2">—</td><td id="F1_2">—</td><td id="F2_2">—</td><td id="Rp_2">—</td></tr>
+          <tr><td>3</td><td id="a1_3">—</td><td id="a2_3">—</td><td id="F1_3">—</td><td id="F2_3">—</td><td id="Rp_3">—</td></tr>
+          <tr><td>4</td><td id="a1_4">—</td><td id="a2_4">—</td><td id="F1_4">—</td><td id="F2_4">—</td><td id="Rp_4">—</td></tr>
+          <tr><td>5</td><td id="a1_5">—</td><td id="a2_5">—</td><td id="F1_5">—</td><td id="F2_5">—</td><td id="Rp_5">—</td></tr>
+        </table>
+        <table class="tbl" style="margin-top:10px">
+          <tr><th>№ досліду</th><th>Rгр (графічна), Н</th></tr>
+          <tr><td>1</td><td id="Rg_1">—</td></tr>
+          <tr><td>2</td><td id="Rg_2">—</td></tr>
+          <tr><td>3</td><td id="Rg_3">—</td></tr>
+          <tr><td>4</td><td id="Rg_4">—</td></tr>
+          <tr><td>5</td><td id="Rg_5">—</td></tr>
         </table>
       </section>
       <section class="card pad wide-card result hidden" id="resultCard">
@@ -440,7 +564,7 @@
         <p id="resultText"></p>
         <button class="btn primary wide" id="newRunBtn" type="button">Новий дослід</button>
       </section>
-      <p class="footer-note">У спокої вага тіла дорівнює силі тяжіння F = mg. Сили вздовж однієї прямої додаються алгебрично, а рівнодійна двох сил під кутом знаходиться за правилом паралелограма.</p>
+      <p class="footer-note">Рівнодійна двох сил: R = √(F₁² + F₂² + 2·F₁·F₂·cosα), де α = α₁ + α₂ — кут між силами. Вона зрівноважує вагу тягарця mg = 0,98 Н. Похибки відліку: Δα ≈ 1°, ΔF ≈ 0,05 Н.</p>
     </aside>
   </main>
 </div>
@@ -470,28 +594,33 @@
   }
   const waitMs = ms => new Promise(r => setTimeout(r, ms));
 
-  /* ---------- тіло невідомої маси (дерев'яний брусок) ---------- */
-  const G = 9.8;
-  const DIMS = {
-    a: 9 + Math.floor(Math.random() * 4),   // 9–12 см
-    b: 4 + Math.floor(Math.random() * 3),   // 4–6 см
-    c: 3 + Math.floor(Math.random() * 3)    // 3–5 см
-  };
-  const V_TRUE = DIMS.a * DIMS.b * DIMS.c;                       // см³
-  const RHO_TRUE = 450 + Math.floor(Math.random() * 21) * 10;    // кг/м³
-  const M_TRUE = RHO_TRUE * V_TRUE * 1e-6;                       // кг
-  const F_TRUE = M_TRUE * G;                                     // Н
-
+  /* ---------- установка: два динамометри, нитка з тягарцем 100 г ---------- */
+  const W = 0.98;                    // вага тягарця 100 г, Н (m·g)
+  const AX1 = 250, AX2 = 570, AY0 = 150, L_THREAD = 200;
   const S = {
-    phase: "hangBody", busy: false,
-    hung: false, hangT: 0, forceNow: 0, demoOffset: 0,
-    obsUp: false, obsDown: false,
-    pull: 0, pullSet: null,
-    vecStage: 0,
-    vals: { Fg: null, m: null, V: null, rho: null, Fopp: null, Fsame: null, Fres: null, Fbal: null }
+    phase: "setAngles", trial: 1, busy: false,
+    h1: 30, h2: 30,                 // зміщення динамометрів униз, px (0–110)
+    cur: null,                      // істинні значення поточної спроби
+    vecShown: false,
+    rows: [],                       // {a1,a2,F1,F2,Rpr,Rgr} по спробах
+    vals: {}
   };
   let lastKey = "";
 
+  function geom() {
+    const A1 = { x: AX1, y: AY0 + S.h1 }, A2 = { x: AX2, y: AY0 + S.h2 };
+    const O = { x: 410, y: 300 };   // точка підвісу та центр транспортира нерухомі
+    const ang = A => {
+      const vx = A.x - O.x, vy = A.y - O.y;
+      return Math.atan2(Math.abs(vx), -vy) * 180 / Math.PI;
+    };
+    const a1 = ang(A1), a2 = ang(A2);
+    const s1 = Math.sin(a1 * Math.PI / 180), s2 = Math.sin(a2 * Math.PI / 180);
+    const ss = Math.sin((a1 + a2) * Math.PI / 180);
+    const F1 = W * s2 / ss, F2 = W * s1 / ss;
+    const Rpr = Math.sqrt(F1 * F1 + F2 * F2 + 2 * F1 * F2 * Math.cos((a1 + a2) * Math.PI / 180));
+    return { A1, A2, O, a1, a2, F1, F2, Rpr, Rgr: Rpr };
+  }
   function tween(dur, fn) {
     return new Promise(resolve => {
       const start = performance.now();
@@ -514,146 +643,162 @@
     try { inp.focus({ preventScroll: false }); if (inp.select) inp.select(); }
     catch (e) { try { inp.focus(); } catch (_) {} }
   }
-  function part() {
-    if (["hangBody", "observeMove", "mass", "volume", "density"].includes(S.phase)) return "A";
-    if (S.phase.startsWith("coll")) return "B";
-    return "C";
-  }
-  function fixedForce() {
-    if (S.phase.startsWith("collOpp")) return 3 - S.pull;
-    if (S.phase.startsWith("collSame")) return 2 + S.pull;
-    return S.forceNow;
-  }
-  function hookY() { return 250 + fixedForce() * 20; }
 
   /* ---------- сцена ---------- */
-  function setBodyDims() {
-    // Брусок висить довгою стороною a вертикально: висота = a, ширина = c, глибина = b
-    const wPx = DIMS.c * 12, hPx = DIMS.a * 8, dx = DIMS.b * 4, dy = DIMS.b * 2.5;
-    const front = $("bodyFront"), top = $("bodyTop"), side = $("bodySide");
-    if (front) {
-      front.setAttribute("x", -wPx / 2); front.setAttribute("y", -hPx / 2);
-      front.setAttribute("width", wPx); front.setAttribute("height", hPx);
-    }
-    if (top) top.setAttribute("points", `${-wPx / 2},${-hPx / 2} ${wPx / 2},${-hPx / 2} ${wPx / 2 + dx},${-hPx / 2 - dy} ${-wPx / 2 + dx},${-hPx / 2 - dy}`);
-    if (side) side.setAttribute("points", `${wPx / 2},${-hPx / 2} ${wPx / 2 + dx},${-hPx / 2 - dy} ${wPx / 2 + dx},${hPx / 2 - dy} ${wPx / 2},${hPx / 2}`);
-    const mount = $("bodyMount");
-    if (mount) { mount.setAttribute("cx", (dx / 2).toFixed(1)); mount.setAttribute("cy", (-hPx / 2 - dy / 2).toFixed(1)); }
-    const ta = $("dimTabA"), tb = $("dimTabB"), tc = $("dimTabC");
-    if (ta) ta.textContent = `a = ${DIMS.a} см`;
-    if (tb) tb.textContent = `b = ${DIMS.b} см`;
-    if (tc) tc.textContent = `c = ${DIMS.c} см`;
+  function dynoTransform(A, O) {
+    const ang = Math.atan2(A.y - O.y, A.x - O.x) * 180 / Math.PI;
+    return `translate(${A.x} ${A.y}) rotate(${ang.toFixed(1)})`;
   }
   function renderScene() {
-    const pt = part();
-    const dynoG = $("dynoSetupG"), angleG = $("angleSetupG");
-    if (dynoG) dynoG.style.display = pt === "C" ? "none" : "";
-    if (angleG) angleG.style.display = pt === "C" ? "" : "none";
-    const dimG = $("dimTableG");
-    if (dimG) dimG.style.display = pt === "A" ? "" : "none";
-
-    const F = fixedForce();
-    S.forceNow = F;
-    const hy = hookY();
-    const rod = $("dynoRod");
-    if (rod) { rod.setAttribute("x1", 330); rod.setAttribute("y1", 245); rod.setAttribute("x2", 330); rod.setAttribute("y2", hy.toFixed(1)); }
-    const hook = $("dynoHook");
-    if (hook) hook.setAttribute("transform", `translate(330 ${hy.toFixed(1)})`);
-    const ptr = $("dynoPointer");
-    if (ptr) {
-      const py = 108 + F * 26.4;
-      ptr.setAttribute("x1", 314); ptr.setAttribute("y1", py.toFixed(1));
-      ptr.setAttribute("x2", 344); ptr.setAttribute("y2", py.toFixed(1));
+    const g = geom();
+    const setT = (id, v) => { const el = $(id); if (el) el.setAttribute("transform", v); };
+    setT("dynoLG", dynoTransform(g.A1, g.O));
+    setT("dynoRG", dynoTransform(g.A2, g.O));
+    const setPtr = (id, F) => {
+      const el = $(id);
+      if (el) { const x = 14 + clamp(F, 0, 2.6) * 30; el.setAttribute("x1", x.toFixed(1)); el.setAttribute("x2", x.toFixed(1)); }
+    };
+    setPtr("ptrL", g.F1); setPtr("ptrR", g.F2);
+    const line = (id, p1, p2) => {
+      const el = $(id);
+      if (el) { el.setAttribute("x1", p1.x.toFixed(1)); el.setAttribute("y1", p1.y.toFixed(1)); el.setAttribute("x2", p2.x.toFixed(1)); el.setAttribute("y2", p2.y.toFixed(1)); }
+    };
+    line("threadL", g.A1, g.O); line("threadR", g.A2, g.O);
+    const ring = $("junctionRing");
+    if (ring) { ring.setAttribute("cx", g.O.x.toFixed(1)); ring.setAttribute("cy", g.O.y.toFixed(1)); }
+    const wt = $("weightG");
+    if (wt) wt.setAttribute("transform", `translate(${g.O.x.toFixed(1)} ${(g.O.y + 58).toFixed(1)})`);
+    const wline = $("weightString");
+    if (wline) { wline.setAttribute("x1", g.O.x.toFixed(1)); wline.setAttribute("y1", g.O.y.toFixed(1)); wline.setAttribute("x2", g.O.x.toFixed(1)); wline.setAttribute("y2", (g.O.y + 58).toFixed(1)); }
+    const prot = $("protractorG");
+    if (prot) prot.setAttribute("transform", `translate(${g.O.x.toFixed(1)} ${g.O.y.toFixed(1)})`);
+    const armL = $("armL"), armR = $("armR"), clampL = $("clampL"), clampR = $("clampR");
+    if (armL) { armL.setAttribute("y1", g.A1.y.toFixed(1)); armL.setAttribute("y2", g.A1.y.toFixed(1)); }
+    if (armR) { armR.setAttribute("y1", g.A2.y.toFixed(1)); armR.setAttribute("y2", g.A2.y.toFixed(1)); }
+    if (clampL) clampL.setAttribute("y", (g.A1.y - 11).toFixed(1));
+    if (clampR) clampR.setAttribute("y", (g.A2.y - 11).toFixed(1));
+    const arc = (id, fromA, toA) => {
+      const el = $(id);
+      if (!el) return;
+      const r = 62;
+      const pt = aDeg => [r * Math.sin(aDeg * Math.PI / 180), -r * Math.cos(aDeg * Math.PI / 180)];
+      const [x1, y1] = pt(fromA), [x2, y2] = pt(toA);
+      const large = Math.abs(toA - fromA) > 180 ? 1 : 0;
+      const sweep = toA > fromA ? 1 : 0;
+      el.setAttribute("d", `M ${x1.toFixed(1)} ${y1.toFixed(1)} A ${r} ${r} 0 ${large} ${sweep} ${x2.toFixed(1)} ${y2.toFixed(1)}`);
+    };
+    arc("arcL", -g.a1, 0); arc("arcR", 0, g.a2);
+    const lab = (id, txt, x, y) => { const el = $(id); if (el) { el.textContent = txt; el.setAttribute("x", x); el.setAttribute("y", y); } };
+    lab("labA1", `α₁ = ${fmtTrim(g.a1, 1)}°`, (-g.a1 * 1.15 - 14).toFixed(0), (-52).toFixed(0));
+    lab("labA2", `α₂ = ${fmtTrim(g.a2, 1)}°`, (g.a2 * 1.15 + 14).toFixed(0), (-52).toFixed(0));
+    // вектори на діаграмі
+    const vec = (id, from, angDeg, len) => {
+      const el = $(id);
+      if (!el) return;
+      const a = angDeg * Math.PI / 180;
+      el.setAttribute("x1", from.x.toFixed(1)); el.setAttribute("y1", from.y.toFixed(1));
+      el.setAttribute("x2", (from.x + len * Math.sin(a)).toFixed(1)); el.setAttribute("y2", (from.y - len * Math.cos(a)).toFixed(1));
+    };
+    const SC = $("vecG");
+    if (SC && S.vecShown && S.cur) {
+      const c = S.cur;
+      const v1 = { x: g.O.x - c.F1 * 55 * Math.sin(c.a1 * Math.PI / 180), y: g.O.y - c.F1 * 55 * Math.cos(c.a1 * Math.PI / 180) };
+      const v2 = { x: g.O.x + c.F2 * 55 * Math.sin(c.a2 * Math.PI / 180), y: g.O.y - c.F2 * 55 * Math.cos(c.a2 * Math.PI / 180) };
+      vec("vecF1", g.O, -c.a1, c.F1 * 55);
+      vec("vecF2", g.O, c.a2, c.F2 * 55);
+      const rt = { x: g.O.x + (v1.x - g.O.x) + (v2.x - g.O.x), y: g.O.y + (v1.y - g.O.y) + (v2.y - g.O.y) };
+      const pl1 = $("vecP1"), pl2 = $("vecP2");
+      if (pl1) { pl1.setAttribute("x1", v1.x.toFixed(1)); pl1.setAttribute("y1", v1.y.toFixed(1)); pl1.setAttribute("x2", rt.x.toFixed(1)); pl1.setAttribute("y2", rt.y.toFixed(1)); }
+      if (pl2) { pl2.setAttribute("x1", v2.x.toFixed(1)); pl2.setAttribute("y1", v2.y.toFixed(1)); pl2.setAttribute("x2", rt.x.toFixed(1)); pl2.setAttribute("y2", rt.y.toFixed(1)); }
+      vec("vecR", g.O, 0, c.Rgr * 55);
     }
-
-    /* брусок (частина A) */
-    const bodyG = $("bodyG"), bStr = $("bodyString");
-    if (bodyG) {
-      bodyG.style.display = pt === "A" ? "" : "none";
-      const hPx = DIMS.a * 8, dx = DIMS.b * 4, dy = DIMS.b * 2.5;
-      const benchX = 560, benchY = 482 - hPx / 2;
-      const hangX = 330 - dx / 2, hangY = hy + 20 + hPx / 2 + dy / 2;
-      const bx = lerp(benchX, hangX, S.hangT), by = lerp(benchY, hangY, S.hangT) + (S.demoOffset || 0) * S.hangT;
-      bodyG.setAttribute("transform", `translate(${bx.toFixed(1)} ${by.toFixed(1)})`);
-      if (bStr) {
-        bStr.style.opacity = String(S.hangT);
-        bStr.setAttribute("x1", 330); bStr.setAttribute("y1", hy.toFixed(1));
-        bStr.setAttribute("x2", (bx + dx / 2).toFixed(1)); bStr.setAttribute("y2", (by - hPx / 2 - dy / 2).toFixed(1));
-      }
-    }
-
-    /* тягарці на фіксованому динамометрі (частина B) */
-    const weightsG = $("weightsG");
-    if (weightsG) {
-      weightsG.style.display = pt === "B" ? "" : "none";
-      const count = S.phase.startsWith("collOpp") ? 3 : 2;
-      const topY = hy + 18;
-      for (let i = 1; i <= 3; i++) {
-        const w = $("bw" + i);
-        if (w) {
-          w.style.display = i <= count ? "" : "none";
-          w.setAttribute("transform", `translate(330 ${(topY + (i - 1) * 27).toFixed(1)})`);
-        }
-      }
-      const ws = $("weightString");
-      if (ws) { ws.setAttribute("x1", 330); ws.setAttribute("y1", (hy + 4).toFixed(1)); ws.setAttribute("x2", 330); ws.setAttribute("y2", (topY - 6).toFixed(1)); }
-      S._topY = topY; S._count = count;
-    }
-
-    /* другий динамометр: тяга вгору */
-    const oppG = $("dynoBOppG");
-    if (oppG) {
-      oppG.style.display = S.phase.startsWith("collOpp") ? "" : "none";
-      if (S.phase.startsWith("collOpp")) {
-        const handle = $("oppHandle");
-        if (handle) handle.setAttribute("transform", `translate(430 ${(168 - S.pull * 18).toFixed(1)})`);
-        const p2 = $("oppPointer");
-        if (p2) { const py = 182 + S.pull * 42; p2.setAttribute("y1", py.toFixed(1)); p2.setAttribute("y2", py.toFixed(1)); }
-        const conn = $("oppConnector");
-        if (conn) {
-          const cy = (S._topY || 330) + 12;
-          conn.setAttribute("points", `430,278 430,${cy.toFixed(1)} 360,${cy.toFixed(1)}`);
-        }
-      }
-    }
-    /* другий динамометр: тяга вниз */
-    const sameG = $("dynoBSameG");
-    if (sameG) {
-      sameG.style.display = S.phase.startsWith("collSame") ? "" : "none";
-      if (S.phase.startsWith("collSame")) {
-        const topY = S._topY || 330, bottomY = topY + (S._count || 2) * 27 - 3;
-        const dynoTop = bottomY + 24;
-        const body = $("sameBody");
-        if (body) body.setAttribute("y", dynoTop.toFixed(1));
-        const plate = $("samePlate");
-        if (plate) plate.setAttribute("y", (dynoTop + 12).toFixed(1));
-        const p3 = $("samePointer");
-        if (p3) { const py = dynoTop + 12 + S.pull * 30; p3.setAttribute("y1", py.toFixed(1)); p3.setAttribute("y2", py.toFixed(1)); }
-        const link = $("sameLink");
-        if (link) { link.setAttribute("x1", 330); link.setAttribute("y1", bottomY.toFixed(1)); link.setAttribute("x2", 330); link.setAttribute("y2", dynoTop.toFixed(1)); }
-        const handle = $("sameHandle");
-        if (handle) handle.setAttribute("transform", `translate(330 ${(dynoTop + 92 + 12 + S.pull * 16).toFixed(1)})`);
-        const ticksG = $("sameTicks");
-        if (ticksG) ticksG.setAttribute("transform", `translate(0 ${dynoTop.toFixed(1)})`);
-      }
-    }
-
-    const sl = $("pullRange");
-    if (sl && document.activeElement !== sl) sl.value = String(S.pull);
+    const nh = $("h1Range"), nh2 = $("h2Range");
+    if (nh && document.activeElement !== nh) nh.value = String(Math.round(S.h1 / 10));
+    if (nh2 && document.activeElement !== nh2) nh2.value = String(Math.round(S.h2 / 10));
+  }
+  function svgPoint(evt) {
+    const scene = $("scene");
+    const r = scene.getBoundingClientRect();
+    return { x: (evt.clientX - r.left) * 820 / r.width, y: (evt.clientY - r.top) * 580 / r.height };
+  }
+  function setupDrag() {
+    let side = null, startY = 0, startH = 0;
+    const bind = (id, which) => {
+      const el = $(id);
+      if (!el) return;
+      el.addEventListener("pointerdown", e => {
+        if (S.busy || S.phase !== "setAngles") return;
+        side = which;
+        startY = svgPoint(e).y;
+        startH = which === 1 ? S.h1 : S.h2;
+        try { el.setPointerCapture(e.pointerId); } catch (_) {}
+        e.preventDefault();
+      });
+    };
+    bind("dynoLHandle", 1); bind("dynoRHandle", 2);
+    window.addEventListener("pointermove", e => {
+      if (!side) return;
+      const dy = svgPoint(e).y - startY;
+      if (side === 1) S.h1 = clamp(startH + dy, 0, 110); else S.h2 = clamp(startH + dy, 0, 110);
+      renderScene(); updateUI();
+    });
+    window.addEventListener("pointerup", () => { side = null; });
+    const bindSlider = (id, which) => {
+      const el = $(id);
+      if (!el) return;
+      el.addEventListener("input", e => {
+        if (S.phase !== "setAngles") return;
+        const v = clamp(Math.round(Number(e.target.value)) * 10, 0, 110);
+        if (which === 1) S.h1 = v; else S.h2 = v;
+        renderScene(); updateUI();
+      });
+    };
+    bindSlider("h1Range", 1); bindSlider("h2Range", 2);
   }
 
   /* ---------- лупи ---------- */
-  function dynoLensHTML(force, maxF, title, note) {
-    const y0 = 38, h = 128, xScale = 150, wScale = 36;
-    const step = maxF === 2 ? 0.1 : 0.2;
+  function protractorLensHTML(g) {
+    const cx = 112, cy = 158, R = 112;
     let ticks = "";
-    for (let val = 0; val <= maxF + 1e-9; val += step) {
+    for (let a = -80; a <= 80; a += 1) {
+      const rad = a * Math.PI / 180;
+      const big = a % 10 === 0, mid = a % 5 === 0;
+      const r1 = R - (big ? 16 : mid ? 12 : 8);
+      const x1 = cx + r1 * Math.sin(rad), y1 = cy - r1 * Math.cos(rad);
+      const x2 = cx + R * Math.sin(rad), y2 = cy - R * Math.cos(rad);
+      ticks += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#5c4a2f" stroke-width="${big ? 1.6 : 0.8}"/>`;
+      if (big && a !== 0) {
+        const lx = cx + (R - 26) * Math.sin(rad), ly = cy - (R - 26) * Math.cos(rad);
+        ticks += `<text x="${lx.toFixed(1)}" y="${(ly + 4).toFixed(1)}" text-anchor="middle" font-family="Inter,sans-serif" font-size="10" font-weight="700" fill="#5c4a2f">${Math.abs(a)}</text>`;
+      }
+    }
+    const marker = (angDeg, col) => {
+      const rad = angDeg * Math.PI / 180;
+      const dx = Math.sin(rad), dy = -Math.cos(rad);
+      const px = Math.cos(rad), py = Math.sin(rad);
+      const x = cx + R * dx, y = cy + R * dy;
+      const bx = cx + (R + 11) * dx, by = cy + (R + 11) * dy;
+      return `<polygon points="${x.toFixed(1)},${y.toFixed(1)} ${(bx + px * 6).toFixed(1)},${(by + py * 6).toFixed(1)} ${(bx - px * 6).toFixed(1)},${(by - py * 6).toFixed(1)}" fill="${col}"/>`
+        + `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${col}" stroke-width="2.5"/>`;
+    };
+    return `<rect width="224" height="190" rx="14" fill="#eef8fc" stroke="#5fd7f5" stroke-width="2.5"/>`
+      + `<text x="112" y="24" text-anchor="middle" font-family="Inter,sans-serif" font-size="13" font-weight="700" fill="#2b5060">Кути α₁ і α₂, °</text>`
+      + ticks
+      + `<line x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy - R - 8}" stroke="#d23c22" stroke-width="2" stroke-dasharray="5 4"/>`
+      + marker(-g.a1, "#d23c22") + marker(g.a2, "#1c6fb8")
+      + `<circle cx="${cx}" cy="${cy}" r="4" fill="#d23c22"/>`
+      + `<text x="112" y="182" text-anchor="middle" font-family="Inter,sans-serif" font-size="10.5" fill="#2b5060">0° — вертикаль (напрям ваги)</text>`;
+  }
+  function dynoLensHTML(force, title) {
+    const maxF = 3, y0 = 38, h = 128, xScale = 150, wScale = 36;
+    let ticks = "";
+    for (let val = 0; val <= maxF + 1e-9; val += 0.1) {
       const y = y0 + (val / maxF) * h;
       const isInt = Math.abs(val - Math.round(val)) < 1e-9;
       const isHalf = Math.abs(val * 2 - Math.round(val * 2)) < 1e-9;
       const len = isInt ? 13 : (isHalf ? 10 : 6);
       ticks += `<line x1="${xScale}" y1="${y.toFixed(1)}" x2="${xScale + len}" y2="${y.toFixed(1)}" stroke="#5c4a2f" stroke-width="${isInt ? 1.4 : 0.8}"/>`;
-      if (isInt) ticks += `<text x="${xScale - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" font-family="Inter,sans-serif" font-size="11" font-weight="700" fill="#5c4a2f">${Math.round(val)}</text>`;
+      if (isInt) ticks += `<text x="${xScale + wScale + 8}" y="${(y + 4).toFixed(1)}" text-anchor="start" font-family="Inter,sans-serif" font-size="11" font-weight="700" fill="#5c4a2f">${Math.round(val)}</text>`;
     }
     const py = y0 + (clamp(force, 0, maxF) / maxF) * h;
     return `<rect width="224" height="190" rx="14" fill="#eef8fc" stroke="#5fd7f5" stroke-width="2.5"/>`
@@ -662,20 +807,21 @@
       + ticks
       + `<polygon points="${xScale - 14},${(py - 7).toFixed(1)} ${xScale},${py.toFixed(1)} ${xScale - 14},${(py + 7).toFixed(1)}" fill="#d23c22"/>`
       + `<line x1="${xScale}" y1="${py.toFixed(1)}" x2="${xScale + wScale}" y2="${py.toFixed(1)}" stroke="#d23c22" stroke-width="2.5"/>`
-      + `<text x="112" y="182" text-anchor="middle" font-family="Inter,sans-serif" font-size="10.5" fill="#2b5060">${note}</text>`;
+      + `<text x="112" y="182" text-anchor="middle" font-family="Inter,sans-serif" font-size="10.5" fill="#2b5060">ціна поділки: 0,1 Н</text>`;
   }
-  function rulerLensHTML(lenCm, maxCm, title, note) {
-    const x0 = 22, x1 = 202, scale = (x1 - x0) / maxCm;
-    const xm = x0 + lenCm * scale;
+  function rulerLensHTML(valN) {
+    const x0 = 22, x1 = 202, scale = (x1 - x0) / 2;
+    const xm = x0 + valN * scale;
     let ticks = "";
-    for (let cm = 0; cm <= maxCm; cm += 1) {
-      const x = (x0 + cm * scale).toFixed(1);
-      const h = cm % 5 === 0 ? 13 : 7;
-      ticks += `<line x1="${x}" y1="82" x2="${x}" y2="${82 - h}" stroke="#5c4a2f" stroke-width="${cm % 5 === 0 ? 1.2 : 0.7}"/>`;
-      if (cm % 5 === 0 || cm === maxCm) ticks += `<text x="${x}" y="98" text-anchor="middle" font-family="Inter,sans-serif" font-size="10.5" font-weight="700" fill="#5c4a2f">${cm}</text>`;
+    for (let v = 0; v <= 2.001; v += 0.1) {
+      const x = (x0 + v * scale).toFixed(1);
+      const big = Math.abs(v * 2 - Math.round(v * 2)) < 1e-9;
+      const hgt = big ? 13 : 7;
+      ticks += `<line x1="${x}" y1="82" x2="${x}" y2="${82 - hgt}" stroke="#5c4a2f" stroke-width="${big ? 1.3 : 0.7}"/>`;
+      if (big) ticks += `<text x="${x}" y="98" text-anchor="middle" font-family="Inter,sans-serif" font-size="10.5" font-weight="700" fill="#5c4a2f">${fmtTrim(v, 1)}</text>`;
     }
     return `<rect width="224" height="148" rx="14" fill="#eef8fc" stroke="#5fd7f5" stroke-width="2.5"/>`
-      + `<text x="112" y="22" text-anchor="middle" font-family="Inter,sans-serif" font-size="13" font-weight="700" fill="#2b5060">${title}</text>`
+      + `<text x="112" y="22" text-anchor="middle" font-family="Inter,sans-serif" font-size="13" font-weight="700" fill="#2b5060">Рівнодійна R, Н</text>`
       + `<path d="M ${xm - 9} 38 L ${xm + 9} 38 L ${xm} 52 Z" fill="#d23c22"/>`
       + `<line x1="${xm.toFixed(1)}" y1="52" x2="${xm.toFixed(1)}" y2="88" stroke="#d23c22" stroke-width="3"/>`
       + `<rect x="${x0}" y="52" width="${x1 - x0}" height="30" fill="#f3e9cf" stroke="#8a6d42" stroke-width="1.5"/>`
@@ -683,123 +829,62 @@
       + `<line x1="${x0}" y1="112" x2="${xm.toFixed(1)}" y2="112" stroke="#e05252" stroke-width="3.5"/>`
       + `<line x1="${x0}" y1="105" x2="${x0}" y2="119" stroke="#e05252" stroke-width="2.5"/>`
       + `<line x1="${xm.toFixed(1)}" y1="105" x2="${xm.toFixed(1)}" y2="119" stroke="#e05252" stroke-width="2.5"/>`
-      + `<text x="112" y="134" text-anchor="middle" font-family="Inter,sans-serif" font-size="10.5" fill="#2b5060">${note}</text>`;
+      + `<text x="112" y="134" text-anchor="middle" font-family="Inter,sans-serif" font-size="10.5" fill="#2b5060">ціна поділки: 0,1 Н</text>`;
   }
   function renderLens() {
     const el = $("lensG");
     if (!el) return;
     let html = null;
-    if ((S.phase === "hangBody" && S.hung) || S.phase === "observeMove") html = dynoLensHTML(S.forceNow, 5, "Динамометр, Н", "ціна поділки: 0,2 Н");
-    else if (S.phase === "collOppSet" || S.phase === "collSameSet") html = dynoLensHTML(S.pull, 2, "Динамометр II, Н", "ціна поділки: 0,1 Н");
-    else if (S.phase === "collOppRead" || S.phase === "collSameRead") html = dynoLensHTML(fixedForce(), 5, "Динамометр у штативі, Н", "ціна поділки: 0,2 Н");
-    else if (S.phase === "measureResult") html = rulerLensHTML(10, 16, "Довжина рівнодійної, см", "масштаб: 1 Н — 2 см");
+    const g = geom();
+    if (S.phase === "readA1" || S.phase === "readA2") html = protractorLensHTML(g);
+    else if (S.phase === "readF1") html = dynoLensHTML(g.F1, "Динамометр лівий, Н");
+    else if (S.phase === "readF2") html = dynoLensHTML(g.F2, "Динамометр правий, Н");
+    else if (S.phase === "graphR") html = rulerLensHTML(S.cur ? S.cur.Rgr : g.Rgr);
     el.style.display = html ? "" : "none";
     if (html) el.innerHTML = html;
   }
 
-  /* ---------- дії частини A ---------- */
-  async function hangBody() {
-    if (S.busy || S.hung || S.phase !== "hangBody") return;
-    S.busy = true; updateUI();
-    await tween(650, e => { S.hangT = e; S.forceNow = F_TRUE * e; renderScene(); });
-    S.hung = true; S.busy = false;
-    renderScene(); updateUI(); focusInput();
-    setFeedback("success", "Брусок підвішено, тіло перебуває в спокої. Прочитайте покази динамометра за лупою та введіть силу тяжіння.");
-  }
-  function svgPoint(evt) {
-    const scene = $("scene");
-    const r = scene.getBoundingClientRect();
-    return { x: (evt.clientX - r.left) * 820 / r.width, y: (evt.clientY - r.top) * 580 / r.height };
-  }
-  function setupBodyDrag() {
-    const body = $("bodyG");
-    if (!body) return;
-    let dragging = false, startY = 0;
-    body.addEventListener("pointerdown", e => {
-      if (S.busy || !S.hung || S.phase !== "observeMove") return;
-      dragging = true;
-      startY = svgPoint(e).y;
-      try { body.setPointerCapture(e.pointerId); } catch (_) {}
-      e.preventDefault();
-    });
-    window.addEventListener("pointermove", e => {
-      if (!dragging) return;
-      const p = svgPoint(e);
-      S.demoOffset = clamp(p.y - startY, -62, 62);
-      S.forceNow = clamp(F_TRUE + S.demoOffset * 0.009, F_TRUE * 0.45, F_TRUE * 1.55);
-      if (S.demoOffset < -24) S.obsUp = true;
-      if (S.demoOffset > 24) S.obsDown = true;
-      renderScene(); renderLens();
-      setFeedback("",
-        S.demoOffset > 24 ? `Тягнете брусок униз — пружина розтягується, покази динамометра зросли приблизно до ${fmtTrim(S.forceNow, 1)} Н.`
-        : S.demoOffset < -24 ? `Піднімаєте брусок угору — пружина стискається, покази динамометра зменшилися приблизно до ${fmtTrim(S.forceNow, 1)} Н.`
-        : "Тягніть брусок угору або вниз і стежте за показами динамометра.");
-    });
-    window.addEventListener("pointerup", async () => {
-      if (!dragging) return;
-      dragging = false;
-      const off0 = S.demoOffset, f0 = S.forceNow;
-      await tween(350, e => {
-        S.demoOffset = lerp(off0, 0, e);
-        S.forceNow = lerp(f0, F_TRUE, e);
-        renderScene(); renderLens();
-      });
-      S.demoOffset = 0; S.forceNow = F_TRUE;
-      renderScene(); updateUI();
-    });
-  }
-  async function demoMove(dir) {
-    if (S.busy || !S.hung || S.phase !== "observeMove") return;
-    S.busy = true; updateUI();
-    const aObs = 2.5;
-    const target = F_TRUE * (G + (dir === "up" ? aObs : -aObs)) / G;
-    const offTarget = dir === "up" ? -58 : 58;
-    await tween(450, e => { S.forceNow = lerp(F_TRUE, target, e); S.demoOffset = lerp(0, offTarget, e); renderScene(); renderLens(); });
-    await waitMs(400);
-    await tween(450, e => { S.forceNow = lerp(target, F_TRUE, e); S.demoOffset = lerp(offTarget, 0, e); renderScene(); renderLens(); });
-    S.demoOffset = 0;
-    S.busy = false;
-    if (dir === "up") S.obsUp = true; else S.obsDown = true;
-    renderScene(); updateUI();
-    setFeedback("",
-      dir === "up"
-        ? `Прискорення вгору: покази динамометра зросли приблизно до ${fmtTrim(target, 1)} Н — вага тіла більша за силу тяжіння.`
-        : `Прискорення вниз: покази динамометра зменшилися приблизно до ${fmtTrim(target, 1)} Н — вага тіла менша за силу тяжіння. У спокої вага дорівнює силі тяжіння.`);
-  }
-
   /* ---------- текст кроків ---------- */
   function taskInfo() {
+    const t = S.trial;
     switch (S.phase) {
-      case "hangBody": return { label: "Виміряйте силу тяжіння бруска", hint: "Натисніть «Підвісити брусок» до гачка динамометра. Коли тіло заспокоїться, прочитайте покази за збільшеною лупою та введіть силу в ньютонах.", status: ["ready", "Підвісьте брусок"] };
-      case "observeMove": return { label: "Рух тіла вгору та вниз", hint: "Натисніть кнопки спостереження або потягніть брусок мишею вгору та вниз. Порівняйте покази динамометра (лупа) зі значенням у спокої, виконайте обидва рухи й натисніть «ОК».", status: ["ready", "Спостерігайте рух"] };
-      case "mass": return { label: "Обчисліть масу бруска", hint: "За виміряною силою тяжіння обчисліть масу тіла: m = F/g (g = 9,8 м/с²). Введіть результат у кілограмах.", status: ["measure", "Обчисліть m"] };
-      case "volume": return { label: "Визначте об'єм бруска", hint: "Прочитайте розміри бруска з таблички на схемі. Обчисліть об'єм V = a·b·c і введіть його в см³.", status: ["measure", "Обчисліть V"] };
-      case "density": return { label: "Обчисліть густину бруска", hint: "Обчисліть густину речовини бруска: ρ = m/V (об'єм переведіть у м³). Введіть результат у кг/м³.", status: ["measure", "Обчисліть ρ"] };
-      case "collOppSet": return { label: "Сили на одній прямій: протилежні напрями", hint: "На динамометрі висять три тягарці по 1 Н. Повзунком тяги другого динамометра (II) установіть його покази рівно 1 Н (тяга вгору) і натисніть «ОК».", status: ["ready", "Установіть тягу 1 Н"] };
-      case "collOppRead": return { label: "Покази фіксованого динамометра", hint: "За лупою прочитайте покази динамометра, закріпленого у штативі, і введіть їх у ньютонах.", status: ["measure", "Прочитайте покази"] };
-      case "collSameSet": return { label: "Сили на одній прямій: один напрям", hint: "Тепер висять два тягарці по 1 Н, а другий динамометр тягне вниз. Установіть його покази рівно 1 Н і натисніть «ОК».", status: ["ready", "Установіть тягу 1 Н"] };
-      case "collSameRead": return { label: "Покази фіксованого динамометра", hint: "За лупою прочитайте покази динамометра, закріпленого у штативі, і введіть їх у ньютонах.", status: ["measure", "Прочитайте покази"] };
-      case "angleRest": return { label: "Сили під кутом: перевірте рівновагу", hint: "Через блоки на точку O діють сили 4 Н (ліворуч) і 3 Н (праворуч), а вниз її тягнуть тягарці C силою 5 Н. Переконайтеся, що точка O в спокої, нитки розташовані під прямим кутом, і натисніть «ОК».", status: ["ready", "Перевірте рівновагу"] };
-      case "vecBuild": return { label: "Паралелограм сил", hint: "Побудуйте векторну діаграму: відкладіть від точки O вектори F₁ = 4 Н і F₂ = 3 Н уздовж ниток, потім побудуйте паралелограм і проведіть рівнодійну.", status: ["ready", "Побудуйте діаграму"] };
-      case "measureResult": return { label: "Виміряйте рівнодійну силу", hint: "За лупою виміряйте довжину рівнодійної (масштаб: 1 Н — 2 см) і введіть її в ньютонах.", status: ["measure", "Виміряйте F"] };
-      case "balanceForce": return { label: "Зрівноважувальна сила", hint: "Порахуйте тягарці, підвішені в точці O (кожен важить 1 Н), і введіть силу, що зрівноважує рівнодійну, у ньютонах.", status: ["measure", "Введіть силу"] };
-      default: return { label: "Готово", hint: "Дослід завершено. Порівняйте рівнодійну та зрівноважувальну сили й натисніть «Новий дослід».", status: ["correct", "Готово"] };
+      case "setAngles": {
+        const g = geom();
+        const prev = S.rows[t - 2];
+        const diff = prev ? ` Поточні кути α₁ = ${fmtTrim(g.a1, 0)}°, α₂ = ${fmtTrim(g.a2, 0)}°; попередні — ${fmtTrim(prev.a1, 0)}° і ${fmtTrim(prev.a2, 0)}° (сумарна зміна щонайменше 8°).` : "";
+        return { label: `Дослід ${t}: установіть кути ниток`, hint: `Тягніть динамометри вздовж стійок або повзунками, щоб задати кути α₁ і α₂ ниток до вертикалі.${diff} Тягарець масою 100 г висить у точці з’єднання ниток.`, status: ["ready", "Установіть кути"] };
+      }
+      case "readA1": return { label: `Дослід ${t}: кут лівої нитки α₁`, hint: "За лупою-транспортиром прочитайте кут α₁ лівої нитки від вертикалі (ліва червона риска) і введіть його в градусах.", status: ["measure", "Прочитайте α₁"] };
+      case "readA2": return { label: `Дослід ${t}: кут правої нитки α₂`, hint: "Прочитайте за лупою кут α₂ правої нитки від вертикалі (права синя риска) і введіть його в градусах.", status: ["measure", "Прочитайте α₂"] };
+      case "readF1": return { label: `Дослід ${t}: сила F₁`, hint: "Прочитайте покази лівого динамометра за лупою та введіть силу F₁ у ньютонах.", status: ["measure", "Прочитайте F₁"] };
+      case "readF2": return { label: `Дослід ${t}: сила F₂`, hint: "Прочитайте покази правого динамометра за лупою та введіть силу F₂ у ньютонах.", status: ["measure", "Прочитайте F₂"] };
+      case "calcR": return { label: `Дослід ${t}: рівнодійна за формулою`, hint: "Обчисліть рівнодійну двох сил за своїми виміряними значеннями: R = √(F₁² + F₂² + 2·F₁·F₂·cos(α₁+α₂)). Введіть результат у ньютонах.", status: ["measure", "Обчисліть R"] };
+      case "graphR": return { label: `Дослід ${t}: графічна рівнодійна`, hint: "Натисніть «Побудувати паралелограм», за лінійкою-лупою виміряйте довжину рівнодійної та введіть її в ньютонах.", status: ["measure", "Виміряйте R"] };
+      case "controlQ": return { label: "Контрольне питання", hint: "Під яким кутом одна до одної мають діяти дві рівні сили, щоб їхня рівнодійна дорівнювала кожній складовій? Введіть кут у градусах.", status: ["measure", "Відповідь на питання"] };
+      default: return { label: "Готово", hint: "Дослід завершено. Порівняйте рівнодійні з вагою тягарця та натисніть «Новий дослід».", status: ["correct", "Готово"] };
     }
   }
   function activeStep() {
-    if (S.phase === "done") return 5;
-    if (S.phase === "hangBody") return 1;
-    if (["observeMove", "mass", "volume", "density"].includes(S.phase)) return 2;
-    if (S.phase.startsWith("coll")) return 3;
+    if (S.phase === "done" || S.phase === "controlQ") return 5;
+    if (S.phase === "setAngles" && S.trial === 1) return 1;
+    if (["readA1", "readA2", "readF1", "readF2"].includes(S.phase)) return 2;
+    if (["calcR", "graphR"].includes(S.phase)) return 3;
     return 4;
   }
   function renderTable() {
     const set = (id, txt) => { const el = $(id); if (el) el.textContent = txt; };
-    for (const k of ["Fg", "m", "V", "rho", "Fopp", "Fsame", "Fres", "Fbal"]) {
-      set(k, S.vals[k] != null ? fmtTrim(S.vals[k], 2) : "—");
+    for (let i = 1; i <= 5; i++) {
+      const r = S.rows[i - 1];
+      set("a1_" + i, r && r.a1 != null ? fmtTrim(r.a1, 1) : "—");
+      set("a2_" + i, r && r.a2 != null ? fmtTrim(r.a2, 1) : "—");
+      set("as_1", "");
+      set("F1_" + i, r && r.F1 != null ? fmtTrim(r.F1, 2) : "—");
+      set("F2_" + i, r && r.F2 != null ? fmtTrim(r.F2, 2) : "—");
+      set("Rp_" + i, r && r.Rpr != null ? fmtTrim(r.Rpr, 2) : "—");
+      set("Rg_" + i, r && r.Rgr != null ? fmtTrim(r.Rgr, 2) : "—");
     }
   }
-  function showVec(id, on) { const el = $(id); if (el) el.style.opacity = on ? "1" : "0"; }
+  function ensureRow(t) { while (S.rows.length < t) S.rows.push({}); return S.rows[t - 1]; }
   function updateUI() {
     const t = taskInfo();
     const step = activeStep();
@@ -808,7 +893,7 @@
       li.classList.toggle("active", S.phase !== "done" && n === step);
       li.classList.toggle("done", n < step || S.phase === "done");
     });
-    $("stepTag").textContent = `крок ${step} з 5`;
+    $("stepTag").textContent = `крок ${step} з 5 · спроба ${Math.min(S.trial, 5)} з 5`;
     $("taskLabel").textContent = t.label;
     $("taskHint").textContent = t.hint;
     $("statusChip").className = "status " + (S.busy ? "busy" : t.status[0]);
@@ -817,42 +902,34 @@
       lastKey = S.phase;
       const inp0 = $("mainInput"); if (inp0) inp0.value = "";
     }
-    const measPhases = ["mass", "volume", "density", "collOppRead", "collSameRead", "measureResult", "balanceForce"];
-    const isMeas = measPhases.includes(S.phase) || (S.phase === "hangBody" && S.hung);
-    $("mainUnit").textContent = S.phase === "mass" ? "кг"
-      : S.phase === "volume" ? "см³"
-      : S.phase === "density" ? "кг/м³"
-      : isMeas ? "Н" : "—";
+    const isMeas = ["readA1", "readA2", "readF1", "readF2", "calcR", "graphR", "controlQ"].includes(S.phase);
+    $("mainUnit").textContent = ["readA1", "readA2", "controlQ"].includes(S.phase) ? "°"
+      : S.phase === "setAngles" || S.phase === "done" ? "—" : "Н";
     const inp = $("mainInput");
     inp.disabled = !isMeas || S.busy;
     $("mainBox").classList.toggle("locked", !(isMeas && !S.busy));
     $("mainBox").classList.toggle("awaiting", isMeas && !S.busy);
     let btnOk = false;
     if (!S.busy && S.phase !== "done") {
-      if (S.phase === "hangBody") btnOk = S.hung;
-      else if (S.phase === "observeMove") btnOk = S.obsUp && S.obsDown;
-      else if (S.phase === "angleRest") btnOk = true;
-      else if (S.phase.startsWith("coll") && S.phase.endsWith("Set")) btnOk = true;
+      if (S.phase === "setAngles") {
+        const g = geom();
+        const prev = S.rows[S.trial - 2];
+        btnOk = !prev || (Math.abs(g.a1 - prev.a1) + Math.abs(g.a2 - prev.a2)) >= 8;
+      } else if (S.phase === "graphR") btnOk = S.vecShown;
       else if (isMeas) btnOk = true;
     }
     $("mainBtn").disabled = !btnOk;
     const disp = (id, on) => { const el = $(id); if (el) el.style.display = on ? "" : "none"; };
-    disp("hangRow", S.phase === "hangBody" && !S.hung);
-    disp("obsRow", S.phase === "observeMove");
-    disp("pullRow", S.phase === "collOppSet" || S.phase === "collSameSet");
-    disp("vecRow", S.phase === "vecBuild");
-    const hb = $("hangBtn"); if (hb) hb.disabled = S.busy || S.hung;
-    const ou = $("obsUpBtn"), od = $("obsDownBtn");
-    if (ou) ou.disabled = S.busy || S.obsUp;
-    if (od) od.disabled = S.busy || S.obsDown;
-    const pr = $("pullRange");
-    if (pr) pr.disabled = !(S.phase === "collOppSet" || S.phase === "collSameSet") || S.busy;
-    const v1 = $("vec1Btn"), v2 = $("vec2Btn"), pb = $("paraBtn");
-    if (v1) v1.disabled = S.busy || S.vecStage >= 1;
-    if (v2) v2.disabled = S.busy || S.vecStage < 1 || S.vecStage >= 2;
-    if (pb) pb.disabled = S.busy || S.vecStage < 2 || S.vecStage >= 3;
+    disp("angleRow", S.phase === "setAngles");
+    disp("vecRow", S.phase === "graphR");
+    const pb = $("paraBtn");
+    if (pb) pb.disabled = S.busy || S.vecShown;
+    const s1 = $("h1Range"), s2 = $("h2Range");
+    if (s1) s1.disabled = S.phase !== "setAngles" || S.busy;
+    if (s2) s2.disabled = S.phase !== "setAngles" || S.busy;
     const live = (id, on) => { const el = $(id); if (el) el.classList.toggle("live", !S.busy && on); };
-    live("bodyG", (S.phase === "hangBody" && !S.hung) || S.phase === "observeMove");
+    live("dynoLG", S.phase === "setAngles");
+    live("dynoRG", S.phase === "setAngles");
     renderLens();
     renderTable();
   }
@@ -860,11 +937,12 @@
   /* ---------- перевірка ---------- */
   function finishAll() {
     S.phase = "done";
-    const v = S.vals;
+    const rows = S.rows.slice(0, 5);
+    const avg = k => rows.reduce((a, r) => a + (r[k] || 0), 0) / rows.length;
+    const Rp = avg("Rpr"), Rg = avg("Rgr");
     $("resultText").innerHTML =
-      `Сила тяжіння бруска та його вага в спокої: F = ${fmtTrim(v.Fg, 2)} Н; маса m = ${fmtTrim(v.m, 2)} кг, об'єм V = ${fmtTrim(v.V, 2)} см³, густина ρ = ${fmtTrim(v.rho, 2)} кг/м³.<br>` +
-      `Сили вздовж однієї прямої: протилежні напрями — покази фіксованого динамометра ${fmtTrim(v.Fopp, 2)} Н (3 Н − 1 Н); один напрям — ${fmtTrim(v.Fsame, 2)} Н (2 Н + 1 Н).<br>` +
-      `<span style="opacity:.85">Висновок: у спокої вага тіла дорівнює силі тяжіння; за прискорення вгору покази динамометра більші, за прискорення вниз — менші. Сили, що діють уздовж однієї прямої, додаються алгебрично. Рівнодійна сил 3 Н і 4 Н під прямим кутом дорівнює ${fmtTrim(v.Fres, 2)} Н і зрівноважується силою ${fmtTrim(v.Fbal, 2)} Н, що підтверджує правило паралелограма.</span>`;
+      `Середня рівнодійна за формулою Rпр = ${fmtTrim(Rp, 2)} Н, графічна Rгр = ${fmtTrim(Rg, 2)} Н, вага тягарця mg = ${fmtTrim(W, 2)} Н.<br>` +
+      `<span style="opacity:.85">Висновок: зрівноважувальна сила дорівнює вазі тягарця; графічна рівнодійна, побудована за правилом паралелограма, збігається з обчисленою за формулою в межах похибок вимірювань (Δα ≈ 1°, ΔF ≈ 0,05 Н). Дві рівні сили дають рівнодійну, рівну складовій, за кута 120° між ними; загалом вона змінюється від |F₁−F₂| до F₁+F₂.</span>`;
     $("resultCard").classList.remove("hidden");
     $("doneCount").textContent = String(Number($("doneCount").textContent || "0") + 1);
     updateUI();
@@ -872,133 +950,94 @@
   function checkAnswer() {
     if (S.busy || S.phase === "done") return;
     const v = parseNum($("mainInput").value);
-    const measPhases = ["mass", "volume", "density", "collOppRead", "collSameRead", "measureResult", "balanceForce"];
-    const needNum = measPhases.includes(S.phase) || (S.phase === "hangBody" && S.hung);
-    if (needNum && !Number.isFinite(v)) { wrong("Введіть число (можна з комою)."); return; }
-    if (S.phase === "hangBody") {
-      if (!S.hung) { wrong("Спочатку підвісьте брусок до гачка динамометра."); return; }
-      if (Math.abs(v - F_TRUE) > 0.15) { wrong("Неправильно. Прочитайте ще раз покази динамометра за лупою."); return; }
-      S.vals.Fg = v;
-      S.phase = "observeMove";
-      setFeedback("success", `F = ${fmtTrim(v, 2)} Н — записано. Тепер поспостерігайте за показами під час руху тіла.`);
-      updateUI(); return;
-    }
-    if (S.phase === "observeMove") {
-      if (!S.obsUp || !S.obsDown) { wrong("Виконайте обидва рухи: натисніть кнопки спостереження або потягніть брусок вгору та вниз."); return; }
-      S.phase = "mass";
-      setFeedback("success", "Висновок спостереження записано. Обчисліть масу бруска за формулою m = F/g.");
-      updateUI(); focusInput(); return;
-    }
-    if (S.phase === "mass") {
-      const cons = S.vals.Fg / G;
-      if (Math.abs(v - cons) > cons * 0.12 && Math.abs(v - M_TRUE) > M_TRUE * 0.12) { wrong("Неправильно. Обчисліть масу за формулою m = F/g для свого виміряного значення сили."); return; }
-      S.vals.m = v;
-      S.phase = "volume";
-      setFeedback("success", `m = ${fmtTrim(v, 3)} кг — записано. Визначте об'єм бруска за розмірами на схемі.`);
-      updateUI(); focusInput(); return;
-    }
-    if (S.phase === "volume") {
-      if (Math.abs(v - V_TRUE) > Math.max(3, V_TRUE * 0.03)) { wrong("Неправильно. Об'єм прямокутного бруска: V = a·b·c за розмірами, підписаними на схемі."); return; }
-      S.vals.V = v;
-      S.phase = "density";
-      setFeedback("success", `V = ${fmtTrim(v, 2)} см³ — записано. Обчисліть густину ρ = m/V.`);
-      updateUI(); focusInput(); return;
-    }
-    if (S.phase === "density") {
-      const cons = S.vals.m / (S.vals.V * 1e-6);
-      if (Math.abs(v - cons) > cons * 0.15 && Math.abs(v - RHO_TRUE) > RHO_TRUE * 0.15) { wrong("Неправильно. Обчисліть густину за своїми масою та об'ємом (об'єм у м³)."); return; }
-      S.vals.rho = v;
-      S.phase = "collOppSet";
-      S.pull = 0;
-      setFeedback("success", `ρ = ${fmtTrim(v, 2)} кг/м³ — записано. Перейдемо до сил, що діють уздовж однієї прямої.`);
-      renderScene(); updateUI(); return;
-    }
-    if (S.phase === "collOppSet" || S.phase === "collSameSet") {
-      const opp = S.phase === "collOppSet";
-      if (Math.abs(S.pull - 1) > 0.15) { wrong("Установіть покази другого динамометра рівно 1 Н повзунком тяги."); return; }
-      S.pullSet = S.pull;
-      S.phase = opp ? "collOppRead" : "collSameRead";
-      setFeedback("success", "Тягу зафіксовано. Прочитайте покази динамометра у штативі за лупою.");
+    const measPhases = ["readA1", "readA2", "readF1", "readF2", "calcR", "graphR", "controlQ"];
+    if (measPhases.includes(S.phase) && !Number.isFinite(v)) { wrong("Введіть число (можна з комою)."); return; }
+    const row = ensureRow(S.trial);
+    if (S.phase === "setAngles") {
+      const g = geom();
+      const prev = S.rows[S.trial - 2];
+      if (prev && (Math.abs(g.a1 - prev.a1) + Math.abs(g.a2 - prev.a2)) < 8) { wrong("Змініть кути ниток (сумарно щонайменше на 8°) порівняно з попередньою спробою."); return; }
+      S.cur = g;
+      S.vecShown = false;
+      const vg = $("vecG"); if (vg) vg.style.opacity = "0";
+      S.phase = "readA1";
+      setFeedback("success", "Кути встановлено. Прочитайте кути α₁ і α₂ за лупою-транспортиром.");
       renderScene(); updateUI(); focusInput(); return;
     }
-    if (S.phase === "collOppRead" || S.phase === "collSameRead") {
-      const opp = S.phase === "collOppRead";
-      const net = opp ? 3 - S.pullSet : 2 + S.pullSet;
-      if (Math.abs(v - net) > 0.15) { wrong("Неправильно. Прочитайте ще раз покази фіксованого динамометра за лупою."); return; }
-      S.vals[opp ? "Fopp" : "Fsame"] = v;
-      if (opp) {
-        S.phase = "collSameSet"; S.pull = 0;
-        setFeedback("success", `Покази: ${fmtTrim(v, 2)} Н. Сила тяги в протилежному напрямі зменшила навантаження. Тепер встановіть тягу вниз.`);
+    if (S.phase === "readA1" || S.phase === "readA2") {
+      const key = S.phase === "readA1" ? "a1" : "a2";
+      const tru = S.cur[key];
+      if (Math.abs(v - tru) > 1.5) { wrong(`Неправильно. Прочитайте ще раз кут ${key === "a1" ? "α₁" : "α₂"} за лупою-транспортиром.`); return; }
+      row[key] = v;
+      S.phase = key === "a1" ? "readA2" : "readF1";
+      setFeedback("success", `${key === "a1" ? "α₁" : "α₂"} = ${fmtTrim(v, 1)}° — записано.`);
+      updateUI(); focusInput(); return;
+    }
+    if (S.phase === "readF1" || S.phase === "readF2") {
+      const key = S.phase === "readF1" ? "F1" : "F2";
+      if (Math.abs(v - S.cur[key]) > 0.09) { wrong(`Неправильно. Прочитайте ще раз покази ${key === "F1" ? "лівого" : "правого"} динамометра за лупою.`); return; }
+      row[key] = v;
+      S.phase = key === "F1" ? "readF2" : "calcR";
+      setFeedback("success", `${key} = ${fmtTrim(v, 2)} Н — записано.`);
+      updateUI(); focusInput(); return;
+    }
+    if (S.phase === "calcR") {
+      const cons = Math.sqrt(row.F1 * row.F1 + row.F2 * row.F2 + 2 * row.F1 * row.F2 * Math.cos((row.a1 + row.a2) * Math.PI / 180));
+      if (Math.abs(v - cons) > cons * 0.10 && Math.abs(v - S.cur.Rpr) > S.cur.Rpr * 0.10) {
+        wrong("Неправильно. Обчисліть R = √(F₁² + F₂² + 2·F₁·F₂·cos(α₁+α₂)) за своїми виміряними значеннями.");
+        return;
+      }
+      row.Rpr = v;
+      S.phase = "graphR";
+      setFeedback("success", `R = ${fmtTrim(v, 2)} Н — записано. Тепер побудуйте паралелограм і виміряйте графічну рівнодійну.`);
+      updateUI(); focusInput(); return;
+    }
+    if (S.phase === "graphR") {
+      if (!S.vecShown) { wrong("Спочатку натисніть «Побудувати паралелограм»."); return; }
+      if (Math.abs(v - S.cur.Rgr) > 0.14 && Math.abs(v - row.Rpr) > 0.15) {
+        wrong("Неправильно. Виміряйте довжину рівнодійної на діаграмі за лінійкою-лупою.");
+        return;
+      }
+      row.Rgr = v;
+      if (S.trial >= 5) {
+        S.phase = "controlQ";
+        setFeedback("success", "Усі п’ять вимірювань виконано. Дайте відповідь на контрольне питання.");
       } else {
-        S.phase = "angleRest";
-        setFeedback("success", `Покази: ${fmtTrim(v, 2)} Н. Сила тяги в тому самому напрямі збільшила навантаження. Перейдемо до сил під кутом.`);
+        S.trial += 1;
+        S.phase = "setAngles";
+        setFeedback("success", `Графічна рівнодійна: ${fmtTrim(v, 2)} Н. Змініть кути ниток і повторіть дослід.`);
       }
       renderScene(); updateUI(); focusInput(); return;
     }
-    if (S.phase === "angleRest") {
-      S.phase = "vecBuild"; S.vecStage = 0;
-      setFeedback("success", "Точка O в спокої, нитки під прямим кутом. Побудуйте векторну діаграму кнопками нижче.");
-      updateUI(); return;
-    }
-    if (S.phase === "measureResult") {
-      if (Math.abs(v - 5) > 0.4) { wrong("Неправильно. Виміряйте довжину рівнодійної за лупою та переведіть у ньютони за масштабом."); return; }
-      S.vals.Fres = v;
-      S.phase = "balanceForce";
-      setFeedback("success", `Рівнодійна: ${fmtTrim(v, 2)} Н — записано. Порахуйте зрівноважувальну силу.`);
-      updateUI(); focusInput(); return;
-    }
-    if (S.phase === "balanceForce") {
-      if (Math.abs(v - 5) > 0.3) { wrong("Неправильно. Порахуйте тягарці в точці O: кожен тягарець важить 1 Н."); return; }
-      S.vals.Fbal = v;
-      setFeedback("success", `Зрівноважувальна сила: ${fmtTrim(v, 2)} Н — записано. Усі вимірювання виконано.`);
+    if (S.phase === "controlQ") {
+      if (Math.abs(v - 120) > 6) { wrong("Неправильно. Подумайте про трикутник сил: рівнодійна дорівнює складовій, коли всі сторони трикутника рівні."); return; }
+      setFeedback("success", "Саме так: 120°. Усі досліди виконано.");
       finishAll(); return;
     }
   }
 
   /* ---------- події ---------- */
-  const hb = $("hangBtn");
-  if (hb) hb.addEventListener("click", hangBody);
-  const ou = $("obsUpBtn"), od = $("obsDownBtn");
-  if (ou) ou.addEventListener("click", () => demoMove("up"));
-  if (od) od.addEventListener("click", () => demoMove("down"));
-  const pr = $("pullRange");
-  if (pr) pr.addEventListener("input", e => {
-    if (!["collOppSet", "collSameSet"].includes(S.phase)) return;
-    S.pull = clamp(Math.round(Number(e.target.value) * 10) / 10, 0, 2);
-    renderScene(); updateUI();
-  });
-  const v1b = $("vec1Btn"), v2b = $("vec2Btn"), pb = $("paraBtn");
-  if (v1b) v1b.addEventListener("click", () => {
-    if (S.vecStage >= 1 || S.phase !== "vecBuild") return;
-    S.vecStage = 1; showVec("vecF1", true);
-    setFeedback("", "Вектор F₁ = 4 Н відкладено вздовж лівої нитки. Відкладіть вектор F₂ = 3 Н уздовж правої нитки.");
-    updateUI();
-  });
-  if (v2b) v2b.addEventListener("click", () => {
-    if (S.vecStage !== 1 || S.phase !== "vecBuild") return;
-    S.vecStage = 2; showVec("vecF2", true);
-    setFeedback("", "Вектор F₂ = 3 Н відкладено. Побудуйте паралелограм на векторах F₁ і F₂.");
-    updateUI();
-  });
-  if (pb) pb.addEventListener("click", () => {
-    if (S.vecStage !== 2 || S.phase !== "vecBuild") return;
-    S.vecStage = 3;
-    showVec("vecPara", true); showVec("vecRes", true); showVec("vecBal", true);
-    S.phase = "measureResult";
-    setFeedback("success", "Паралелограм побудовано, рівнодійну проведено. Виміряйте її довжину за лупою.");
+  const pb = $("paraBtn");
+  if (pb) pb.addEventListener("click", async () => {
+    if (S.phase !== "graphR" || S.vecShown || S.busy) return;
+    S.busy = true; updateUI();
+    const vg = $("vecG");
+    if (vg) vg.style.opacity = "1";
+    S.vecShown = true;
+    renderScene();
+    await waitMs(350);
+    S.busy = false;
+    setFeedback("", "Паралелограм побудовано. Виміряйте довжину зеленої рівнодійної за лупою.");
     updateUI(); focusInput();
   });
-  const bodyEl = $("bodyG");
-  if (bodyEl) bodyEl.addEventListener("click", () => { if (S.phase === "hangBody" && !S.hung) hangBody(); });
-  setupBodyDrag();
   $("mainBtn").addEventListener("click", checkAnswer);
   $("mainInput").addEventListener("input", e => { e.target.value = cleanInput(e.target.value); });
   $("mainInput").addEventListener("keydown", e => { if (e.key === "Enter" && !$("mainBtn").disabled) checkAnswer(); });
   $("resetBtn").addEventListener("click", () => location.reload());
   const nr = $("newRunBtn");
   if (nr) nr.addEventListener("click", () => location.reload());
+  setupDrag();
 
-  setBodyDims();
   renderScene();
   updateUI();
 })();

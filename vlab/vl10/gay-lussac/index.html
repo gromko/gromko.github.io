@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Експериментальне підтвердження закону Гей-Люссака — онлайн-симулятор</title>
+<style>
+  :root{
+    --bg0:#061016; --bg1:#0a1820;
+    --brd:rgba(255,255,255,.09);
+    --text:#e9f2f6; --muted:#92a8b4;
+    --cyan:#5fd7f5; --cyan2:#a9edff;
+    --green:#7fe3b0; --red:#ff9187; --amber:#ffc776;
+    --warm:#ffb08f;
+    --shadow:0 24px 60px rgba(0,0,0,.5);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    min-height:100vh; color:var(--text);
+    font-family:"Inter","Segoe UI",Roboto,system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+    background:
+      radial-gradient(1100px 620px at 14% -14%, #173441 0%, transparent 60%),
+      radial-gradient(950px 620px at 104% 2%, #102a38 0%, transparent 58%),
+      linear-gradient(180deg,var(--bg1),var(--bg0) 62%);
+    background-attachment:fixed;
+  }
+  .wrap{max-width:1240px;margin:0 auto;padding:28px 22px 44px}
+  header.top{display:flex;align-items:flex-start;justify-content:space-between;gap:22px;margin-bottom:20px}
+  .eyebrow{display:flex;align-items:center;gap:9px;font-size:10.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--cyan);font-weight:650}
+  .eyebrow::before{content:"";width:24px;height:1px;background:linear-gradient(90deg,transparent,var(--cyan))}
+  h1{font-size:clamp(23px,2.6vw,34px);line-height:1.14;letter-spacing:-.02em;margin:9px 0 8px;font-weight:760}
+  h1 em{font-style:normal;color:var(--cyan2)}
+  .sub{margin:0;max-width:740px;font-size:13.5px;line-height:1.6;color:var(--muted)}
+  .top-actions{display:flex;align-items:center;gap:9px;flex-shrink:0;padding-top:6px;flex-wrap:wrap;justify-content:flex-end}
+  .counter{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:#9db2bd;border:1px solid var(--brd);background:rgba(255,255,255,.04);border-radius:11px;padding:9px 13px;white-space:nowrap}
+  .counter b{color:#eafbff;font-weight:700;font-variant-numeric:tabular-nums}
+  .btn{
+    appearance:none;border:1px solid var(--brd);border-radius:12px;background:rgba(255,255,255,.06);
+    color:var(--text);font:inherit;font-size:12.5px;font-weight:650;padding:10px 15px;cursor:pointer;
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;
+    transition:transform .15s ease,background .15s ease,border-color .15s ease,box-shadow .15s ease,opacity .15s ease;
+  }
+  .btn:hover{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.18);transform:translateY(-1px)}
+  .btn:active{transform:translateY(0) scale(.985)}
+  .btn:disabled{opacity:.38;cursor:not-allowed;transform:none;box-shadow:none}
+  .btn.primary{
+    background:linear-gradient(180deg,#8ae6fb,#3fc3e6);color:#04242e;border-color:rgba(255,255,255,.35);
+    box-shadow:0 10px 26px rgba(55,190,225,.24),inset 0 1px 0 rgba(255,255,255,.7);
+  }
+  .btn.primary:hover{background:linear-gradient(180deg,#a4efff,#50cdec);box-shadow:0 12px 30px rgba(55,190,225,.32),inset 0 1px 0 rgba(255,255,255,.75)}
+  .btn .ico{width:15px;height:15px;flex:0 0 auto}
+  .btn.wide{width:100%}
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:18px;align-items:start}
+  .stage{
+    position:relative;border:1px solid var(--brd);border-radius:22px;padding:14px;
+    background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.02));
+    box-shadow:var(--shadow);overflow:hidden;
+  }
+  .stage-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:2px 4px 12px}
+  .status{display:inline-flex;align-items:center;gap:9px;font-size:11.5px;font-weight:600;color:var(--muted)}
+  .status .dot{width:8px;height:8px;border-radius:50%;background:#7f95a3;box-shadow:0 0 0 4px rgba(127,149,163,.1);transition:all .25s ease}
+  .status.ready .dot{background:var(--cyan);box-shadow:0 0 0 4px rgba(95,215,245,.12),0 0 12px rgba(95,215,245,.5)}
+  .status.busy .dot{background:var(--amber);box-shadow:0 0 0 4px rgba(255,199,118,.12),0 0 12px rgba(255,199,118,.55);animation:blink 1s ease infinite}
+  .status.measure .dot{background:var(--cyan2);box-shadow:0 0 0 4px rgba(169,237,255,.12),0 0 12px rgba(169,237,255,.6)}
+  .status.correct .dot{background:var(--green);box-shadow:0 0 0 4px rgba(127,227,176,.14),0 0 14px rgba(127,227,176,.7)}
+  @keyframes blink{0%,100%{opacity:1}50%{opacity:.45}}
+  .stage-note{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#6f8794;white-space:nowrap}
+  .scene-wrap{border-radius:16px;overflow:hidden;background:radial-gradient(720px 520px at 48% 36%,#12303e 0%,#0a1b24 58%,#071219 100%);border:1px solid rgba(255,255,255,.05)}
+  .scene{display:block;width:100%;height:auto;user-select:none}
+  .stage-foot{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 5px 2px;font-size:11.5px;color:#718895}
+  .stage-foot b{color:#a9c2ce;font-weight:650}
+  .panel{display:flex;flex-direction:column;gap:14px}
+  .card{border:1px solid var(--brd);border-radius:18px;background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.022));box-shadow:0 16px 34px rgba(0,0,0,.28)}
+  .pad{padding:16px}
+  .card h2{margin:0;font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);font-weight:650}
+  .card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+  .precision{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:#758d9a;text-align:right}
+  .steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}
+  .steps li{display:flex;gap:10px;align-items:flex-start;padding:8px 9px;border-radius:10px;border:1px solid transparent;transition:background .2s ease,border-color .2s ease}
+  .steps .n{flex:0 0 auto;width:21px;height:21px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:700;color:#8ba1ad;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);font-variant-numeric:tabular-nums;transition:all .2s ease}
+  .steps b{display:block;font-size:12px;color:#cfe2ea;font-weight:650;line-height:1.3}
+  .steps .s{display:block;font-size:11px;color:#7d95a2;line-height:1.45;margin-top:2px}
+  .steps li.active{background:rgba(95,215,245,.075);border-color:rgba(95,215,245,.26)}
+  .steps li.active .n{background:linear-gradient(180deg,#8ae6fb,#3fc3e6);color:#05242e;border-color:rgba(255,255,255,.35);box-shadow:0 4px 12px rgba(63,195,230,.35)}
+  .steps li.active b{color:#eafbff}
+  .steps li.done .n{background:rgba(127,227,176,.16);color:#9ff0c8;border-color:rgba(127,227,176,.35)}
+  .task-label{display:block;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:#7f95a2;margin-bottom:8px}
+  .task-hint{font-size:11px;line-height:1.5;color:#7e95a1;margin:8px 0 0}
+  .answer-row{display:flex;align-items:stretch;gap:8px;margin-bottom:9px}
+  .answer-box{flex:1;display:flex;align-items:center;gap:6px;border:1px solid rgba(95,215,245,.24);background:rgba(4,26,34,.55);border-radius:12px;padding:2px 12px;transition:border-color .2s ease,box-shadow .2s ease,opacity .2s ease}
+  .answer-box:focus-within{border-color:rgba(95,215,245,.7);box-shadow:0 0 0 3px rgba(95,215,245,.12)}
+  .answer-box.locked{opacity:.45}
+  .answer-box.awaiting{border-color:rgba(95,215,245,.55);box-shadow:0 0 0 3px rgba(95,215,245,.09)}
+  .answer-box input:disabled{color:#8ea6b2}
+  .answer-box input{width:100%;min-width:0;border:0;background:transparent;color:#eafbff;font:inherit;font-size:20px;font-weight:700;padding:6px 0;outline:none;font-variant-numeric:tabular-nums}
+  .answer-box .unit{font-size:11px;font-weight:650;color:#7f9fac;white-space:nowrap}
+  .feedback{margin-top:2px;border-radius:10px;padding:9px 11px;font-size:11.5px;line-height:1.5;color:#9db2bd;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.06)}
+  .feedback.error{color:#ffb7b1;background:rgba(255,90,80,.09);border-color:rgba(255,120,110,.25)}
+  .feedback.success{color:#baf3d8;background:rgba(70,210,140,.1);border-color:rgba(110,230,170,.28)}
+  .tbl{width:100%;border-collapse:collapse;font-size:11.5px;font-variant-numeric:tabular-nums}
+  .tbl th{font-size:9px;letter-spacing:.07em;text-transform:uppercase;color:#7a919e;font-weight:650;padding:0 3px 7px;text-align:right;white-space:nowrap}
+  .tbl th:first-child{text-align:left}
+  .tbl td{padding:7px 3px;border-top:1px solid rgba(255,255,255,.07);text-align:right;color:#e3f1f7}
+  .tbl td:first-child{text-align:left;color:#a9bec9}
+  .tbl td.na{color:#4b636f}
+  .result{border:1px solid rgba(127,227,176,.32);border-radius:14px;padding:13px;background:linear-gradient(180deg,rgba(70,210,140,.12),rgba(70,210,140,.04))}
+  .result h3{margin:0 0 7px;font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:#9ff0c8;font-weight:700}
+  .result p{margin:0 0 9px;font-size:11.5px;line-height:1.55;color:#c6e8d7}
+  .hidden{display:none!important}
+  .footer-note{margin:2px 4px 0;font-size:10.5px;line-height:1.6;color:#6f8794}
+  .footer-note sub{font-size:.82em}
+  ::selection{background:rgba(95,215,245,.28)}
+  #handG{transition:opacity .18s ease}
+  #scene .act{cursor:default;outline:none}
+  #scene .act.live{cursor:pointer}
+  #scene .act.live .glowable{filter:drop-shadow(0 0 6px rgba(95,215,245,.65));transition:filter .2s ease}
+  #scene .act.live:hover .glowable,#scene .act.live:focus .glowable{filter:drop-shadow(0 0 11px rgba(95,215,245,.95))}
+  #ammeterG.live,#rheoG.live,#spoolG.live,#core40G.live,#spareCoilG.live,#compassG.live,#probnikG.live{filter:drop-shadow(0 0 6px rgba(95,215,245,.8)) drop-shadow(0 0 14px rgba(95,215,245,.5));animation:instGlowPulse 1.2s ease-in-out infinite}
+  @keyframes instGlowPulse{0%,100%{filter:drop-shadow(0 0 5px rgba(95,215,245,.65)) drop-shadow(0 0 12px rgba(95,215,245,.4))}50%{filter:drop-shadow(0 0 10px rgba(95,215,245,.95)) drop-shadow(0 0 22px rgba(95,215,245,.65))}}
+  @media (prefers-reduced-motion:reduce){#ammeterG.live,#rheoG.live,#spoolG.live,#core40G.live,#spareCoilG.live,#compassG.live,#probnikG.live{animation:none}}
+  #magnet1G.live,#magnet2G.live,#coilG.live{filter:drop-shadow(0 0 6px rgba(95,215,245,.8)) drop-shadow(0 0 14px rgba(95,215,245,.5));animation:instGlowPulse 1.2s ease-in-out infinite}
+  @media (prefers-reduced-motion:reduce){#magnet1G.live,#magnet2G.live,#coilG.live{animation:none}}
+  .choice-row{display:flex;gap:8px;margin:0 0 10px;flex-wrap:wrap}
+  .choice{flex:1;min-width:96px}
+  .choice.sel{background:rgba(95,215,245,.28);border-color:rgba(95,215,245,.75);color:#eafbff}
+  #scene .act:focus-visible{outline:2px solid rgba(95,215,245,.8);outline-offset:2px}
+  #stirG .halo{opacity:0;transition:opacity .2s ease}
+  #stirG.live .halo{opacity:.55;animation:stirPulse 1.2s ease-in-out infinite}
+  #stirG.live .glowable{filter:drop-shadow(0 0 4px rgba(95,215,245,.95)) drop-shadow(0 0 12px rgba(95,215,245,.9))}
+  @keyframes stirPulse{0%,100%{opacity:.25}50%{opacity:.8}}
+  @media (prefers-reduced-motion:reduce){#stirG.live .halo{animation:none}}
+  #metalG.hot .glowable{filter:drop-shadow(0 0 9px rgba(255,140,70,.95))!important}
+  #kettleBubbles{opacity:0;transition:opacity .3s ease}
+  #kettle.busy #kettleBubbles{opacity:1}
+  #kettleBubbles circle{animation:bubbleUp 1.15s linear infinite}
+  #kettleBubbles circle:nth-child(2){animation-delay:.38s}
+  #kettleBubbles circle:nth-child(3){animation-delay:.75s}
+  @keyframes bubbleUp{0%{transform:translateY(0);opacity:0}22%{opacity:.9}100%{transform:translateY(-34px);opacity:0}}
+  #kettleSteam{opacity:.85;transition:opacity .4s ease}
+  #kettle.busy #kettleSteam{opacity:1}
+  #kettleSteam path{transform-box:fill-box;transform-origin:50% 100%;animation:steamRise 2.8s ease-out infinite;opacity:0}
+  #kettle.busy #kettleSteam path{animation-duration:1.6s}
+  #kettleSteam path:nth-child(2){animation-delay:.9s}
+  #kettleSteam path:nth-child(3){animation-delay:1.8s}
+  @keyframes steamRise{
+    0%{transform:translate(0,10px) scale(.7,.5);opacity:0}
+    20%{opacity:.85}
+    55%{transform:translate(-3px,-8px) scale(1,.95);opacity:.65}
+    100%{transform:translate(4px,-30px) scale(1.15,1.25);opacity:0}
+  }
+  @media (prefers-reduced-motion:reduce){#kettleSteam path{animation:none;opacity:.5}}
+  @media (max-width:1080px){.layout{grid-template-columns:1fr}.panel{display:grid;grid-template-columns:1fr 1fr;align-items:start}.panel .wide-card{grid-column:1/-1}}
+  @media (max-width:720px){.wrap{padding:18px 14px 30px}.layout{grid-template-columns:1fr}}
+  #scene .flowdot{display:none;filter:drop-shadow(0 0 5px rgba(255,45,25,.95)) drop-shadow(0 0 2px rgba(255,60,20,.9))}
+  #scene.on .flowdot{display:block}
+  #rheoHandle{cursor:grab}
+  #rheoTrack{cursor:pointer;touch-action:none}
+  #rheoHandle{touch-action:none}
+  input[type=range]{width:100%;accent-color:#5fd7f5;margin:10px 0 2px}
+  .ctl-label{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:11px;color:#9db2bd;margin-top:12px}
+  .ctl-label b{color:#eafbff;font-variant-numeric:tabular-nums}
+  .range-scale{display:flex;justify-content:space-between;font-size:9.5px;color:#718895;margin-top:2px}
+  #lampBulb{fill:#7d8a94;transition:fill .25s}
+  #lampG.on #lampBulb{fill:#ffdf6b;filter:drop-shadow(0 0 12px rgba(255,215,94,.95))}
+  #mirrorHandle{cursor:grab;touch-action:none}
+  #mirrorG.live{filter:drop-shadow(0 0 6px rgba(95,215,245,.8)) drop-shadow(0 0 14px rgba(95,215,245,.5));animation:instGlowPulse 1.2s ease-in-out infinite}
+  @media (prefers-reduced-motion:reduce){#mirrorG.live{animation:none}}
+  .markTarget{cursor:pointer;animation:markPulse 1.1s ease-in-out infinite}
+  @keyframes markPulse{0%,100%{opacity:.35}50%{opacity:1}}
+  @media (prefers-reduced-motion:reduce){.markTarget{animation:none}}
+  #convLensG{cursor:grab}
+  #convLensG.live{filter:drop-shadow(0 0 6px rgba(95,215,245,.8)) drop-shadow(0 0 14px rgba(95,215,245,.5));animation:instGlowPulse 1.2s ease-in-out infinite}
+  @media (prefers-reduced-motion:reduce){#convLensG.live{animation:none}}
+  #ballG.live{filter:drop-shadow(0 0 6px rgba(95,215,245,.85)) drop-shadow(0 0 14px rgba(95,215,245,.5));animation:instGlowPulse 1.2s ease-in-out infinite}
+  @media (prefers-reduced-motion:reduce){#ballG.live{animation:none}}
+  #ballG{cursor:grab;touch-action:none}
+  #clampG{cursor:grab;touch-action:none}
+  #tubeG.live,#thermoG.live{filter:drop-shadow(0 0 6px rgba(95,215,245,.85)) drop-shadow(0 0 14px rgba(95,215,245,.5));animation:instGlowPulse 1.2s ease-in-out infinite}
+  #tubeG.live{cursor:pointer}
+  @media (prefers-reduced-motion:reduce){#tubeG.live,#thermoG.live{animation:none}}
+  #hotSteam{opacity:0;transition:opacity .3s ease} #hotSteam path{transform-box:fill-box;transform-origin:50% 100%;animation:steamRise 2.6s ease-out infinite;opacity:0} #hotSteam path:nth-child(2){animation-delay:.8s} #hotSteam path:nth-child(3){animation-delay:1.6s}
+  #clampG.live{filter:drop-shadow(0 0 6px rgba(95,215,245,.85)) drop-shadow(0 0 14px rgba(95,215,245,.5));animation:instGlowPulse 1.2s ease-in-out infinite}
+  @media (prefers-reduced-motion:reduce){#clampG.live{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <div class="eyebrow">Молекулярна фізика · 10 клас</div>
+      <h1>Експериментальне підтвердження <em>закону Гей-Люссака</em></h1>
+      <p class="sub">Повітря в пробірці нагрівають, а потім охолоджують за атмосферного тиску: виміряйте висоту стовпа повітря й температури, переведіть їх у кельвіни та перевірте співвідношення l₁/l₂ = T₁/T₂ у межах похибок.</p>
+    </div>
+    <div class="top-actions">
+      <span class="counter">Дослідів: <b id="doneCount">0</b></span>
+      <button class="btn" id="resetBtn" type="button">Скинути</button>
+    </div>
+  </header>
+  <main class="layout">
+    <section class="stage">
+      <div class="stage-bar">
+        <div class="status ready" id="statusChip"><span class="dot"></span><span id="statusText">Виміряйте довжину пробірки</span></div>
+      </div>
+      <div class="scene-wrap">
+        <svg class="scene" id="scene" viewBox="0 0 820 580" role="img" aria-label="Пробірка, посудина з гарячою водою, склянка з холодною водою і термометр">
+  <defs>
+    <linearGradient id="benchTop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#38505c"/><stop offset=".5" stop-color="#223541"/><stop offset="1" stop-color="#15252e"/></linearGradient>
+    <linearGradient id="mercuryGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff8d70"/><stop offset=".5" stop-color="#e94f33"/><stop offset="1" stop-color="#a92a17"/></linearGradient>
+    <linearGradient id="hotWaterGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffc9a3"/><stop offset=".55" stop-color="#f7a56f"/><stop offset="1" stop-color="#e07f4e"/></linearGradient>
+    <linearGradient id="rulerWood" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#edcf9a"/><stop offset=".5" stop-color="#dbb877"/><stop offset="1" stop-color="#bd9754"/></linearGradient>
+  </defs>
+  <rect width="820" height="580" fill="#071219"/>
+  <rect x="16" y="470" width="788" height="16" rx="8" fill="url(#benchTop)"/>
+  <rect x="16" y="484" width="788" height="12" rx="6" fill="#0a151c"/>
+
+  <!-- посудина з гарячою водою -->
+  <path d="M 95 205 H 235 L 228 456 Q 228 470 214 470 H 116 Q 102 470 102 456 Z" fill="rgba(160,210,230,.10)" stroke="#8fb6c9" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M 101 285 H 229 L 226 448 Q 226 460 214 460 H 116 Q 104 460 104 448 Z" fill="url(#hotWaterGrad)" opacity=".55"/>
+  <line x1="101" y1="285" x2="229" y2="285" stroke="#ffddc8" stroke-width="2" opacity=".9"/>
+
+  <!-- склянка з холодною водою -->
+  <path d="M 455 300 H 565 L 560 456 Q 560 470 546 470 H 474 Q 460 470 460 456 Z" fill="rgba(160,210,230,.10)" stroke="#8fb6c9" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M 460 350 H 559 L 556 448 Q 556 460 544 460 H 476 Q 464 460 464 448 Z" fill="#6fc3e7" opacity=".26"/>
+  <line x1="460" y1="350" x2="559" y2="350" stroke="#bfe6f7" stroke-width="2" opacity=".8"/>
+
+  <g id="hotSteam">
+    <path d="M 135 198 c -6 -14 6 -20 0 -34 c -5 -12 5 -18 0 -28" fill="none" stroke="#cfe2ea" stroke-width="3" stroke-linecap="round"/>
+    <path d="M 165 198 c -6 -14 6 -20 0 -34 c -5 -12 5 -18 0 -28" fill="none" stroke="#cfe2ea" stroke-width="3" stroke-linecap="round"/>
+    <path d="M 195 198 c -6 -14 6 -20 0 -34 c -5 -12 5 -18 0 -28" fill="none" stroke="#cfe2ea" stroke-width="3" stroke-linecap="round"/>
+  </g>
+
+  <!-- стрілка l1 -->
+  <line id="l1Line" x1="302" y1="260" x2="302" y2="470" stroke="#ffc776" stroke-width="2" style="opacity:0"/>
+  <line id="l1Top" x1="295" y1="260" x2="309" y2="260" stroke="#ffc776" stroke-width="2" style="opacity:0"/>
+  <line id="l1Bot" x1="295" y1="470" x2="309" y2="470" stroke="#ffc776" stroke-width="2" style="opacity:0"/>
+  <text id="l1Lab" x="284" y="370" text-anchor="end" font-family="Inter,sans-serif" font-size="15" font-weight="700" font-style="italic" fill="#ffc776" style="opacity:0">l₁</text>
+
+  <!-- стрілка l2 -->
+  <line id="l2Line" x1="582" y1="164" x2="582" y2="350" stroke="#ff9187" stroke-width="2" style="opacity:0"/>
+  <line id="l2Top" x1="575" y1="164" x2="589" y2="164" stroke="#ff9187" stroke-width="2" style="opacity:0"/>
+  <line id="l2Men" x1="575" y1="350" x2="589" y2="350" stroke="#ff9187" stroke-width="2" style="opacity:0"/>
+  <text id="l2Lab" x="564" y="260" text-anchor="end" font-family="Inter,sans-serif" font-size="15" font-weight="700" font-style="italic" fill="#ff9187" style="opacity:0">l₂</text>
+
+  <!-- пробірка -->
+  <g id="tubeG" transform="translate(330 365) rotate(180)">
+    <path id="tubeBodyPath" d="M -11 105 L -11 -94 Q -11 -105 0 -105 Q 11 -105 11 -94 L 11 105" fill="rgba(180,220,235,.16)" stroke="#9fd8ef" stroke-width="2" stroke-linejoin="round"/>
+    <rect id="tubeAir" x="-8" y="-102" width="16" height="204" fill="#ffffff" opacity=".10"/>
+    <rect id="tubeWater" x="-8" y="105" width="16" height="0" fill="#6fc3e7" opacity=".55"/>
+    <line id="tubeMen" x1="-11" y1="105" x2="11" y2="105" stroke="#d9f1ff" stroke-width="2" style="opacity:0"/>
+    <ellipse id="tubeRim" cx="0" cy="105" rx="11" ry="3.5" fill="none" stroke="#d9f1ff" stroke-width="1.8"/>
+  </g>
+
+  <!-- лінійка поруч із пробіркою -->
+  <g id="rulerG" style="opacity:0" pointer-events="none">
+    <rect id="rulerBody" x="0" y="0" width="26" height="210" rx="3" fill="url(#rulerWood)" stroke="#8a6d42" stroke-width="1.2"/>
+    <rect id="rulerShine" x="3" y="2" width="3" height="206" fill="#ffffff" opacity=".30" pointer-events="none"/>
+    <line x1="23" y1="2" x2="23" y2="208" stroke="#8a6d42" stroke-width="1" opacity=".6"/>
+    <g id="rulerTicks"></g>
+  </g>
+
+  <!-- термометр -->
+  <g id="thermoG" transform="translate(545 442)">
+    <g class="glowable">
+      <path d="M -4 -5 L -4 -66 C -4 -73 -11 -72 -11 -80 L -11 -256 Q -11 -264 0 -264 Q 11 -264 11 -256 L 11 -80 C 11 -72 4 -73 4 -66 L 4 -5 Q 4 0 0 0 Q -4 0 -4 -5 Z"
+            fill="#dcedf4" fill-opacity=".34" stroke="#d3ecf7" stroke-width="1.2"/>
+      <rect x="-8.5" y="-257" width="17" height="178" rx="3" fill="#f7fbfd" opacity=".95"/>
+      <g id="thermoTicks"></g>
+      <path d="M 0 -254 V -18" stroke="#9fb6c2" stroke-width="3" opacity=".55"/>
+      <rect id="mercury" x="-1.4" y="-119" width="2.8" height="103" fill="url(#mercuryGrad)"/>
+      <rect x="-2.8" y="-23" width="5.6" height="20" rx="2.8" fill="url(#mercuryGrad)" stroke="#8f1f10" stroke-width=".6"/>
+      <path d="M -8.6 -84 V -250 M -2.4 -8 V -62" stroke="#ffffff" stroke-width="1.2" opacity=".6" stroke-linecap="round"/>
+      <rect x="-5" y="-269" width="10" height="7" rx="2" fill="#8ea4b0"/>
+    </g>
+  </g>
+
+  <text x="165" y="508" text-anchor="middle" font-family="Inter,sans-serif" font-size="13" font-weight="600" fill="#9db2bd">гаряча вода</text>
+  <text x="510" y="508" text-anchor="middle" font-family="Inter,sans-serif" font-size="13" font-weight="600" fill="#9db2bd">холодна вода</text>
+
+  <g id="lensG" transform="translate(636 12)" style="display:none" pointer-events="none"></g>
+</svg>
+      </div>
+      <div class="stage-foot"><span><b>Порада:</b> дотримуйтесь порядку кроків праворуч.</span></div>
+    </section>
+    <aside class="panel">
+      <section class="card pad">
+        <div class="card-head"><h2>Хід роботи</h2><span class="precision">Lab №8</span></div>
+        <ol class="steps" id="steps">
+          <li data-step="1" class="active"><span class="n">1</span><div><b>Довжина пробірки</b><span class="s">Виміряйте лінійкою довжину пробірки l₁.</span></div></li>
+          <li data-step="2"><span class="n">2</span><div><b>Нагрівання</b><span class="s">Опустіть пробірку в гарячу воду, зачекайте встановлення температури та виміряйте t₁.</span></div></li>
+          <li data-step="3"><span class="n">3</span><div><b>Охолодження</b><span class="s">Закривши кінець пробірки, швидко опустіть її в холодну воду та зніміть палець під водою. Виміряйте t₂ і висоту стовпа повітря l₂ за атмосферного тиску.</span></div></li>
+          <li data-step="4"><span class="n">4</span><div><b>Обчислення</b><span class="s">Переведіть температури в кельвіни (T = t + 273) і порівняйте l₁/l₂ із T₁/T₂. Повторіть дослід тричі.</span></div></li>
+          <li data-step="5"><span class="n">5</span><div><b>Похибки і висновок</b><span class="s">Обчисліть ε₁, ε₂, Δ₁, Δ₂ та перевірте, чи перекриваються інтервали значень.</span></div></li>
+        </ol>
+      </section>
+      <section class="card pad wide-card">
+        <div class="card-head"><h2>Вимірювання</h2><span class="precision" id="stepTag">крок 1 з 5</span></div>
+        <label class="task-label" id="taskLabel">Довжина пробірки l₁</label>
+        <div class="answer-row">
+          <div class="answer-box locked" id="mainBox">
+            <input id="mainInput" type="text" inputmode="decimal" autocomplete="off" placeholder="—" disabled>
+            <span class="unit" id="mainUnit">мм</span>
+          </div>
+          <button class="btn" id="mainBtn" type="button">ОК</button>
+        </div>
+        <p class="task-hint" id="taskHint">За лупою-лінійкою виміряйте довжину пробірки l₁ у міліметрах.</p>
+        <div class="feedback" id="feedback" aria-live="polite">Почніть із вимірювання довжини пробірки.</div>
+      </section>
+      <section class="card pad wide-card">
+        <div class="card-head"><h2>Керування</h2><span class="precision">пробірка і термометр</span></div>
+        <div id="heatRow" style="display:none">
+          <button class="btn wide" id="heatBtn" type="button">Опустити пробірку в гарячу воду</button>
+        </div>
+        <div id="transferRow" style="display:none">
+          <button class="btn wide" id="transferBtn" type="button">Закрити кінець і перенести в холодну воду</button>
+          <p class="task-hint">Пробірку швидко виймають із гарячої води, закривають відкритий кінець пальцем і опускають у холодну воду відкритим кінцем униз; під водою палець знімають.</p>
+        </div>
+        <p class="task-hint">Під час нагрівання й охолодження тиск у трубці лишається атмосферним, тож V₁/V₂ = l₁/l₂ та T₁/T₂ — за законом Гей-Люссака ці відношення рівні.</p>
+      </section>
+      <section class="card pad wide-card">
+        <div class="card-head"><h2>Результати вимірювань</h2><span class="precision">l₁/l₂ = T₁/T₂</span></div>
+        <table class="tbl">
+          <tr><th>№</th><th>l₁, мм</th><th>l₂, мм</th><th>T₁, К</th><th>T₂, К</th></tr>
+          <tr><td>1</td><td id="l1_1">—</td><td id="l2_1">—</td><td id="T1_1">—</td><td id="T2_1">—</td></tr>
+          <tr><td>2</td><td id="l1_2">—</td><td id="l2_2">—</td><td id="T1_2">—</td><td id="T2_2">—</td></tr>
+          <tr><td>3</td><td id="l1_3">—</td><td id="l2_3">—</td><td id="T1_3">—</td><td id="T2_3">—</td></tr>
+        </table>
+        <table class="tbl" style="margin-top:10px">
+          <tr><th>№</th><th>l₁/l₂</th><th>T₁/T₂</th><th>ε₁</th><th>ε₂</th><th>Δ₁</th><th>Δ₂</th></tr>
+          <tr><td>1</td><td id="rL_1">—</td><td id="rT_1">—</td><td id="e1_1">—</td><td id="e2_1">—</td><td id="d1_1">—</td><td id="d2_1">—</td></tr>
+          <tr><td>2</td><td id="rL_2">—</td><td id="rT_2">—</td><td id="e1_2">—</td><td id="e2_2">—</td><td id="d1_2">—</td><td id="d2_2">—</td></tr>
+          <tr><td>3</td><td id="rL_3">—</td><td id="rT_3">—</td><td id="e1_3">—</td><td id="e2_3">—</td><td id="d1_3">—</td><td id="d2_3">—</td></tr>
+        </table>
+      </section>
+      <section class="card pad wide-card result hidden" id="resultCard">
+        <h3>Висновок</h3>
+        <p id="resultText"></p>
+        <button class="btn primary wide" id="newRunBtn" type="button">Новий дослід</button>
+      </section>
+      <p class="footer-note">За сталого тиску V₁/V₂ = T₁/T₂; для циліндричної пробірки V₁/V₂ = l₁/l₂. Похибки: ε₁ = Δl/l₁ + Δl/l₂ (Δl = 0,5 мм), ε₂ = ΔT/T₁ + ΔT/T₂ (ΔT = 0,5 °С); Δ₁ = ε₁·(l₁/l₂), Δ₂ = ε₂·(T₁/T₂). Закон підтверджується, якщо інтервали l₁/l₂ ± Δ₁ і T₁/T₂ ± Δ₂ перекриваються.</p>
+    </aside>
+  </main>
+</div>
+<script>
+(() => {
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const fmtTrim = (n, d = 2) => {
+    let s = Number(n).toFixed(d);
+    if (s.includes(".")) s = s.replace(/0+$/, "").replace(/\.$/, "").replace("-0", "0");
+    return s.replace(".", ",");
+  };
+  function parseNum(raw) {
+    const s = String(raw).trim().replace(/\s+/g, "").replace(",", ".");
+    if (!s) return NaN;
+    const v = Number(s);
+    return Number.isFinite(v) ? v : NaN;
+  }
+  function cleanInput(raw) {
+    const c = String(raw).replace(/[^\d.,]/g, "");
+    const i = c.search(/[.,]/);
+    if (i < 0) return c;
+    return c.slice(0, i + 1) + c.slice(i + 1).replace(/[.,]/g, "");
+  }
+  const waitMs = ms => new Promise(r => setTimeout(r, ms));
+
+  /* ---------- установка: пробірка, гаряча й холодна вода, термометр ---------- */
+  const BENCH_Y = 470, PXMM = 1.05;
+  const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+  const S = {
+    phase: "measureL1", busy: false, trial: 1,
+    l1true: pick([180, 190, 200, 210, 220]),
+    tCold: pick([18, 20, 22, 24]),
+    tHot: [54, 56, 58, 60, 62, 64, 66].sort(() => Math.random() - 0.5).slice(0, 3),
+    l2true: [],
+    tube: null, thermoPos: "cold", thermoDisp: 20, heating: false,
+    vals: { l1: null, t1: {}, t2: {}, l2: {}, T1: {}, T2: {}, rL: {}, rT: {}, e1: {}, e2: {}, d1: {}, d2: {} }
+  };
+  S.thermoDisp = S.tCold;
+  S.l2true = S.tHot.map(th => {
+    const ideal = S.l1true * (S.tCold + 273) / (th + 273);
+    return Math.round(ideal * (0.997 + Math.random() * 0.006));
+  });
+  let lastKey = "";
+
+  const lenPx = () => S.l1true * PXMM;
+  function idlePos() { return { x: 330, top: BENCH_Y - lenPx(), airMm: S.l1true, rot: 180 }; }
+  function hotPos() { return { x: 160, top: 190, airMm: S.l1true, rot: 180 }; }
+  function coldPos(i) {
+    const air = S.l2true[i - 1];
+    return { x: 510, top: 350 - air * PXMM, airMm: air, rot: 360 };
+  }
+  function coldPosUpper(i) {
+    const air = S.l2true[i - 1];
+    return { x: 510, top: 350 - 12 - air * PXMM, airMm: air, rot: 360 };
+  }
+  function resetTubeIdle() { S.tube = idlePos(); }
+  function tween(dur, fn) {
+    return new Promise(resolve => {
+      const start = performance.now();
+      const timer = setInterval(() => {
+        const p = clamp((performance.now() - start) / dur, 0, 1);
+        fn(p);
+        if (p >= 1) { clearInterval(timer); resolve(true); }
+      }, 16);
+    });
+  }
+  function setFeedback(kind, text) {
+    const el = $("feedback");
+    el.className = "feedback" + (kind ? " " + kind : "");
+    el.textContent = text;
+  }
+  function wrong(text) { setFeedback("error", text); }
+  function focusInput() {
+    const inp = $("mainInput");
+    if (!inp || inp.disabled) return;
+    try { inp.focus({ preventScroll: false }); if (inp.select) inp.select(); }
+    catch (e) { try { inp.focus(); } catch (_) {} }
+  }
+
+  /* ---------- сцена ---------- */
+  const TH_T0 = -86, TH_TPX = 1.62;   /* термометр як у «Тепловому балансі»: положення 0 °C і пікселів на градус */
+  function buildThermoTicks() {
+    const el = $("thermoTicks");
+    if (!el) return;
+    let out = "";
+    for (let T = 0; T <= 100; T += 2) {
+      const y = (TH_T0 - TH_TPX * T).toFixed(1);
+      const len = T % 10 === 0 ? 7 : 4.5;
+      out += `<line x1="1.5" y1="${y}" x2="${1.5 + len}" y2="${y}" stroke="#16303d" stroke-width="${T % 10 === 0 ? 1 : .6}"/>`;
+    }
+    out += `<text x="-4.8" y="-246" text-anchor="middle" font-family="Inter,sans-serif" font-size="6.5" font-weight="700" fill="#2b5060">°C</text>`;
+    el.innerHTML = out;
+  }
+  function buildSceneRuler() {
+    const el = $("rulerTicks");
+    if (!el) return;
+    let out = "";
+    const totalPx = S.l1true * PXMM;
+    for (let mm = 0; mm <= S.l1true; mm += 10) {
+      const y = totalPx - mm * PXMM;
+      const is50 = mm % 50 === 0, is20 = mm % 20 === 0;
+      const len = is50 ? 17 : (is20 ? 12 : 8);
+      out += `<line x1="0" y1="${y.toFixed(1)}" x2="${len}" y2="${y.toFixed(1)}" stroke="#4a3520" stroke-width="${is50 ? 1.5 : 0.9}"/>`;
+      if (is50) out += `<text transform="rotate(-90 20 ${y.toFixed(1)})" x="20" y="${(y + 3).toFixed(1)}" text-anchor="middle" font-family="Inter,sans-serif" font-size="8" font-weight="700" fill="#4a3520">${mm / 10}</text>`;
+    }
+    el.innerHTML = out;
+  }
+  function renderScene() {
+    const setAttr = (id, attr, v) => { const el = $(id); if (el) el.setAttribute(attr, v); };
+    if (!S.tube) resetTubeIdle();
+    const lp = lenPx(), airPx = S.tube.airMm * PXMM;
+    const tg = $("tubeG");
+    const rotDeg = S.tube.rot !== undefined ? S.tube.rot : 180;
+    if (tg) tg.setAttribute("transform", `translate(${S.tube.x.toFixed(1)} ${(S.tube.top + lp / 2).toFixed(1)}) rotate(${rotDeg.toFixed(0)})`);
+    const yClosed = -lp / 2, yOpen = lp / 2;
+    setAttr("tubeBodyPath", "d", `M -11 ${yOpen.toFixed(1)} L -11 ${(yClosed + 11).toFixed(1)} Q -11 ${yClosed.toFixed(1)} 0 ${yClosed.toFixed(1)} Q 11 ${yClosed.toFixed(1)} 11 ${(yClosed + 11).toFixed(1)} L 11 ${yOpen.toFixed(1)}`);
+    setAttr("tubeAir", "y", (yClosed + 3).toFixed(1));
+    setAttr("tubeAir", "height", Math.max(4, airPx - 6).toFixed(1));
+    setAttr("tubeWater", "y", (yClosed + airPx).toFixed(1));
+    setAttr("tubeWater", "height", Math.max(0, lp - airPx).toFixed(1));
+    setAttr("tubeRim", "cy", yOpen.toFixed(1));
+    const ruler = $("rulerG");
+    if (ruler) {
+      ruler.setAttribute("transform", `translate(${(S.tube.x + 12).toFixed(1)} ${S.tube.top.toFixed(1)})`);
+      ruler.style.opacity = (S.phase === "measureL1" || S.phase === "measureL2") ? "1" : "0";
+      setAttr("rulerBody", "height", lp.toFixed(1));
+      setAttr("rulerShine", "height", Math.max(4, lp - 4).toFixed(1));
+    }
+    const men = $("tubeMen");
+    if (men) { men.setAttribute("y1", (yClosed + airPx).toFixed(1)); men.setAttribute("y2", (yClosed + airPx).toFixed(1)); men.style.opacity = airPx < lp - 1 ? "1" : "0"; }
+    // стрілка l1 біля пробірки на столі
+    const showL1 = S.phase === "measureL1";
+    const l1x = S.tube.x - 28;
+    const l1l = $("l1Line");
+    if (l1l) {
+      l1l.setAttribute("x1", l1x.toFixed(1)); l1l.setAttribute("x2", l1x.toFixed(1));
+      l1l.setAttribute("y1", S.tube.top.toFixed(1)); l1l.setAttribute("y2", (S.tube.top + lp).toFixed(1));
+      l1l.style.opacity = showL1 ? "1" : "0";
+    }
+    const l1t = $("l1Top");
+    if (l1t) { l1t.setAttribute("x1", (l1x - 7).toFixed(1)); l1t.setAttribute("x2", (l1x + 7).toFixed(1)); l1t.setAttribute("y1", S.tube.top.toFixed(1)); l1t.setAttribute("y2", S.tube.top.toFixed(1)); l1t.style.opacity = showL1 ? "1" : "0"; }
+    const l1b = $("l1Bot");
+    if (l1b) { l1b.setAttribute("x1", (l1x - 7).toFixed(1)); l1b.setAttribute("x2", (l1x + 7).toFixed(1)); l1b.setAttribute("y1", BENCH_Y.toFixed(1)); l1b.setAttribute("y2", BENCH_Y.toFixed(1)); l1b.style.opacity = showL1 ? "1" : "0"; }
+    const l1lab = $("l1Lab");
+    if (l1lab) { l1lab.setAttribute("x", (l1x - 10).toFixed(1)); l1lab.setAttribute("y", (S.tube.top + lp / 2 + 5).toFixed(1)); l1lab.style.opacity = showL1 ? "1" : "0"; }
+    // стрілка l2 біля пробірки в холодній воді
+    const showL2 = ["readT2", "measureL2"].includes(S.phase);
+    const l2x = S.tube.x - 28;
+    const l2l = $("l2Line");
+    if (l2l) {
+      l2l.setAttribute("x1", l2x.toFixed(1)); l2l.setAttribute("x2", l2x.toFixed(1));
+      l2l.setAttribute("y1", S.tube.top.toFixed(1)); l2l.setAttribute("y2", (S.tube.top + airPx).toFixed(1));
+      l2l.style.opacity = showL2 ? "1" : "0";
+    }
+    const l2t = $("l2Top");
+    if (l2t) { l2t.setAttribute("x1", (l2x - 7).toFixed(1)); l2t.setAttribute("x2", (l2x + 7).toFixed(1)); l2t.setAttribute("y1", S.tube.top.toFixed(1)); l2t.setAttribute("y2", S.tube.top.toFixed(1)); l2t.style.opacity = showL2 ? "1" : "0"; }
+    const l2m = $("l2Men");
+    if (l2m) { const y = S.tube.top + airPx; l2m.setAttribute("x1", (l2x - 7).toFixed(1)); l2m.setAttribute("x2", (l2x + 7).toFixed(1)); l2m.setAttribute("y1", y.toFixed(1)); l2m.setAttribute("y2", y.toFixed(1)); l2m.style.opacity = showL2 ? "1" : "0"; }
+    const l2lab = $("l2Lab");
+    if (l2lab) { l2lab.setAttribute("x", (l2x - 10).toFixed(1)); l2lab.setAttribute("y", (S.tube.top + airPx / 2 + 5).toFixed(1)); l2lab.style.opacity = showL2 ? "1" : "0"; }
+    // термометр
+    const th = $("thermoG");
+    if (th) {
+      th.setAttribute("transform", S.thermoPos === "hot" ? "translate(212 442)" : "translate(545 442)");
+      th.style.opacity = ["measureL2", "calcT1", "calcT2"].includes(S.phase) ? "0" : "1";
+    }
+    const merc = $("mercury");
+    if (merc) {
+      const top = TH_T0 - TH_TPX * clamp(S.thermoDisp, 0, 100);
+      merc.setAttribute("y", top.toFixed(1));
+      merc.setAttribute("height", (-16 - top).toFixed(1));
+    }
+    const hs = $("hotSteam");
+    if (hs) hs.style.opacity = S.heating ? "1" : "0";
+  }
+
+  /* ---------- лупи ---------- */
+  function tubeLensHTML(lenMm, title) {
+    const maxV = 250, y0 = 34, hgt = 160, xBar = 92, wBar = 36;
+    let ticks = "";
+    for (let val = 0; val <= maxV; val += 10) {
+      const y = y0 + hgt - (val / maxV) * hgt;
+      const is50 = val % 50 === 0;
+      const len = is50 ? 13 : 6;
+      ticks += `<line x1="${xBar}" y1="${y.toFixed(1)}" x2="${xBar + len}" y2="${y.toFixed(1)}" stroke="#5c4a2f" stroke-width="${is50 ? 1.5 : 0.9}"/>`;
+      if (is50) ticks += `<text x="${xBar + wBar + 10}" y="${(y + 4).toFixed(1)}" text-anchor="start" font-family="Inter,sans-serif" font-size="12" font-weight="700" fill="#5c4a2f">${val}</text>`;
+    }
+    const py = y0 + hgt - (clamp(lenMm, 0, maxV) / maxV) * hgt;
+    return `<rect width="168" height="238" rx="14" fill="#eef8fc" stroke="#5fd7f5" stroke-width="2.5"/>`
+      + `<text x="84" y="22" text-anchor="middle" font-family="Inter,sans-serif" font-size="13" font-weight="700" fill="#2b5060">${title}</text>`
+      + `<rect x="${xBar}" y="${y0}" width="${wBar}" height="${hgt}" fill="#f3e9cf" stroke="#8a6d42" stroke-width="1.5"/>`
+      + ticks
+      + `<polygon points="${xBar - 15},${(py - 7).toFixed(1)} ${xBar},${py.toFixed(1)} ${xBar - 15},${(py + 7).toFixed(1)}" fill="#d23c22"/>`
+      + `<line x1="${xBar}" y1="${py.toFixed(1)}" x2="${xBar + wBar}" y2="${py.toFixed(1)}" stroke="#d23c22" stroke-width="2.5"/>`
+      + `<text x="84" y="216" text-anchor="middle" font-family="Inter,sans-serif" font-size="10.5" fill="#2b5060">великі поділки — по 50 мм</text>`
+      + `<text x="84" y="232" text-anchor="middle" font-family="Inter,sans-serif" font-size="10.5" fill="#2b5060">малі поділки — по 10 мм</text>`;
+  }
+  function thermoLensHTML(tempC, title) {
+    const lo = clamp(Math.floor(tempC / 10) * 10 - 10, 0, 70), hi = lo + 30;
+    const base = 252;
+    const y = v => base - (v - lo) * 7.4;
+    const py = y(clamp(tempC, lo, hi));
+    let ticks = "";
+    for (let v = lo; v <= hi; v += 1) {
+      const major = v % 10 === 0, mid = v % 5 === 0;
+      ticks += `<line x1="64" x2="${64 + (major ? 30 : (mid ? 24 : 16))}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" stroke="#16303d" stroke-width="${major ? 1.8 : (mid ? 1.3 : 1)}"/>`;
+      if (major) ticks += `<text x="102" y="${(y(v) + 4).toFixed(1)}" text-anchor="start" font-family="Inter,sans-serif" font-size="13" font-weight="700" fill="#16303d">${v}</text>`;
+    }
+    return `<rect width="168" height="300" rx="14" fill="#eef8fc" stroke="#5fd7f5" stroke-width="2.5"/>`
+      + `<text x="84" y="20" text-anchor="middle" font-family="Inter,sans-serif" font-size="13" font-weight="700" fill="#2b5060">${title}</text>`
+      + `<rect x="38" y="30" width="16" height="222" rx="6" fill="#f7fbfd" stroke="#7f9fac" stroke-width="1.5"/>`
+      + `<rect x="43" y="${py.toFixed(1)}" width="6" height="${(base - py).toFixed(1)}" fill="url(#mercuryGrad)"/>`
+      + `<line x1="24" y1="${py.toFixed(1)}" x2="38" y2="${py.toFixed(1)}" stroke="#d23c22" stroke-width="2.5"/>`
+      + `<polygon points="24,${(py - 6).toFixed(1)} 38,${py.toFixed(1)} 24,${(py + 6).toFixed(1)}" fill="#d23c22"/>`
+      + ticks
+      + `<text x="84" y="294" text-anchor="middle" font-family="Inter,sans-serif" font-size="11" fill="#2b5060">ціна поділки: 1 °С</text>`;
+  }
+  function renderLens() {
+    const el = $("lensG");
+    if (!el) return;
+    let html = null;
+    if (S.phase === "measureL1") html = tubeLensHTML(S.l1true, "Довжина пробірки l₁, мм");
+    else if (S.phase === "measureL2") html = tubeLensHTML(S.l2true[S.trial - 1], "Висота l₂, мм");
+    else if (S.phase === "readT1") html = thermoLensHTML(S.tHot[S.trial - 1], "Гаряча вода, °С");
+    else if (S.phase === "readT2") html = thermoLensHTML(S.tCold, "Холодна вода, °С");
+    el.style.display = html ? "" : "none";
+    if (html) el.innerHTML = html;
+  }
+
+  /* ---------- текст кроків ---------- */
+  function taskInfo() {
+    const t = S.trial;
+    switch (S.phase) {
+      case "measureL1": return { label: "Довжина пробірки l₁", hint: "За лупою-лінійкою виміряйте довжину пробірки l₁ — від закритого кінця до відкритого — і введіть її в міліметрах.", status: ["measure", "Виміряйте l₁"] };
+      case "heat": return { label: `Дослід ${t}: нагрівання пробірки`, hint: "Опустіть пробірку відкритим кінцем догори майже повністю в гарячу воду та зачекайте, доки повітря в ній нагріється до температури води. Можна натиснути кнопку праворуч або клацнути саму пробірку на схемі.", status: ["ready", "Нагрійте повітря"] };
+      case "readT1": return { label: `Дослід ${t}: температура гарячої води`, hint: "Повітря в трубці набуло температури гарячої води. За лупою термометра прочитайте температуру t₁ і введіть її в градусах Цельсія.", status: ["measure", "Виміряйте t₁"] };
+      case "transfer": return { label: `Дослід ${t}: перенесення в холодну воду`, hint: "Закрийте відкритий кінець пробірки пальцем (пластиліном), швидко вийміть її з гарячої води й опустіть відкритим кінцем униз у холодну воду; під водою зніміть палець. У міру охолодження повітря в пробірку заходитиме вода. Можна натиснути кнопку праворуч або клацнути саму пробірку на схемі.", status: ["ready", "Перенесіть у холодну воду"] };
+      case "readT2": return { label: `Дослід ${t}: температура холодної води`, hint: "Зачекайте, доки підйом води в трубці припиниться. За лупою термометра прочитайте температуру холодної води t₂ у градусах Цельсія.", status: ["measure", "Виміряйте t₂"] };
+      case "measureL2": return { label: `Дослід ${t}: стовп повітря l₂`, hint: "Рівні води в пробірці та в склянці тепер однакові, тож тиск повітря в пробірці атмосферний. За лупою виміряйте висоту стовпа повітря l₂ (від закритого кінця пробірки до меніска) у міліметрах.", status: ["measure", "Виміряйте l₂"] };
+      case "calcT1": return { label: `Дослід ${t}: температура T₁`, hint: "Переведіть власну виміряну температуру гарячої води в кельвіни: T₁ = t₁ + 273. Введіть значення в кельвінах.", status: ["measure", "Обчисліть T₁"] };
+      case "calcT2": return { label: `Дослід ${t}: температура T₂`, hint: "Переведіть власну виміряну температуру холодної води в кельвіни: T₂ = t₂ + 273. Введіть значення в кельвінах.", status: ["measure", "Обчисліть T₂"] };
+      case "calcD1": return { label: "Похибка Δ₁ (дослід 1)", hint: "За дослідом 1 обчисліть Δ₁ = ε₁·(l₁/l₂), де ε₁ = Δl/l₁ + Δl/l₂, а Δl = 0,5 мм (половина ціни поділки лінійки). Введіть Δ₁.", status: ["measure", "Обчисліть Δ₁"] };
+      case "calcD2": return { label: "Похибка Δ₂ (дослід 1)", hint: "За дослідом 1 обчисліть Δ₂ = ε₂·(T₁/T₂), де ε₂ = ΔT/T₁ + ΔT/T₂, а ΔT = 0,5 °С (половина ціни поділки термометра). Введіть Δ₂.", status: ["measure", "Обчисліть Δ₂"] };
+      default: return { label: "Готово", hint: "Дослід завершено.", status: ["correct", "Готово"] };
+    }
+  }
+  function activeStep() {
+    if (S.phase === "done" || S.phase === "calcD1" || S.phase === "calcD2") return 5;
+    if (S.phase === "measureL1") return 1;
+    if (S.phase === "heat" || S.phase === "readT1") return 2;
+    if (S.phase === "transfer" || S.phase === "readT2" || S.phase === "measureL2") return 3;
+    return 4;
+  }
+  function renderTable() {
+    const set = (id, txt) => { const el = $(id); if (el) el.textContent = txt; };
+    for (let i = 1; i <= 3; i++) {
+      set("l1_" + i, S.vals.l1 !== null ? String(Math.round(S.vals.l1)) : "—");
+      set("l2_" + i, S.vals.l2[i] != null ? String(Math.round(S.vals.l2[i])) : "—");
+      set("T1_" + i, S.vals.T1[i] != null ? String(Math.round(S.vals.T1[i])) : "—");
+      set("T2_" + i, S.vals.T2[i] != null ? String(Math.round(S.vals.T2[i])) : "—");
+      set("rL_" + i, S.vals.rL[i] != null ? fmtTrim(S.vals.rL[i], 3) : "—");
+      set("rT_" + i, S.vals.rT[i] != null ? fmtTrim(S.vals.rT[i], 3) : "—");
+      set("e1_" + i, S.vals.e1[i] != null ? fmtTrim(S.vals.e1[i], 3) : "—");
+      set("e2_" + i, S.vals.e2[i] != null ? fmtTrim(S.vals.e2[i], 3) : "—");
+      set("d1_" + i, S.vals.d1[i] != null ? fmtTrim(S.vals.d1[i], 3) : "—");
+      set("d2_" + i, S.vals.d2[i] != null ? fmtTrim(S.vals.d2[i], 3) : "—");
+    }
+  }
+  function updateUI() {
+    const t = taskInfo();
+    const step = activeStep();
+    document.querySelectorAll("#steps li").forEach(li => {
+      const n = Number(li.dataset.step);
+      li.classList.toggle("active", S.phase !== "done" && n === step);
+      li.classList.toggle("done", n < step || S.phase === "done");
+    });
+    $("stepTag").textContent = S.phase === "measureL1" ? "крок 1 з 5" : `крок ${step} з 5 · дослід ${Math.min(S.trial, 3)} з 3`;
+    $("taskLabel").textContent = t.label;
+    $("taskHint").textContent = t.hint;
+    $("statusChip").className = "status " + (S.busy ? "busy" : t.status[0]);
+    $("statusText").textContent = S.busy ? "Зачекайте…" : t.status[1];
+    const uiKey = S.phase + "|" + S.trial;
+    if (uiKey !== lastKey) {
+      lastKey = uiKey;
+      const inp0 = $("mainInput"); if (inp0) inp0.value = "";
+    }
+    const isMeas = ["measureL1", "readT1", "readT2", "measureL2", "calcT1", "calcT2", "calcD1", "calcD2"].includes(S.phase);
+    $("mainUnit").textContent = S.phase === "measureL1" || S.phase === "measureL2" ? "мм"
+      : S.phase === "readT1" || S.phase === "readT2" ? "°С"
+      : S.phase === "calcT1" || S.phase === "calcT2" ? "К" : "—";
+    const inp = $("mainInput");
+    inp.disabled = !isMeas || S.busy;
+    $("mainBox").classList.toggle("locked", !(isMeas && !S.busy));
+    $("mainBox").classList.toggle("awaiting", isMeas && !S.busy);
+    $("mainBtn").disabled = S.busy || !isMeas || S.phase === "done";
+    const disp = (id, on) => { const el = $(id); if (el) el.style.display = on ? "" : "none"; };
+    disp("heatRow", S.phase === "heat");
+    disp("transferRow", S.phase === "transfer");
+    const hb = $("heatBtn"); if (hb) hb.disabled = S.busy || S.phase !== "heat";
+    const tb = $("transferBtn"); if (tb) tb.disabled = S.busy || S.phase !== "transfer";
+    const live = (id, on) => { const el = $(id); if (el) el.classList.toggle("live", !S.busy && on); };
+    live("tubeG", ["measureL1", "measureL2", "heat", "transfer"].includes(S.phase));
+    live("thermoG", ["readT1", "readT2"].includes(S.phase));
+    renderScene();
+    renderLens();
+    renderTable();
+  }
+
+  /* ---------- досліди ---------- */
+  async function moveTube(from, to, dur, lift) {
+    await tween(dur, p => {
+      S.tube = {
+        x: from.x + (to.x - from.x) * p,
+        top: from.top + (to.top - from.top) * p - lift * Math.sin(Math.PI * p),
+        airMm: from.airMm,
+        rot: (from.rot !== undefined ? from.rot : 180) + ((to.rot !== undefined ? to.rot : 180) - (from.rot !== undefined ? from.rot : 180)) * p
+      };
+      renderScene();
+    });
+  }
+  async function heatTube() {
+    if (S.busy || S.phase !== "heat") return;
+    S.busy = true; updateUI();
+    const from = { ...S.tube }, to = hotPos();
+    S.thermoPos = "hot";
+    await moveTube(from, to, 900, 60);
+    S.heating = true;
+    const t0 = S.thermoDisp, t1 = S.tHot[S.trial - 1];
+    await tween(1700, p => {
+      S.thermoDisp = t0 + (t1 - t0) * p;
+      renderScene();
+    });
+    S.heating = false;
+    S.busy = false;
+    S.phase = "readT1";
+    setFeedback("success", "Повітря в пробірці нагрілося до температури гарячої води. Прочитайте температуру t₁ за лупою термометра.");
+    updateUI(); focusInput();
+  }
+  async function transferTube() {
+    if (S.busy || S.phase !== "transfer") return;
+    S.busy = true; updateUI();
+    const from = { ...S.tube }, toUp = coldPosUpper(S.trial), to = coldPos(S.trial);
+    await tween(1000, p => {
+      S.tube = {
+        x: from.x + (toUp.x - from.x) * p,
+        top: from.top + (toUp.top - from.top) * p - 90 * Math.sin(Math.PI * p),
+        airMm: from.airMm,
+        rot: (from.rot !== undefined ? from.rot : 180) + ((toUp.rot !== undefined ? toUp.rot : 360) - (from.rot !== undefined ? from.rot : 180)) * p
+      };
+      renderScene();
+    });
+    S.tube = { ...toUp, airMm: from.airMm };
+    S.thermoPos = "cold";
+    const t0 = S.thermoDisp, t1 = S.tCold;
+    const air0 = from.airMm, air1 = toUp.airMm;
+    await tween(1900, p => {
+      S.thermoDisp = t0 + (t1 - t0) * p;
+      S.tube = { ...S.tube, airMm: air0 + (air1 - air0) * p };
+      renderScene();
+    });
+    const topUp = toUp.top, topFin = to.top;
+    await tween(850, p => {
+      S.tube = { ...S.tube, top: topUp + (topFin - topUp) * p };
+      renderScene();
+    });
+    S.tube = { ...to };
+    renderScene();
+    S.busy = false;
+    S.phase = "readT2";
+    setFeedback("success", "Пробірку опущено нижче: рівні води в ній і в склянці однакові, тиск повітря атмосферний. Прочитайте температуру холодної води t₂ за лупою термометра.");
+    updateUI(); focusInput();
+  }
+  function fillErrors() {
+    for (let i = 1; i <= 3; i++) {
+      if (S.vals.l2[i] == null || S.vals.T1[i] == null) continue;
+      const e1 = 0.5 / S.vals.l1 + 0.5 / S.vals.l2[i];
+      const e2 = 0.5 / S.vals.T1[i] + 0.5 / S.vals.T2[i];
+      S.vals.e1[i] = e1; S.vals.e2[i] = e2;
+      S.vals.d1[i] = e1 * S.vals.rL[i];
+      S.vals.d2[i] = e2 * S.vals.rT[i];
+    }
+  }
+  function finishAll() {
+    S.phase = "done";
+    fillErrors();
+    let overlapAll = true;
+    const parts = [];
+    for (let i = 1; i <= 3; i++) {
+      const lo = Math.max(S.vals.rL[i] - S.vals.d1[i], S.vals.rT[i] - S.vals.d2[i]);
+      const hi = Math.min(S.vals.rL[i] + S.vals.d1[i], S.vals.rT[i] + S.vals.d2[i]);
+      if (lo > hi) overlapAll = false;
+      parts.push(`дослід ${i}: l₁/l₂ = ${fmtTrim(S.vals.rL[i], 3)} ± ${fmtTrim(S.vals.d1[i], 3)}, T₁/T₂ = ${fmtTrim(S.vals.rT[i], 3)} ± ${fmtTrim(S.vals.d2[i], 3)}`);
+    }
+    $("resultText").innerHTML =
+      parts.join("; ") + ".<br>" +
+      `<span style="opacity:.85">Висновок: ${overlapAll
+        ? "інтервали значень l₁/l₂ і T₁/T₂ перекриваються в кожному досліді, тож за сталого (атмосферного) тиску об’єм газу пропорційний абсолютній температурі — закон Гей-Люссака підтверджується експериментально."
+        : "середні відношення l₁/l₂ і T₁/T₂ близькі, а розбіжність у межах власних відліків перевищила формальну похибку; за сталого тиску об’єм газу пропорційний абсолютній температурі — закон Гей-Люссака узгоджується з дослідом у межах точності вимірювань."} Похибки: Δl = 0,5 мм, ΔT = 0,5 °С.</span>`;
+    $("resultCard").classList.remove("hidden");
+    $("doneCount").textContent = String(Number($("doneCount").textContent || "0") + 1);
+    updateUI();
+  }
+  function checkAnswer() {
+    if (S.busy || S.phase === "done") return;
+    const v = parseNum($("mainInput").value);
+    const measPhases = ["measureL1", "readT1", "readT2", "measureL2", "calcT1", "calcT2", "calcD1", "calcD2"];
+    if (measPhases.includes(S.phase) && !Number.isFinite(v)) { wrong("Введіть число (можна з комою)."); return; }
+    const tr = S.trial;
+    if (S.phase === "measureL1") {
+      if (Math.abs(v - S.l1true) > 2) { wrong("Неправильно. Прочитайте ще раз довжину пробірки за лупою-лінійкою."); return; }
+      S.vals.l1 = v;
+      S.phase = "heat";
+      setFeedback("success", `l₁ = ${fmtTrim(v, 0)} мм — записано. Опустіть пробірку в гарячу воду.`);
+      renderScene(); updateUI(); return;
+    }
+    if (S.phase === "readT1") {
+      if (Math.abs(v - S.tHot[tr - 1]) > 1.5) { wrong("Неправильно. Прочитайте ще раз температуру гарячої води за лупою термометра."); return; }
+      S.vals.t1[tr] = v;
+      S.phase = "transfer";
+      setFeedback("success", `t₁ = ${fmtTrim(v, 0)} °С — записано. Перенесіть пробірку в холодну воду.`);
+      updateUI(); focusInput(); return;
+    }
+    if (S.phase === "readT2") {
+      if (Math.abs(v - S.tCold) > 1.5) { wrong("Неправильно. Прочитайте ще раз температуру холодної води за лупою термометра."); return; }
+      S.vals.t2[tr] = v;
+      S.phase = "measureL2";
+      setFeedback("success", `t₂ = ${fmtTrim(v, 0)} °С — записано. Виміряйте висоту стовпа повітря l₂.`);
+      updateUI(); focusInput(); return;
+    }
+    if (S.phase === "measureL2") {
+      if (Math.abs(v - S.l2true[tr - 1]) > 2) { wrong("Неправильно. Прочитайте ще раз висоту стовпа повітря l₂ за лупою-лінійкою."); return; }
+      S.vals.l2[tr] = v;
+      S.phase = "calcT1";
+      setFeedback("success", `l₂ = ${fmtTrim(v, 0)} мм — записано. Переведіть температури в кельвіни.`);
+      updateUI(); focusInput(); return;
+    }
+    if (S.phase === "calcT1") {
+      const cons = S.vals.t1[tr] + 273;
+      const tru = S.tHot[tr - 1] + 273;
+      if (Math.abs(v - cons) > 2 && Math.abs(v - tru) > 2) { wrong("Неправильно. Додайте 273 до власно виміряної температури t₁ у градусах Цельсія."); return; }
+      S.vals.T1[tr] = v;
+      S.phase = "calcT2";
+      setFeedback("success", `T₁ = ${fmtTrim(v, 0)} К — записано.`);
+      updateUI(); focusInput(); return;
+    }
+    if (S.phase === "calcT2") {
+      const cons = S.vals.t2[tr] + 273;
+      const tru = S.tCold + 273;
+      if (Math.abs(v - cons) > 2 && Math.abs(v - tru) > 2) { wrong("Неправильно. Додайте 273 до власно виміряної температури t₂ у градусах Цельсія."); return; }
+      S.vals.T2[tr] = v;
+      S.vals.rL[tr] = S.vals.l1 / S.vals.l2[tr];
+      S.vals.rT[tr] = S.vals.T1[tr] / v;
+      if (tr < 3) {
+        S.trial = tr + 1;
+        S.phase = "heat";
+        resetTubeIdle();
+        S.thermoPos = "cold";
+        S.thermoDisp = S.tCold;
+        setFeedback("success", `T₂ = ${fmtTrim(v, 0)} К — записано; відношення l₁/l₂ і T₁/T₂ уже в таблиці. Повторіть дослід ${S.trial}: знову нагрійте пробірку.`);
+      } else {
+        S.phase = "calcD1";
+        setFeedback("success", `T₂ = ${fmtTrim(v, 0)} К — записано. Три досліди виконано; обчисліть похибки за дослідом 1.`);
+      }
+      renderScene(); updateUI(); focusInput(); return;
+    }
+    if (S.phase === "calcD1") {
+      const e1 = 0.5 / S.vals.l1 + 0.5 / S.vals.l2[1];
+      const cons = e1 * S.vals.rL[1];
+      const tol = Math.max(0.0025, cons * 0.18);
+      if (Math.abs(v - cons) > tol) { wrong("Неправильно. Обчисліть Δ₁ = (0,5/l₁ + 0,5/l₂)·(l₁/l₂) за дослідом 1 (довжини в мм)."); return; }
+      S.phase = "calcD2";
+      setFeedback("success", `Δ₁ = ${fmtTrim(v, 3)} — записано.`);
+      updateUI(); focusInput(); return;
+    }
+    if (S.phase === "calcD2") {
+      const e2 = 0.5 / S.vals.T1[1] + 0.5 / S.vals.T2[1];
+      const cons = e2 * S.vals.rT[1];
+      const tol = Math.max(0.0025, cons * 0.18);
+      if (Math.abs(v - cons) > tol) { wrong("Неправильно. Обчисліть Δ₂ = (1/T₁ + 1/T₂)·(T₁/T₂) за дослідом 1 (температури в кельвінах)."); return; }
+      setFeedback("success", "Саме так. Порівняння інтервалів — у висновку.");
+      finishAll(); return;
+    }
+  }
+
+  /* ---------- події ---------- */
+  const hb = $("heatBtn");
+  if (hb) hb.addEventListener("click", heatTube);
+  const tb = $("transferBtn");
+  if (tb) tb.addEventListener("click", transferTube);
+  const tgEl = $("tubeG");
+  if (tgEl) tgEl.addEventListener("pointerdown", e => {
+    if (S.busy) return;
+    if (S.phase === "heat") { e.preventDefault(); heatTube(); }
+    else if (S.phase === "transfer") { e.preventDefault(); transferTube(); }
+  });
+  $("mainBtn").addEventListener("click", checkAnswer);
+  $("mainInput").addEventListener("input", e => { e.target.value = cleanInput(e.target.value); });
+  $("mainInput").addEventListener("keydown", e => { if (e.key === "Enter" && !$("mainBtn").disabled) checkAnswer(); });
+  $("resetBtn").addEventListener("click", () => location.reload());
+  const nr = $("newRunBtn");
+  if (nr) nr.addEventListener("click", () => location.reload());
+  buildThermoTicks();
+  buildSceneRuler();
+  resetTubeIdle();
+  renderScene();
+  updateUI();
+})();
+
+</script>
+</body>
+</html>

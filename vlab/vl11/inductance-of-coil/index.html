@@ -1,0 +1,1335 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Вимірювання індуктивності котушки — онлайн-симулятор</title>
+<style>
+  :root{
+    --bg0:#061016; --bg1:#0a1820;
+    --brd:rgba(255,255,255,.09);
+    --text:#e9f2f6; --muted:#92a8b4;
+    --cyan:#5fd7f5; --cyan2:#a9edff;
+    --green:#7fe3b0; --red:#ff9187; --amber:#ffc776;
+    --warm:#ffb08f;
+    --shadow:0 24px 60px rgba(0,0,0,.5);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    min-height:100vh; color:var(--text);
+    font-family:"Inter","Segoe UI",Roboto,system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+    background:
+      radial-gradient(1100px 620px at 14% -14%, #173441 0%, transparent 60%),
+      radial-gradient(950px 620px at 104% 2%, #102a38 0%, transparent 58%),
+      linear-gradient(180deg,var(--bg1),var(--bg0) 62%);
+    background-attachment:fixed;
+  }
+  .wrap{max-width:1240px;margin:0 auto;padding:28px 22px 44px}
+  header.top{display:flex;align-items:flex-start;justify-content:space-between;gap:22px;margin-bottom:20px}
+  .eyebrow{display:flex;align-items:center;gap:9px;font-size:10.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--cyan);font-weight:650}
+  .eyebrow::before{content:"";width:24px;height:1px;background:linear-gradient(90deg,transparent,var(--cyan))}
+  h1{font-size:clamp(23px,2.6vw,34px);line-height:1.14;letter-spacing:-.02em;margin:9px 0 8px;font-weight:760}
+  h1 em{font-style:normal;color:var(--cyan2)}
+  .sub{margin:0;max-width:740px;font-size:13.5px;line-height:1.6;color:var(--muted)}
+  .top-actions{display:flex;align-items:center;gap:9px;flex-shrink:0;padding-top:6px;flex-wrap:wrap;justify-content:flex-end}
+  .counter{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:#9db2bd;border:1px solid var(--brd);background:rgba(255,255,255,.04);border-radius:11px;padding:9px 13px;white-space:nowrap}
+  .counter b{color:#eafbff;font-weight:700;font-variant-numeric:tabular-nums}
+  .btn{
+    appearance:none;border:1px solid var(--brd);border-radius:12px;background:rgba(255,255,255,.06);
+    color:var(--text);font:inherit;font-size:12.5px;font-weight:650;padding:10px 15px;cursor:pointer;
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;
+    transition:transform .15s ease,background .15s ease,border-color .15s ease,box-shadow .15s ease,opacity .15s ease;
+  }
+  .btn:hover{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.18);transform:translateY(-1px)}
+  .btn:active{transform:translateY(0) scale(.985)}
+  .btn:disabled{opacity:.38;cursor:not-allowed;transform:none;box-shadow:none}
+  .btn.primary{
+    background:linear-gradient(180deg,#8ae6fb,#3fc3e6);color:#04242e;border-color:rgba(255,255,255,.35);
+    box-shadow:0 10px 26px rgba(55,190,225,.24),inset 0 1px 0 rgba(255,255,255,.7);
+  }
+  .btn.primary:hover{background:linear-gradient(180deg,#a4efff,#50cdec);box-shadow:0 12px 30px rgba(55,190,225,.32),inset 0 1px 0 rgba(255,255,255,.75)}
+  .btn .ico{width:15px;height:15px;flex:0 0 auto}
+  .btn.wide{width:100%}
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:18px;align-items:start}
+  .stage{
+    position:relative;border:1px solid var(--brd);border-radius:22px;padding:14px;
+    background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.02));
+    box-shadow:var(--shadow);overflow:hidden;
+  }
+  .stage-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:2px 4px 12px}
+  .status{display:inline-flex;align-items:center;gap:9px;font-size:11.5px;font-weight:600;color:var(--muted)}
+  .status .dot{width:8px;height:8px;border-radius:50%;background:#7f95a3;box-shadow:0 0 0 4px rgba(127,149,163,.1);transition:all .25s ease}
+  .status.ready .dot{background:var(--cyan);box-shadow:0 0 0 4px rgba(95,215,245,.12),0 0 12px rgba(95,215,245,.5)}
+  .status.busy .dot{background:var(--amber);box-shadow:0 0 0 4px rgba(255,199,118,.12),0 0 12px rgba(255,199,118,.55);animation:blink 1s ease infinite}
+  .status.measure .dot{background:var(--cyan2);box-shadow:0 0 0 4px rgba(169,237,255,.12),0 0 12px rgba(169,237,255,.6)}
+  .status.correct .dot{background:var(--green);box-shadow:0 0 0 4px rgba(127,227,176,.14),0 0 14px rgba(127,227,176,.7)}
+  @keyframes blink{0%,100%{opacity:1}50%{opacity:.45}}
+  .stage-note{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#6f8794;white-space:nowrap}
+  .scene-wrap{border-radius:16px;overflow:hidden;background:radial-gradient(720px 520px at 48% 36%,#12303e 0%,#0a1b24 58%,#071219 100%);border:1px solid rgba(255,255,255,.05)}
+  .scene{display:block;width:100%;height:auto;user-select:none}
+  .stage-foot{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 5px 2px;font-size:11.5px;color:#718895}
+  .stage-foot b{color:#a9c2ce;font-weight:650}
+  .panel{display:flex;flex-direction:column;gap:14px}
+  .card{border:1px solid var(--brd);border-radius:18px;background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.022));box-shadow:0 16px 34px rgba(0,0,0,.28)}
+  .pad{padding:16px}
+  .card h2{margin:0;font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);font-weight:650}
+  .card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+  .precision{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:#758d9a;text-align:right}
+  .steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}
+  .steps li{display:flex;gap:10px;align-items:flex-start;padding:8px 9px;border-radius:10px;border:1px solid transparent;transition:background .2s ease,border-color .2s ease}
+  .steps .n{flex:0 0 auto;width:21px;height:21px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:700;color:#8ba1ad;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);font-variant-numeric:tabular-nums;transition:all .2s ease}
+  .steps b{display:block;font-size:12px;color:#cfe2ea;font-weight:650;line-height:1.3}
+  .steps .s{display:block;font-size:11px;color:#7d95a2;line-height:1.45;margin-top:2px}
+  .steps li.active{background:rgba(95,215,245,.075);border-color:rgba(95,215,245,.26)}
+  .steps li.active .n{background:linear-gradient(180deg,#8ae6fb,#3fc3e6);color:#05242e;border-color:rgba(255,255,255,.35);box-shadow:0 4px 12px rgba(63,195,230,.35)}
+  .steps li.active b{color:#eafbff}
+  .steps li.done .n{background:rgba(127,227,176,.16);color:#9ff0c8;border-color:rgba(127,227,176,.35)}
+  .task-label{display:block;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:#7f95a2;margin-bottom:8px}
+  .task-hint{font-size:11px;line-height:1.5;color:#7e95a1;margin:8px 0 0}
+  .answer-row{display:flex;align-items:stretch;gap:8px;margin-bottom:9px}
+  .answer-box{flex:1;display:flex;align-items:center;gap:6px;border:1px solid rgba(95,215,245,.24);background:rgba(4,26,34,.55);border-radius:12px;padding:2px 12px;transition:border-color .2s ease,box-shadow .2s ease,opacity .2s ease}
+  .answer-box:focus-within{border-color:rgba(95,215,245,.7);box-shadow:0 0 0 3px rgba(95,215,245,.12)}
+  .answer-box.locked{opacity:.45}
+  .answer-box.awaiting{border-color:rgba(95,215,245,.55);box-shadow:0 0 0 3px rgba(95,215,245,.09)}
+  .answer-box input:disabled{color:#8ea6b2}
+  .answer-box input{width:100%;min-width:0;border:0;background:transparent;color:#eafbff;font:inherit;font-size:20px;font-weight:700;padding:6px 0;outline:none;font-variant-numeric:tabular-nums}
+  .answer-box .unit{font-size:11px;font-weight:650;color:#7f9fac;white-space:nowrap}
+  .feedback{margin-top:2px;border-radius:10px;padding:9px 11px;font-size:11.5px;line-height:1.5;color:#9db2bd;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.06)}
+  .feedback.error{color:#ffb7b1;background:rgba(255,90,80,.09);border-color:rgba(255,120,110,.25)}
+  .feedback.success{color:#baf3d8;background:rgba(70,210,140,.1);border-color:rgba(110,230,170,.28)}
+  .tbl{width:100%;border-collapse:collapse;font-size:11.5px;font-variant-numeric:tabular-nums}
+  .tbl th{font-size:9px;letter-spacing:.07em;text-transform:uppercase;color:#7a919e;font-weight:650;padding:0 3px 7px;text-align:right;white-space:nowrap}
+  .tbl th:first-child{text-align:left}
+  .tbl td{padding:7px 3px;border-top:1px solid rgba(255,255,255,.07);text-align:right;color:#e3f1f7}
+  .tbl td:first-child{text-align:left;color:#a9bec9}
+  .tbl td.na{color:#4b636f}
+  .result{border:1px solid rgba(127,227,176,.32);border-radius:14px;padding:13px;background:linear-gradient(180deg,rgba(70,210,140,.12),rgba(70,210,140,.04))}
+  .result h3{margin:0 0 7px;font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:#9ff0c8;font-weight:700}
+  .result p{margin:0 0 9px;font-size:11.5px;line-height:1.55;color:#c6e8d7}
+  .hidden{display:none!important}
+  .footer-note{margin:2px 4px 0;font-size:10.5px;line-height:1.6;color:#6f8794}
+  .footer-note sub{font-size:.82em}
+  ::selection{background:rgba(95,215,245,.28)}
+  #handG{transition:opacity .18s ease}
+  #scene .act{cursor:default;outline:none}
+  #scene .act.live{cursor:pointer}
+  #scene .act.live .glowable{filter:drop-shadow(0 0 6px rgba(95,215,245,.65));transition:filter .2s ease}
+  #scene .act.live:hover .glowable,#scene .act.live:focus .glowable{filter:drop-shadow(0 0 11px rgba(95,215,245,.95))}
+  #scene .act:focus-visible{outline:2px solid rgba(95,215,245,.8);outline-offset:2px}
+  #stirG .halo{opacity:0;transition:opacity .2s ease}
+  #stirG.live .halo{opacity:.55;animation:stirPulse 1.2s ease-in-out infinite}
+  #stirG.live .glowable{filter:drop-shadow(0 0 4px rgba(95,215,245,.95)) drop-shadow(0 0 12px rgba(95,215,245,.9))}
+  @keyframes stirPulse{0%,100%{opacity:.25}50%{opacity:.8}}
+  @media (prefers-reduced-motion:reduce){#stirG.live .halo{animation:none}}
+  #metalG.hot .glowable{filter:drop-shadow(0 0 9px rgba(255,140,70,.95))!important}
+  #kettleBubbles{opacity:0;transition:opacity .3s ease}
+  #kettle.busy #kettleBubbles{opacity:1}
+  #kettleBubbles circle{animation:bubbleUp 1.15s linear infinite}
+  #kettleBubbles circle:nth-child(2){animation-delay:.38s}
+  #kettleBubbles circle:nth-child(3){animation-delay:.75s}
+  @keyframes bubbleUp{0%{transform:translateY(0);opacity:0}22%{opacity:.9}100%{transform:translateY(-34px);opacity:0}}
+  #kettleSteam{opacity:.85;transition:opacity .4s ease}
+  #kettle.busy #kettleSteam{opacity:1}
+  #kettleSteam path{transform-box:fill-box;transform-origin:50% 100%;animation:steamRise 2.8s ease-out infinite;opacity:0}
+  #kettle.busy #kettleSteam path{animation-duration:1.6s}
+  #kettleSteam path:nth-child(2){animation-delay:.9s}
+  #kettleSteam path:nth-child(3){animation-delay:1.8s}
+  @keyframes steamRise{
+    0%{transform:translate(0,10px) scale(.7,.5);opacity:0}
+    20%{opacity:.85}
+    55%{transform:translate(-3px,-8px) scale(1,.95);opacity:.65}
+    100%{transform:translate(4px,-30px) scale(1.15,1.25);opacity:0}
+  }
+  @media (prefers-reduced-motion:reduce){#kettleSteam path{animation:none;opacity:.5}}
+  @media (max-width:1080px){.layout{grid-template-columns:1fr}.panel{display:grid;grid-template-columns:1fr 1fr;align-items:start}.panel .wide-card{grid-column:1/-1}}
+  @media (max-width:720px){.wrap{padding:18px 14px 30px}.layout{grid-template-columns:1fr}}
+  #scene .flowdot{display:none;filter:drop-shadow(0 0 5px rgba(255,45,25,.95)) drop-shadow(0 0 2px rgba(255,60,20,.9))}
+  #scene.on .flowdot{display:block}
+  #rheoHandle{cursor:grab}
+  #rheoTrack{cursor:pointer;touch-action:none}
+  #rheoHandle{touch-action:none}
+  input[type=range]{width:100%;accent-color:#5fd7f5;margin:10px 0 2px}
+  .ctl-label{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:11px;color:#9db2bd;margin-top:12px}
+  .ctl-label b{color:#eafbff;font-variant-numeric:tabular-nums}
+  .range-scale{display:flex;justify-content:space-between;font-size:9.5px;color:#718895;margin-top:2px}
+  @keyframes objPulse{0%,100%{filter:drop-shadow(0 0 3px rgba(95,215,245,.5))}50%{filter:drop-shadow(0 0 11px rgba(95,215,245,.95))}}
+  #scene .act.live .glowable{animation:objPulse 1.6s ease-in-out infinite}
+  #ammeterG.live,#voltmeterG.live,#kcG.live,#btnDC.live,#btnAC.live{animation:objPulse 1.6s ease-in-out infinite}
+  .graph-card.awaiting{border-color:rgba(95,215,245,.5);box-shadow:0 0 0 3px rgba(95,215,245,.08)}
+  @media (prefers-reduced-motion:reduce){#scene .act.live .glowable,#ammeterG.live,#voltmeterG.live,#kcG.live{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <div class="eyebrow">Електромагнітна індукція · 11 клас</div>
+      <h1>Вимірювання <em>індуктивності котушки</em></h1>
+      <p class="sub">Спочатку на постійному струмі за показами вольтметра й міліамперметра визначте активний опір котушки R = U/I. Потім на змінному струмі (50 Гц) за чотирьох значень напруги виміряйте силу струму — для котушки з осердям і без нього — і за повним опором Z = U/I знайдіть індуктивність L.</p>
+    </div>
+    <div class="top-actions">
+      <span class="counter">Дослідів: <b id="doneCount">0</b></span>
+      <button class="btn" id="resetBtn" type="button">Скинути</button>
+    </div>
+  </header>
+  <main class="layout">
+    <section class="stage">
+      <div class="stage-bar">
+        <div class="status ready" id="statusChip"><span class="dot"></span><span id="statusText">Виміряйте опір R</span></div>
+        <span class="stage-note">джерело струму · котушка з осердям · прилади</span>
+      </div>
+      <div class="scene-wrap">
+        <svg class="scene" id="scene" viewBox="0 0 820 580" role="img" aria-label="Установка для вимірювання індуктивності котушки на змінному струмі">
+  <defs>
+    <linearGradient id="benchTop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#38505c"/><stop offset=".5" stop-color="#223541"/><stop offset="1" stop-color="#15252e"/></linearGradient>
+    <linearGradient id="meterBody" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#33505f"/><stop offset="1" stop-color="#1b2c36"/></linearGradient>
+    <linearGradient id="steelGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6e7b88"/><stop offset=".45" stop-color="#c2ccd4"/><stop offset="1" stop-color="#7e8b98"/></linearGradient>
+  </defs>
+  <rect width="820" height="580" fill="#071219"/>
+  <rect x="16" y="494" width="788" height="16" rx="8" fill="url(#benchTop)"/>
+  <rect x="16" y="508" width="788" height="12" rx="6" fill="#0a151c"/>
+
+  <!-- проводи кола -->
+  <path d="M90 262 V78 H238" fill="none" stroke="#caa06a" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M362 78 H525 V215" fill="none" stroke="#caa06a" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M525 400 V464 H230" fill="none" stroke="#caa06a" stroke-width="5" stroke-linecap="round"/>
+  <path d="M170 464 H90 V411" fill="none" stroke="#caa06a" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M90 300 V282" fill="none" stroke="#caa06a" stroke-width="5" stroke-linecap="round"/>
+
+  <!-- рух зарядів -->
+  <path id="flowPath" d="M90 411 V78 H525 V464 H90 Z" fill="none" stroke="none"/>
+  <g pointer-events="none">
+    <circle class="flowdot" r="4" fill="#ffe600" stroke="#b35c12" stroke-width=".8"><animateMotion dur="7s" repeatCount="indefinite"><mpath href="#flowPath"/></animateMotion></circle>
+    <circle class="flowdot" r="4" fill="#ffe600" stroke="#b35c12" stroke-width=".8"><animateMotion dur="7s" begin="-0.4375s" repeatCount="indefinite"><mpath href="#flowPath"/></animateMotion></circle>
+    <circle class="flowdot" r="4" fill="#ffe600" stroke="#b35c12" stroke-width=".8"><animateMotion dur="7s" begin="-0.8750s" repeatCount="indefinite"><mpath href="#flowPath"/></animateMotion></circle>
+    <circle class="flowdot" r="4" fill="#ffe600" stroke="#b35c12" stroke-width=".8"><animateMotion dur="7s" begin="-1.3125s" repeatCount="indefinite"><mpath href="#flowPath"/></animateMotion></circle>
+    <circle class="flowdot" r="4" fill="#ffe600" stroke="#b35c12" stroke-width=".8"><animateMotion dur="7s" begin="-1.7500s" repeatCount="indefinite"><mpath href="#flowPath"/></animateMotion></circle>
+    <circle class="flowdot" r="4" fill="#ffe600" stroke="#b35c12" stroke-width=".8"><animateMotion dur="7s" begin="-2.1875s" repeatCount="indefinite"><mpath href="#flowPath"/></animateMotion></circle>
+    <circle class="flowdot" r="4" fill="#ffe600" stroke="#b35c12" stroke-width=".8"><animateMotion dur="7s" begin="-2.6250s" repeatCount="indefinite"><mpath href="#flowPath"/></animateMotion></circle>
+    <circle class="flowdot" r="4" fill="#ffe600" stroke="#b35c12" stroke-width=".8"><animateMotion dur="7s" begin="-3.0625s" repeatCount="indefinite"><mpath href="#flowPath"/></animateMotion></circle>
+    <circle class="flowdot" r="4" fill="#ffe600" stroke="#b35c12" stroke-width=".8"><animateMotion dur="7s" begin="-3.5000s" repeatCount="indefinite"><mpath href="#flowPath"/></animateMotion></circle>
+    <circle class="flowdot" r="4" fill="#ffe600" stroke="#b35c12" stroke-width=".8"><animateMotion dur="7s" begin="-3.9375s" repeatCount="indefinite"><mpath href="#flowPath"/></animateMotion></circle>
+    <circle class="flowdot" r="4" fill="#ffe600" stroke="#b35c12" stroke-width=".8"><animateMotion dur="7s" begin="-4.3750s" repeatCount="indefinite"><mpath href="#flowPath"/></animateMotion></circle>
+    <circle class="flowdot" r="4" fill="#ffe600" stroke="#b35c12" stroke-width=".8"><animateMotion dur="7s" begin="-4.8125s" repeatCount="indefinite"><mpath href="#flowPath"/></animateMotion></circle>
+    <circle class="flowdot" r="4" fill="#ffe600" stroke="#b35c12" stroke-width=".8"><animateMotion dur="7s" begin="-5.2500s" repeatCount="indefinite"><mpath href="#flowPath"/></animateMotion></circle>
+    <circle class="flowdot" r="4" fill="#ffe600" stroke="#b35c12" stroke-width=".8"><animateMotion dur="7s" begin="-5.6875s" repeatCount="indefinite"><mpath href="#flowPath"/></animateMotion></circle>
+    <circle class="flowdot" r="4" fill="#ffe600" stroke="#b35c12" stroke-width=".8"><animateMotion dur="7s" begin="-6.1250s" repeatCount="indefinite"><mpath href="#flowPath"/></animateMotion></circle>
+    <circle class="flowdot" r="4" fill="#ffe600" stroke="#b35c12" stroke-width=".8"><animateMotion dur="7s" begin="-6.5625s" repeatCount="indefinite"><mpath href="#flowPath"/></animateMotion></circle>
+  </g>
+
+<!-- джерело струму -->
+  <g>
+    <svg x="36" y="255" width="110" height="172" viewBox="0 0 470.59067 528" preserveAspectRatio="none" overflow="visible">
+<defs
+     id="cs-defs20">
+    <linearGradient
+       id="cs-case"
+       x1="0"
+       y1="0"
+       x2="1"
+       y2="1">
+      <stop
+         offset="0"
+         stop-color="#f8fafc"
+         id="cs-stop4" />
+      <stop
+         offset="1"
+         stop-color="#dce3eb"
+         id="cs-stop6" />
+    </linearGradient>
+    <linearGradient
+       id="cs-red"
+       x1="217.84883"
+       y1="52.110678"
+       x2="217.84883"
+       y2="140.29798"
+       gradientTransform="scale(1.1452896,0.87314159)"
+       gradientUnits="userSpaceOnUse">
+      <stop
+         offset="0"
+         stop-color="#ff7777"
+         id="cs-stop9" />
+      <stop
+         offset="1"
+         stop-color="#d92732"
+         id="cs-stop11" />
+    </linearGradient>
+    <linearGradient
+       id="cs-blue"
+       x1="217.84883"
+       y1="546.87579"
+       x2="217.84883"
+       y2="635.06309"
+       gradientTransform="scale(1.1452896,0.87314159)"
+       gradientUnits="userSpaceOnUse">
+      <stop
+         offset="0"
+         stop-color="#69b8ff"
+         id="cs-stop14" />
+      <stop
+         offset="1"
+         stop-color="#1766bd"
+         id="cs-stop16" />
+    </linearGradient>
+    <filter
+       id="cs-shadow"
+       x="-0.01025641"
+       y="-0.01025641"
+       width="1.0205128"
+       height="1.0205128">
+      <feDropShadow
+         dx="0"
+         dy="9"
+         stdDeviation="10"
+         flood-color="#182334"
+         flood-opacity=".18" />
+    </filter>
+  </defs>
+  <!-- корпус -->
+  <!-- верхня клема (+) -->
+  <!-- нижня клема (-) -->
+  <!-- напис -->
+  <g
+     id="cs-g1027"
+     transform="translate(-70.03154,-36)">
+    <rect
+       style="fill:#999999;stroke:#fcfcfc;stroke-width:3.66011"
+       id="cs-rect885"
+       width="466.93057"
+       height="462.64044"
+       x="71.861595"
+       y="69.6054"
+       rx="48.908489"
+       ry="53.628181" />
+    <rect
+       x="252"
+       y="48"
+       width="96"
+       height="72"
+       rx="13"
+       fill="#9aa5b1"
+       stroke="#4a545e"
+       stroke-width="5"
+       id="cs-rect26"
+       style="fill:#9aa5b1" />
+    <rect
+       x="266"
+       y="38"
+       width="68"
+       height="20"
+       rx="7"
+       fill="#aeb8c2"
+       stroke="#4a545e"
+       stroke-width="4"
+       id="cs-rect28" />
+    <path
+       d="m 300,63 v 42"
+       stroke="#4a545e"
+       stroke-width="5"
+       opacity="0.35"
+       id="cs-path30" />
+    <rect
+       x="252"
+       y="480"
+       width="96"
+       height="72"
+       rx="13"
+       fill="#8a97a3"
+       stroke="#4a545e"
+       stroke-width="5"
+       id="cs-rect34"
+       style="fill:#8a97a3" />
+    <rect
+       x="266"
+       y="542"
+       width="68"
+       height="20"
+       rx="7"
+       fill="#9aa5b1"
+       stroke="#4a545e"
+       stroke-width="4"
+       id="cs-rect36" />
+    <ellipse
+       cx="483.80231"
+       cy="131.04005"
+       fill="#9aa8b8"
+       id="cs-circle46"
+       style="fill:#00ff00;stroke-width:2.49999"
+       rx="21" ry="15.5" />
+  </g>
+    </svg>
+    <text x="188" y="300" text-anchor="middle" fill="#cfe7f2" font-family="Inter,sans-serif" font-size="12">Джерело</text>
+    <text x="188" y="318" text-anchor="middle" fill="#cfe7f2" font-family="Inter,sans-serif" font-size="12">струму</text>
+    <rect x="48" y="333" width="86" height="22" rx="4" fill="#b9d4ad" stroke="#2a3031" stroke-width="1.5"/>
+    <text id="srcDisp" x="91" y="348" text-anchor="middle" font-family="Courier New,monospace" font-size="13" font-weight="700" fill="#17343b">0,0 В</text>
+    <g id="btnDC" class="act" tabindex="0" role="button" aria-label="Постійний струм" style="cursor:pointer">
+      <rect x="48" y="296" width="36" height="30" rx="6" fill="#d9a05b" stroke="#6b4e2e" stroke-width="1.5"/>
+      <text x="66" y="317" text-anchor="middle" font-family="Inter,sans-serif" font-size="13" font-weight="700" fill="#263740">+−</text>
+    </g>
+    <g id="btnAC" class="act" tabindex="0" role="button" aria-label="Змінний струм" style="cursor:pointer">
+      <rect x="98" y="296" width="36" height="30" rx="6" fill="#263740" stroke="#0d1b22" stroke-width="1.2"/>
+      <text x="116" y="319" text-anchor="middle" font-family="Inter,sans-serif" font-size="19" font-weight="700" fill="#9fc0ce">~</text>
+    </g>
+  </g>
+
+    <!-- ключ -->
+  <g id="switchG" class="act" tabindex="0" role="button" aria-label="Ключ коло" transform="translate(0 0)">
+    <rect x="152" y="426" width="96" height="58" fill="transparent" pointer-events="all"/>
+    <g class="glowable">
+      <rect x="158" y="470" width="84" height="10" rx="4" fill="#334650" stroke="#16242d" stroke-width="1.2"/>
+      <rect x="166" y="452" width="8" height="20" fill="#8a6a42"/>
+      <circle cx="170" cy="464" r="5" fill="#d9a05b" stroke="#6b4e2e" stroke-width="1"/>
+      <rect x="226" y="452" width="8" height="20" fill="#8a6a42"/>
+      <circle cx="230" cy="464" r="5" fill="#d9a05b" stroke="#6b4e2e" stroke-width="1"/>
+      <g id="switchBlade" transform="rotate(-38 170 464)">
+        <line x1="170" y1="464" x2="228" y2="464" stroke="#e8f2f6" stroke-width="5" stroke-linecap="round"/>
+        <circle cx="232" cy="464" r="7" fill="#e05252" stroke="#5c1a1a" stroke-width="1.2"/>
+      </g>
+    </g>
+    <text x="200" y="526" text-anchor="middle" fill="#9fc0ce" font-family="Inter,sans-serif" font-size="11">ключ</text>
+  </g>
+
+  <!-- котушка вертикальна: осердя виймається кліком під час підготовки досліду без осердя -->
+  <g id="kcG" class="act" tabindex="0" role="button" aria-label="Котушка">
+    <rect x="455" y="195" width="140" height="230" fill="transparent" pointer-events="all"/>
+    <g class="glowable">
+      <rect x="475" y="215" width="100" height="185" rx="10" fill="#8a6a42"/>
+      <rect id="coreRod" x="503" y="188" width="44" height="212" rx="0" fill="url(#steelGrad)" stroke="#4a545e" stroke-width="1.2"/>
+      <g id="coilTurns" fill="none" stroke-linecap="round"></g>
+      <rect x="464" y="213" width="122" height="10" rx="4" fill="#5a4632" stroke="#2c1c0d" stroke-width="1"/>
+      <rect x="464" y="392" width="122" height="10" rx="4" fill="#5a4632" stroke="#2c1c0d" stroke-width="1"/>
+      <circle cx="525" cy="215" r="6" fill="#d9a05b" stroke="#6b4e2e" stroke-width="1.2"/>
+      <circle cx="525" cy="400" r="6" fill="#d9a05b" stroke="#6b4e2e" stroke-width="1.2"/>
+    </g>
+    <text id="coilLabel" x="660" y="298" text-anchor="middle" fill="#9fc0ce" font-family="Inter,sans-serif" font-size="11">котушка з осердям</text>
+  </g>
+
+  <!-- регулятор напруги на джерелі (сценовий повзунок) -->
+  <g id="regScene">
+    <line x1="51" y1="380" x2="131" y2="380" stroke="#6b4e2e" stroke-width="4" stroke-linecap="round"/>
+    <g id="regHandle" transform="translate(51 380)" style="cursor:grab">
+      <circle r="9" fill="#d9a05b" stroke="#6b4e2e" stroke-width="1.2"/>
+      <line x1="0" y1="-6" x2="0" y2="6" stroke="#5a3a1a" stroke-width="2.5"/>
+    </g>
+    <rect id="regTrackScene" x="41" y="362" width="100" height="40" fill="transparent" pointer-events="all"/>
+    <text x="91" y="396" text-anchor="middle" font-size="9" font-weight="700" fill="#33505c" font-family="Inter,sans-serif">регулятор U</text>
+  </g>
+
+  <!-- амперметр послідовно -->
+  <g id="ammeterG" class="act" tabindex="0" role="button" aria-label="Амперметр" transform="translate(0 -72)">
+    <svg x="225" y="75" width="150" height="150" viewBox="0 0 256 256" overflow="visible">
+<defs>
+    <linearGradient id="am-body" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#454648"/>
+      <stop offset="0.55" stop-color="#3c3d3f"/>
+      <stop offset="1" stop-color="#343537"/>
+    </linearGradient>
+    <linearGradient id="am-frame" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#77797a"/>
+      <stop offset="1" stop-color="#555759"/>
+    </linearGradient>
+    <radialGradient id="am-knob" cx="38%" cy="28%" r="78%">
+      <stop offset="0" stop-color="#555658"/>
+      <stop offset="0.48" stop-color="#292a2c"/>
+      <stop offset="0.82" stop-color="#171819"/>
+      <stop offset="1" stop-color="#4a4b4d"/>
+    </radialGradient>
+    <linearGradient id="am-orange" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#b66d32"/>
+      <stop offset="0.48" stop-color="#f5b45e"/>
+      <stop offset="1" stop-color="#b56b31"/>
+    </linearGradient>
+    <clipPath id="am-screen">
+      <rect x="21" y="21" width="213" height="143"/>
+    </clipPath>
+  </defs>
+
+  <!-- корпус -->
+  <rect x="0.5" y="0.5" width="255" height="255" rx="20" fill="url(#am-body)"/>
+  <path d="M1 19 Q1 1 20 1 H236 Q255 1 255 20 V236 Q255 255 236 255 H20 Q1 255 1 236Z"
+        fill="none" stroke="#292a2c" stroke-opacity=".45"/>
+
+  <!-- рамка екрана -->
+  <path d="M16 16 H240 V170 H16Z" fill="#66686a"/>
+  <path d="M21 21 H235 V165 H21Z" fill="#fdfdfd"/>
+  <path d="M16 16 H240 V170 H16Z" fill="none" stroke="#242527" stroke-width="1.2"/>
+
+  <!-- нижня частина екрана та центральний опуклий елемент -->
+  <g clip-path="url(#am-screen)">
+    <path d="M179 169 A51 51 0 0 1 77 169Z" fill="#4b4d4f"/>
+    <path d="M148 165 A26 18 0 0 0 108 165 Q128 146 148 165Z" fill="url(#am-orange)"/>
+    <path d="M107 165 Q128 143 149 165" fill="none" stroke="#d28b43" stroke-width="1.4"/>
+  </g>
+  <path d="M16 165 H77 M179 165 H240" stroke="#77797a" stroke-width="4"/>
+
+  <!-- дрібні кріплення -->
+  <g>
+    <path d="M76 157 L79 166 M180 157 L177 166" stroke="#77797a" stroke-width="1.8"/>
+    <circle cx="75" cy="157" r="3.3" fill="#686a6c"/>
+    <circle cx="181" cy="157" r="3.3" fill="#686a6c"/>
+    <circle cx="75" cy="156.5" r="1.1" fill="#a0a1a2" opacity=".55"/>
+    <circle cx="181" cy="156.5" r="1.1" fill="#a0a1a2" opacity=".55"/>
+  </g>
+
+  <!-- кругла ручка -->
+  <circle cx="128" cy="211" r="21.5" fill="#292a2c" opacity=".65"/>
+  <circle cx="128" cy="211" r="19.2" fill="url(#am-knob)" stroke="#242527" stroke-width="1.5"/>
+  <path d="M110 211 H146" stroke="#111213" stroke-width="3.1" stroke-linecap="round"/>
+  <path d="M111 208.8 H145" stroke="#68696b" stroke-opacity=".45" stroke-width="1"/>
+  <path d="M113 195 Q128 188 143 195" fill="none" stroke="#77797b" stroke-opacity=".28" stroke-width="1.4"/>
+    </svg>
+    <g id="aTicks"></g>
+    <g id="aNeedle" transform="rotate(-60 300 172)">
+      <line x1="300" y1="172" x2="300" y2="112" stroke="#d23c22" stroke-width="3" stroke-linecap="round"/>
+    </g>
+    <circle cx="300" cy="172" r="5.5" fill="#16303d"/>
+    <text x="300" y="152" text-anchor="middle" fill="#16303d" font-family="Inter,sans-serif" font-size="12" font-weight="700">А</text>
+    <circle cx="225" cy="150" r="6" fill="#d9a05b" stroke="#6b4e2e" stroke-width="1"/>
+    <circle cx="375" cy="150" r="6" fill="#d9a05b" stroke="#6b4e2e" stroke-width="1"/>
+    <text x="300" y="243" text-anchor="middle" fill="#9fc0ce" font-family="Inter,sans-serif" font-size="11">амперметр</text>
+  </g>
+
+    <!-- проводи вольтметра: від верхньої (+) та нижньої (−) клем — до кінців котушки -->
+  <g id="voltLeads" pointer-events="none">
+    <path d="M525 186 V215" fill="none" stroke="#caa06a" stroke-width="5" stroke-linecap="round"/>
+    <path d="M300 228 V215 H525" fill="none" stroke="#b0503c" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M300 378 V400 H525" fill="none" stroke="#8a5a4a" stroke-width="3" stroke-linejoin="round"/>
+    <circle cx="525" cy="215" r="5" fill="#ffd27f" stroke="#6b4e2e" stroke-width="1"/>
+    <circle cx="525" cy="400" r="5" fill="#ffd27f" stroke="#6b4e2e" stroke-width="1"/>
+  </g>
+
+    <!-- вольтметр на клемах джерела (під амперметром, по центру) -->
+  <g id="voltmeterG" class="act" tabindex="0" role="button" aria-label="Вольтметр" transform="translate(-320 43)">
+    <svg x="545" y="185" width="150" height="150" viewBox="0 0 256 256" overflow="visible">
+<defs>
+    <linearGradient id="vm-body" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#454648"/>
+      <stop offset="0.55" stop-color="#3c3d3f"/>
+      <stop offset="1" stop-color="#343537"/>
+    </linearGradient>
+    <linearGradient id="vm-frame" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#77797a"/>
+      <stop offset="1" stop-color="#555759"/>
+    </linearGradient>
+    <radialGradient id="vm-knob" cx="38%" cy="28%" r="78%">
+      <stop offset="0" stop-color="#555658"/>
+      <stop offset="0.48" stop-color="#292a2c"/>
+      <stop offset="0.82" stop-color="#171819"/>
+      <stop offset="1" stop-color="#4a4b4d"/>
+    </radialGradient>
+    <linearGradient id="vm-orange" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#b66d32"/>
+      <stop offset="0.48" stop-color="#f5b45e"/>
+      <stop offset="1" stop-color="#b56b31"/>
+    </linearGradient>
+    <clipPath id="vm-screen">
+      <rect x="21" y="21" width="213" height="143"/>
+    </clipPath>
+  </defs>
+
+  <!-- корпус -->
+  <rect x="0.5" y="0.5" width="255" height="255" rx="20" fill="url(#vm-body)"/>
+  <path d="M1 19 Q1 1 20 1 H236 Q255 1 255 20 V236 Q255 255 236 255 H20 Q1 255 1 236Z"
+        fill="none" stroke="#292a2c" stroke-opacity=".45"/>
+
+  <!-- рамка екрана -->
+  <path d="M16 16 H240 V170 H16Z" fill="#66686a"/>
+  <path d="M21 21 H235 V165 H21Z" fill="#fdfdfd"/>
+  <path d="M16 16 H240 V170 H16Z" fill="none" stroke="#242527" stroke-width="1.2"/>
+
+  <!-- нижня частина екрана та центральний опуклий елемент -->
+  <g clip-path="url(#vm-screen)">
+    <path d="M179 169 A51 51 0 0 1 77 169Z" fill="#4b4d4f"/>
+    <path d="M148 165 A26 18 0 0 0 108 165 Q128 146 148 165Z" fill="url(#vm-orange)"/>
+    <path d="M107 165 Q128 143 149 165" fill="none" stroke="#d28b43" stroke-width="1.4"/>
+  </g>
+  <path d="M16 165 H77 M179 165 H240" stroke="#77797a" stroke-width="4"/>
+
+  <!-- дрібні кріплення -->
+  <g>
+    <path d="M76 157 L79 166 M180 157 L177 166" stroke="#77797a" stroke-width="1.8"/>
+    <circle cx="75" cy="157" r="3.3" fill="#686a6c"/>
+    <circle cx="181" cy="157" r="3.3" fill="#686a6c"/>
+    <circle cx="75" cy="156.5" r="1.1" fill="#a0a1a2" opacity=".55"/>
+    <circle cx="181" cy="156.5" r="1.1" fill="#a0a1a2" opacity=".55"/>
+  </g>
+
+  <!-- кругла ручка -->
+  <circle cx="128" cy="211" r="21.5" fill="#292a2c" opacity=".65"/>
+  <circle cx="128" cy="211" r="19.2" fill="url(#vm-knob)" stroke="#242527" stroke-width="1.5"/>
+  <path d="M110 211 H146" stroke="#111213" stroke-width="3.1" stroke-linecap="round"/>
+  <path d="M111 208.8 H145" stroke="#68696b" stroke-opacity=".45" stroke-width="1"/>
+  <path d="M113 195 Q128 188 143 195" fill="none" stroke="#77797b" stroke-opacity=".28" stroke-width="1.4"/>
+    </svg>
+    <g id="vTicks"></g>
+    <g id="vNeedle" transform="rotate(-60 620 282)">
+      <line x1="620" y1="282" x2="620" y2="222" stroke="#d23c22" stroke-width="3" stroke-linecap="round"/>
+    </g>
+    <circle cx="620" cy="282" r="5.5" fill="#16303d"/>
+    <text x="620" y="262" text-anchor="middle" fill="#16303d" font-family="Inter,sans-serif" font-size="12" font-weight="700">В</text>
+    <circle cx="620" cy="185" r="6" fill="#8a97a3" stroke="#4a545e" stroke-width="1"/>
+    <circle cx="620" cy="335" r="6" fill="#8a97a3" stroke="#4a545e" stroke-width="1"/>
+    <text x="620" y="160" text-anchor="middle" fill="#9fc0ce" font-family="Inter,sans-serif" font-size="11">вольтметр</text>
+  </g>
+
+    <!-- Збільшені шкали приладів -->
+  <g id="lensG" transform="translate(580 20)" style="display:none" pointer-events="none"></g>
+</svg>
+      </div>
+      <div class="stage-foot"><span><b>Порада:</b> дотримуйтесь порядку кроків праворуч.</span></div>
+    </section>
+    <aside class="panel">
+      <section class="card pad">
+        <div class="card-head"><h2>Хід роботи</h2><span class="precision">Експ. робота №4</span></div>
+        <ol class="steps" id="steps">
+          <li data-step="1" class="active"><span class="n">1</span><div><b>Активний опір R</b><span class="s">На постійному струмі за показами вольтметра й міліамперметра: R = U/I.</span></div></li>
+          <li data-step="2"><span class="n">2</span><div><b>Котушка з осердям</b><span class="s">На змінному струмі за чотирьох значень напруги виміряйте силу струму.</span></div></li>
+          <li data-step="3"><span class="n">3</span><div><b>Без осердя</b><span class="s">Вийміть осердя (клацніть по котушці) і повторіть вимірювання.</span></div></li>
+          <li data-step="4"><span class="n">4</span><div><b>Повний опір і L</b><span class="s">Zсер = середнє U/I; L = √(Z² − R²)/(2π·50).</span></div></li>
+          <li data-step="5"><span class="n">5</span><div><b>Висновок</b><span class="s">Залежність L від осердя і напруги; похибки.</span></div></li>
+        </ol>
+      </section>
+      <section class="card pad wide-card">
+        <div class="card-head"><h2>Вимірювання</h2><span class="precision" id="stepTag">крок 1 з 6</span></div>
+        <label class="task-label" id="taskLabel">Активний опір R: установіть 2,0 В</label>
+        <div class="answer-row">
+          <div class="answer-box locked" id="mainBox">
+            <input id="mainInput" type="text" inputmode="decimal" autocomplete="off" placeholder="—" disabled>
+            <span class="unit" id="mainUnit">мл</span>
+          </div>
+          <button class="btn" id="mainBtn" type="button" disabled>ОК</button>
+        </div>
+        <p class="task-hint" id="taskHint">Джерело в режимі постійного струму. Установіть регулятор приблизно на 2,0 В і замкніть ключ.</p>
+        <div class="feedback" id="feedback" aria-live="polite">Джерело в режимі постійного струму. Установіть регулятор на 2,0 В і замкніть коло ключем.</div>
+      </section>
+            <section class="card pad wide-card">
+        <div class="card-head"><h2>Керування колом</h2><span class="precision">ключ і регулятор джерела</span></div>
+        <button class="btn wide" id="switchBtn" type="button">Увімкнути струм (ключ)</button>
+        <div class="ctl-label"><span>Регулятор напруги джерела</span><b id="regVal">0,0 В</b></div>
+        <input type="range" id="regRange" min="0" max="6" step="0.1" value="0" aria-label="Регулятор напруги джерела">
+        <div class="range-scale"><span>0 В</span><span>6 В — найбільша напруга</span></div>
+        <p class="task-hint">Напругу змінюють тільки при розімкненому ключі. Регулятор також можна тягнути просто на джерелі ліворуч на схемі; осердя виймають кліком по котушці.</p>
+      </section>
+      <section class="card pad wide-card">
+        <div class="card-head"><h2>Результати вимірювань</h2><span class="precision">Z = U / I · L = √(Z²−R²) / 2πν</span></div>
+        <table class="tbl">
+          <tr><th>Котушка</th><th>№</th><th>Напруга U, В</th><th>Струм I, А</th></tr>
+          <tr><td>з осердям</td><td>1</td><td id="cU1">—</td><td id="cI1">—</td></tr>
+          <tr><td>з осердям</td><td>2</td><td id="cU2">—</td><td id="cI2">—</td></tr>
+          <tr><td>з осердям</td><td>3</td><td id="cU3">—</td><td id="cI3">—</td></tr>
+          <tr><td>з осердям</td><td>4</td><td id="cU4">—</td><td id="cI4">—</td></tr>
+          <tr><td>без осердя</td><td>1</td><td id="nU1">—</td><td id="nI1">—</td></tr>
+          <tr><td>без осердя</td><td>2</td><td id="nU2">—</td><td id="nI2">—</td></tr>
+          <tr><td>без осердя</td><td>3</td><td id="nU3">—</td><td id="nI3">—</td></tr>
+          <tr><td>без осердя</td><td>4</td><td id="nU4">—</td><td id="nI4">—</td></tr>
+        </table>
+        <p class="task-hint">Активний опір R = <b id="rCell">—</b> Ом. З осердям: Zсер = <b id="zCoreCell">—</b> Ом, Lсер = <b id="lCoreCell">—</b> Гн. Без осердя: Zсер = <b id="zNoCell">—</b> Ом, Lсер = <b id="lNoCell">—</b> Гн.</p>
+      </section>
+<section class="card pad wide-card result hidden" id="resultCard">
+        <h3>Висновок</h3>
+        <p id="resultText"></p>
+        <button class="btn primary wide" id="newRunBtn" type="button">Новий дослід</button>
+      </section>
+      <p class="footer-note">Повний опір котушки на змінному струмі Z = U/I. Він складається з активного опору R обмотки та індуктивного опору XL = 2πνL: Z² = R² + XL², тому L = √(Z² − R²)/(2πν), ν = 50 Гц. З осердям індуктивність у десятки разів більша.</p>
+    </aside>
+  </main>
+</div>
+<script>
+(() => {
+  "use strict";
+
+  const $ = id => document.getElementById(id);
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const easeIO = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+  const fmtComma = (n, d = 2) => Number(n).toFixed(d).replace(".", ",");
+  const fmtTrim = (n, d = 2) => {
+    let s = Number(n).toFixed(d);
+    if (s.includes(".")) s = s.replace(/0+$/, "").replace(/\.$/, "");
+    return s.replace(".", ",");
+  };
+
+  function parseNum(raw) {
+    const s = String(raw).trim().replace(/\s+/g, "").replace(/,/g, ".");
+    if (!s) return NaN;
+    const v = Number(s);
+    return Number.isFinite(v) && v >= 0 ? v : NaN;
+  }
+  function cleanInput(raw) {
+    const c = String(raw).replace(/[^\d.,]/g, "");
+    const i = c.search(/[.,]/);
+    if (i < 0) return c;
+    return c.slice(0, i + 1) + c.slice(i + 1).replace(/[.,]/g, "");
+  }
+
+  /* ---------- випадкові дані досліду ---------- */
+  const R_TRUE = Math.round((18 + Math.floor(Math.random() * 25) * 0.5) * 10) / 10; /* активний опір обмотки, Ом */
+  const LCORE_TRUE = [0.34, 0.37, 0.40, 0.43, 0.45][Math.floor(Math.random() * 5)];
+  const LNO_TRUE = [0.018, 0.021, 0.024, 0.027, 0.030][Math.floor(Math.random() * 5)];
+  const OMEGA = 2 * Math.PI * 50;
+  const U_CORE = [2.0, 3.5, 5.0, 6.0];   /* цільові напруги з осердям, В */
+  const U_NO = [0.6, 1.2, 1.8, 2.4];     /* цільові напруги без осердя, В */
+
+  const S = {
+    phase: "setupDC",
+    mode: "DC",
+    part: "core",
+    idx: 0,
+    busy: false,
+    switchOn: false,
+    regV: 0,
+    coreOn: true,
+    dispI: 0,
+    dispU: 0,
+    readingI: null,
+    lensMeter: null,
+    readingU: null,
+    Rcoil: null,
+    Zcore: null, Lcore: null, Zno: null, Lno: null,
+    dataCore: [], dataNo: []
+  };
+  let lastPhaseTrial = "";
+
+  function zTrue() {
+    if (S.mode === "DC") return R_TRUE; /* постійний струм: лише активний опір обмотки */
+    const xl = OMEGA * (S.coreOn ? LCORE_TRUE : LNO_TRUE);
+    return Math.sqrt(R_TRUE * R_TRUE + xl * xl);
+  }
+  function trueI() { return S.switchOn ? S.regV / zTrue() : 0; }
+  /* вольтметр паралельно котушці: показує напругу джерела на котушці */
+  function trueU() { return S.switchOn ? S.regV : 0; }
+  function curArr() { return S.part === "core" ? S.dataCore : S.dataNo; }
+  function curTargets() { return S.part === "core" ? U_CORE : U_NO; }
+
+  /* ---------- шкали приладів ---------- */
+  function polar(cx, cy, r, frac) {
+    const a = (-60 + 120 * frac) * Math.PI / 180;
+    return { x: cx + r * Math.sin(a), y: cy - r * Math.cos(a) };
+  }
+  function buildDial(groupId, cx, cy, r, max, minor, major, labelEvery, format) {
+    let out = "";
+    const steps = Math.round(max / minor);
+    for (let i = 0; i <= steps; i++) {
+      const v = i * minor;
+      const majorOn = Math.abs(v / major - Math.round(v / major)) < 1e-9;
+      const p1 = polar(cx, cy, r - (majorOn ? 9 : 5), v / max);
+      const p2 = polar(cx, cy, r, v / max);
+      out += `<line x1="${p1.x.toFixed(1)}" y1="${p1.y.toFixed(1)}" x2="${p2.x.toFixed(1)}" y2="${p2.y.toFixed(1)}" stroke="#16303d" stroke-width="${majorOn ? 1.4 : .7}"/>`;
+      const isLabel = Math.abs(v / labelEvery - Math.round(v / labelEvery)) < 1e-9;
+      if (isLabel) {
+        const p = polar(cx, cy, r - 17, v / max);
+        out += `<text x="${p.x.toFixed(1)}" y="${(p.y + 3).toFixed(1)}" text-anchor="middle" font-family="Inter,sans-serif" font-size="11" font-weight="700" fill="#16303d">${format(v)}</text>`;
+      }
+    }
+    const g = $(groupId);
+    if (g) g.innerHTML = out;
+  }
+  function setNeedle(id, cx, cy, frac) {
+    const el = $(id);
+    if (!el) return;
+    el.setAttribute("transform", `rotate(${(-60 + 120 * clamp(frac, 0, 1)).toFixed(1)} ${cx} ${cy})`);
+  }
+  function updateMeters() {
+    setNeedle("aNeedle", 300, 172, S.dispI / 0.15);
+    setNeedle("vNeedle", 620, 282, S.dispU / 6);
+  }
+  function tween(dur, fn) {
+    return new Promise(resolve => {
+      const start = performance.now();
+      function frame(now) {
+        const p = clamp((now - start) / dur, 0, 1);
+        fn(easeIO(p), p);
+        if (p < 1) requestAnimationFrame(frame); else resolve(true);
+      }
+      requestAnimationFrame(frame);
+    });
+  }
+  async function animateMetersTo(targetI, targetU, dur) {
+    const fromI = S.dispI, fromU = S.dispU;
+    await tween(dur || 420, e => {
+      S.dispI = lerp(fromI, targetI, e);
+      S.dispU = lerp(fromU, targetU, e);
+      updateMeters();
+      renderLens();
+    });
+    S.dispI = targetI;
+    S.dispU = targetU;
+    updateMeters();
+  }
+
+  /* ---------- лупа ---------- */
+  const AV_LENS_BODY = `<defs>
+    <linearGradient id="lensAv-body" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#dde1e4"/>
+      <stop offset="0.55" stop-color="#c6cbcf"/>
+      <stop offset="1" stop-color="#a7adb3"/>
+    </linearGradient>
+    <linearGradient id="lensAv-frame" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#9aa0a5"/>
+      <stop offset="1" stop-color="#9298a0"/>
+    </linearGradient>
+    <radialGradient id="lensAv-knob" cx="38%" cy="28%" r="78%">
+      <stop offset="0" stop-color="#9aa0a5"/>
+      <stop offset="0.48" stop-color="#7d838a"/>
+      <stop offset="0.82" stop-color="#565b61"/>
+      <stop offset="1" stop-color="#8b9096"/>
+    </radialGradient>
+    <linearGradient id="lensAv-orange" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#b66d32"/>
+      <stop offset="0.48" stop-color="#f5b45e"/>
+      <stop offset="1" stop-color="#b56b31"/>
+    </linearGradient>
+    <clipPath id="lensAv-screen">
+      <rect x="21" y="21" width="213" height="143"/>
+    </clipPath>
+  </defs>
+
+  <!-- корпус -->
+  <rect x="0.5" y="0.5" width="255" height="255" rx="20" fill="url(#lensAv-body)"/>
+  <path d="M1 19 Q1 1 20 1 H236 Q255 1 255 20 V236 Q255 255 236 255 H20 Q1 255 1 236Z"
+        fill="none" stroke="#7d838a" stroke-opacity=".45"/>
+
+  <!-- рамка екрана -->
+  <path d="M16 16 H240 V170 H16Z" fill="#9aa0a5"/>
+  <path d="M21 21 H235 V165 H21Z" fill="#fdfdfd"/>
+  <path d="M16 16 H240 V170 H16Z" fill="none" stroke="#6d7278" stroke-width="1.2"/>
+
+  <!-- нижня частина екрана та центральний опуклий елемент -->
+  <g clip-path="url(#lensAv-screen)">
+    <path d="M179 169 A51 51 0 0 1 77 169Z" fill="#8f959b"/>
+    <path d="M148 165 A26 18 0 0 0 108 165 Q128 146 148 165Z" fill="url(#lensAv-orange)"/>
+    <path d="M107 165 Q128 143 149 165" fill="none" stroke="#d28b43" stroke-width="1.4"/>
+  </g>
+  <path d="M16 165 H77 M179 165 H240" stroke="#9aa0a5" stroke-width="4"/>
+
+  <!-- дрібні кріплення -->
+  <g>
+    <path d="M76 157 L79 166 M180 157 L177 166" stroke="#9aa0a5" stroke-width="1.8"/>
+    <circle cx="75" cy="157" r="3.3" fill="#686a6c"/>
+    <circle cx="181" cy="157" r="3.3" fill="#686a6c"/>
+    <circle cx="75" cy="156.5" r="1.1" fill="#a0a1a2" opacity=".55"/>
+    <circle cx="181" cy="156.5" r="1.1" fill="#a0a1a2" opacity=".55"/>
+  </g>
+
+  <!-- кругла ручка -->
+  <circle cx="128" cy="211" r="21.5" fill="#7d838a" opacity=".65"/>
+  <circle cx="128" cy="211" r="19.2" fill="url(#lensAv-knob)" stroke="#6d7278" stroke-width="1.5"/>
+  <path d="M110 211 H146" stroke="#111213" stroke-width="3.1" stroke-linecap="round"/>
+  <path d="M111 208.8 H145" stroke="#68696b" stroke-opacity=".45" stroke-width="1"/>
+  <path d="M113 195 Q128 188 143 195" fill="none" stroke="#77797b" stroke-opacity=".28" stroke-width="1.4"/>`;
+  function renderLens() {
+    const el = $("lensG");
+    if (!el) return;
+    const show = !!S.lensMeter && !S.busy && S.switchOn && (S.phase === "measureI" || S.phase === "measureU" || S.phase === "measureRI" || S.phase === "measureRU");
+    el.style.display = show ? "" : "none";
+    if (!show) return;
+    const isA = S.lensMeter === "A";
+    const val = isA ? S.dispI : S.dispU;
+    const max = isA ? 0.15 : 6;
+    const minor = isA ? 0.005 : 0.2;
+    const major = isA ? 0.02 : 0.5;
+    const labelEvery = isA ? 0.03 : 1;
+    const cx = 112, cy = 169, R = 92;
+    let out = `<rect width="224" height="268" rx="16" fill="#eef8fc" stroke="#5fd7f5" stroke-width="2.5"/>`
+      + `<text x="112" y="24" text-anchor="middle" font-family="Inter,sans-serif" font-size="14" font-weight="700" fill="#2b5060">${isA ? "Міліамперметр, мА" : "Вольтметр, В"}</text>`
+      + `<svg x="7" y="34" width="210" height="210" viewBox="0 0 256 256" overflow="visible">${AV_LENS_BODY}</svg>`;
+    const steps = Math.round(max / minor);
+    for (let i = 0; i <= steps; i++) {
+      const v = i * minor;
+      const isMajor = Math.abs(v / major - Math.round(v / major)) < 1e-9;
+      const p1 = polar(cx, cy, R - (isMajor ? 14 : 8), clamp(v / max, 0, 1));
+      const p2 = polar(cx, cy, R, clamp(v / max, 0, 1));
+      out += `<line x1="${p1.x.toFixed(1)}" y1="${p1.y.toFixed(1)}" x2="${p2.x.toFixed(1)}" y2="${p2.y.toFixed(1)}" stroke="#16303d" stroke-width="${isMajor ? 2.4 : 1.2}"/>`;
+      const isLabel = Math.abs(v / labelEvery - Math.round(v / labelEvery)) < 1e-9;
+      if (isLabel) {
+        const pl = polar(cx, cy, R - 28, clamp(v / max, 0, 1));
+        out += `<text x="${pl.x.toFixed(1)}" y="${(pl.y + 5).toFixed(1)}" text-anchor="middle" font-family="Inter,sans-serif" font-size="16" font-weight="700" fill="#16303d">${fmtTrim(v, isA ? 2 : 0)}</text>`;
+      }
+    }
+    const tip = polar(cx, cy, R - 17, clamp(val / max, 0, 1));
+    out += `<line x1="${cx}" y1="${cy}" x2="${tip.x.toFixed(1)}" y2="${tip.y.toFixed(1)}" stroke="#d23c22" stroke-width="5" stroke-linecap="round"/>`
+      + `<circle cx="${cx}" cy="${cy}" r="9" fill="#16303d"/>`
+      + `<text x="${cx}" y="${cy - 34}" text-anchor="middle" font-family="Inter,sans-serif" font-size="20" font-weight="700" fill="#16303d">${isA ? "А" : "В"}</text>`
+      + `<text x="112" y="261" text-anchor="middle" font-family="Inter,sans-serif" font-size="11" fill="#2b5060">${isA ? "ціна поділки: 5 мА" : "ціна поділки: 0,2 В"}</text>`;
+    el.innerHTML = out;
+  }
+
+  /* ---------- текст кроків ---------- */
+  function taskInfo() {
+    const n = S.idx + 1;
+    const partName = S.part === "core" ? "з осердям" : "без осердя";
+    switch (S.phase) {
+      case "setupDC":
+        return { label: "Активний опір R: постійний струм", hint: "Джерело в режимі постійного струму (кнопка «+−»). Установіть регулятор приблизно на 2,0 В і замкніть ключ. Порядок: спочатку напруга, потім сила струму.", status: ["ready", "Підготуйте вимір R"] };
+      case "measureRI":
+        return { label: "Сила струму I (постійний струм)", hint: "Клацніть по міліамперметру і зніміть силу струму в усталеному режимі.", status: ["measure", "Виміряйте I"] };
+      case "measureRU":
+        return { label: "Напруга на котушці U (постійний струм)", hint: "Тепер клацніть по вольтметру і зніміть напругу на котушці.", status: ["measure", "Виміряйте U"] };
+      case "calcR":
+        return { label: "Активний опір R = U/I", hint: "Поділіть свою напругу на свою силу струму: R = U/I. Введіть результат в омах.", status: ["measure", "Обчисліть R"] };
+      case "turnoffDC":
+        return { label: "Перемкніть джерело на змінний струм", hint: "Клацніть кнопку «~» на джерелі вгорі, потім вимкніть коло ключем. Положення регулятора при цьому зберігається.", status: ["ready", "Перемкніть джерело"] };
+      case "setupCore":
+        return { label: `З осердям, дослід №${n}: установіть напругу`, hint: `Установіть регулятор приблизно на ${fmtComma(U_CORE[S.idx], 1)} В і замкніть коло ключем.`, status: ["ready", `Дослід №${n} з осердям`] };
+      case "setupNoCore":
+        return S.coreOn
+          ? { label: "Без осердя: вийміть осердя", hint: "Клацніть по котушці на схемі, щоб вийняти осердя.", status: ["ready", "Вийміть осердя"] }
+          : { label: `Без осердя, дослід №${n}: установіть напругу`, hint: `Установіть регулятор приблизно на ${fmtComma(U_NO[S.idx], 1)} В і замкніть коло ключем.`, status: ["ready", `Дослід №${n} без осердя`] };
+      case "measureI":
+        return { label: `Сила струму I (${partName}, №${n})`, hint: "Коло замкнено. Клацніть по міліамперметру — у правому верхньому куті з’явиться збільшена шкала. Прочитайте показ і введіть силу струму в амперах.", status: ["measure", "Виміряйте силу струму I"] };
+      case "measureU":
+        return { label: `Напруга на котушці U (${partName}, №${n})`, hint: "Тепер клацніть по вольтметру під амперметром — з’явиться його збільшена шкала. Прочитайте напругу на котушці.", status: ["measure", "Виміряйте напругу U"] };
+      case "turnoff":
+        return { label: "Вимкніть коло", hint: S.part === "core" && S.idx >= 3
+          ? "Вимкніть струм ключем, а потім клацніть по котушці, щоб вийняти осердя."
+          : "Вимкніть струм ключем, збільште напругу регулятором і замкніть коло знову.", status: ["ready", "Вимкніть коло"] };
+      case "compZcore":
+        return { label: "Повний опір Z з осердям", hint: "У кожному досліді Z = U/I. Знайдіть середнє значення Zсер за чотирма дослідами з осердям і введіть в омах.", status: ["measure", "Обчисліть Zсер"] };
+      case "compLcore":
+        return { label: "Індуктивність з осердям Lсер", hint: "XL = √(Zсер² − R²), L = XL/(2π·50). Обчисліть за своїми Zсер і R, введіть у генрі.", status: ["measure", "Обчисліть L"] };
+      case "compZno":
+        return { label: "Повний опір Z без осердя", hint: "Те саме для котушки без осердя: Zсер — середнє U/I за чотирма дослідами, в омах.", status: ["measure", "Обчисліть Zсер"] };
+      case "compLno":
+        return { label: "Індуктивність без осердя Lсер", hint: "L = √(Zсер² − R²)/(2π·50) для котушки без осердя. Введіть у генрі.", status: ["measure", "Обчисліть L"] };
+      default:
+        return { label: "Готово", hint: "Досліди завершено. Порівняйте індуктивності та натисніть «Новий дослід» для інших даних.", status: ["correct", "Готово"] };
+    }
+  }
+  function activeStep() {
+    if (S.phase === "done") return 5;
+    if (S.phase.startsWith("comp")) return 4;
+    if (S.phase === "setupDC" || S.phase === "measureRI" || S.phase === "measureRU" || S.phase === "calcR" || S.phase === "turnoffDC") return 1;
+    if (S.part === "nocore") return 3;
+    if (S.phase === "turnoff" && S.part === "core" && S.idx >= 3) return 3;
+    return 2;
+  }
+
+  function setFeedback(kind, text) {
+    const el = $("feedback");
+    el.className = "feedback" + (kind ? " " + kind : "");
+    el.textContent = text;
+  }
+  function focusInput() {
+    const inp = $("mainInput");
+    if (!inp || inp.disabled) return;
+    try { inp.focus({ preventScroll: false }); if (inp.select) inp.select(); }
+    catch (e) { try { inp.focus(); } catch (_) {} }
+  }
+
+  function renderTable() {
+    const set = (id, txt) => { const el = $(id); if (el) el.textContent = txt; };
+    const fill = (arr, prefix) => {
+      for (let i = 1; i <= 4; i++) {
+        const r = arr[i - 1];
+        set(`${prefix}U${i}`, r && r.U != null ? fmtTrim(r.U, 2) : "—");
+        set(`${prefix}I${i}`, r && r.I != null ? fmtTrim(r.I, 3) : "—");
+      }
+    };
+    fill(S.dataCore, "c");
+    fill(S.dataNo, "n");
+    set("rCell", S.Rcoil != null ? fmtTrim(S.Rcoil, 1) : "—");
+    set("zCoreCell", S.Zcore != null ? fmtTrim(S.Zcore, 0) : "—");
+    set("lCoreCell", S.Lcore != null ? fmtTrim(S.Lcore, 2) : "—");
+    set("zNoCell", S.Zno != null ? fmtTrim(S.Zno, 0) : "—");
+    set("lNoCell", S.Lno != null ? fmtTrim(S.Lno, 3) : "—");
+  }
+
+  function updateUI() {
+    const t = taskInfo();
+    const step = activeStep();
+    document.querySelectorAll(".steps li").forEach(li => {
+      const n = Number(li.dataset.step);
+      li.classList.toggle("active", S.phase !== "done" && n === step);
+      li.classList.toggle("done", n < step || S.phase === "done");
+    });
+    $("stepTag").textContent = `крок ${step} з 5`;
+    $("taskLabel").textContent = t.label;
+    $("taskHint").textContent = t.hint;
+    $("statusChip").className = "status " + (S.busy ? "busy" : t.status[0]);
+    $("statusText").textContent = S.busy ? "Зачекайте…" : t.status[1];
+
+    const unit = { measureRI: "А", measureRU: "В", calcR: "Ом", measureI: "А", measureU: "В", compZcore: "Ом", compLcore: "Гн", compZno: "Ом", compLno: "Гн" }[S.phase] || "—";
+    $("mainUnit").textContent = unit;
+    let canInput = false;
+    if (S.phase === "measureRI") canInput = S.switchOn && !S.busy && S.lensMeter === "A";
+    if (S.phase === "measureRU") canInput = S.switchOn && !S.busy && S.lensMeter === "V";
+    if (S.phase === "measureI") canInput = S.switchOn && !S.busy && S.lensMeter === "A";
+    if (S.phase === "measureU") canInput = S.switchOn && !S.busy && S.lensMeter === "V";
+    if (S.phase === "calcR" || S.phase.startsWith("comp")) canInput = !S.busy;
+    const inp = $("mainInput");
+    const key = S.phase + S.part + S.idx;
+    if (key !== lastPhaseTrial) { inp.value = ""; S.lensMeter = null; lastPhaseTrial = key; }
+    inp.disabled = !canInput;
+    $("mainBtn").disabled = !canInput;
+    inp.placeholder = canInput ? "—" : "·";
+    $("mainBox").classList.toggle("locked", !canInput);
+    $("mainBox").classList.toggle("awaiting", canInput);
+
+    $("scene").classList.toggle("on", S.switchOn);
+    const sw = $("switchBtn");
+    if (sw) sw.textContent = S.switchOn ? "Вимкнути струм (ключ)" : "Увімкнути струм (ключ)";
+    const rv = $("regVal");
+    if (rv) rv.textContent = `${fmtComma(S.regV, 1)} В`;
+    const rr = $("regRange");
+    if (rr && document.activeElement !== rr) rr.value = String(S.regV);
+    const swG = $("switchG");
+    if (swG) swG.classList.toggle("live", !S.busy && S.phase !== "done");
+    const kc = $("kcG");
+    if (kc) kc.classList.toggle("live", !S.busy && S.phase === "setupNoCore" && S.coreOn);
+    const ag = $("ammeterG");
+    if (ag) ag.classList.toggle("live", !S.busy && (S.phase === "measureI" || S.phase === "measureRI"));
+    const vg = $("voltmeterG");
+    if (vg) vg.classList.toggle("live", !S.busy && (S.phase === "measureU" || S.phase === "measureRU"));
+
+    refreshModeButtons();
+    renderLens();
+    renderTable();
+  }
+  function busyOn(text) { S.busy = true; updateUI(); setFeedback("", text); }
+  function busyOff() { S.busy = false; updateUI(); }
+
+  /* ---------- ключ і реостат ---------- */
+  async function setSwitchBlade(closed) {
+    const blade = $("switchBlade");
+    if (!blade) return;
+    const from = S.switchOn ? 0 : -38;
+    const to = closed ? 0 : -38;
+    await tween(260, e => {
+      blade.setAttribute("transform", `rotate(${lerp(from, to, e).toFixed(1)} 170 464)`);
+    });
+  }
+  async function closeSwitch() {
+    S.switchOn = true;
+    await Promise.all([setSwitchBlade(true), animateMetersTo(trueI(), trueU(), 450)]);
+    updateUI();
+  }
+  async function openSwitch() {
+    S.switchOn = false;
+    /* обидва прилади — нуль: вольтметр на котушці без струму нічого не показує */
+    await Promise.all([setSwitchBlade(false), animateMetersTo(0, 0, 380)]);
+    updateUI();
+  }
+
+  async function toggleSwitch() {
+    if (S.busy || S.phase === "done") return;
+    if (!S.switchOn) {
+      if (S.phase === "setupDC") {
+        if (Math.abs(S.regV - 2.0) > 0.3) {
+          setFeedback("error", `Установіть регулятор приблизно на 2,0 В (зараз ${fmtComma(S.regV, 1)} В) і замкніть коло.`);
+          return;
+        }
+      }
+      if (S.phase === "setupCore" || S.phase === "setupNoCore") {
+        if (S.phase === "setupNoCore" && S.coreOn) {
+          setFeedback("error", "Спочатку вийміть осердя: клацніть по котушці на схемі.");
+          return;
+        }
+        const target = curTargets()[S.idx];
+        const tol = S.part === "core" ? 0.35 : 0.15;
+        if (Math.abs(S.regV - target) > tol) {
+          setFeedback("error", `Установіть регулятор приблизно на ${fmtComma(target, 1)} В (зараз ${fmtComma(S.regV, 1)} В) і замкніть коло.`);
+          return;
+        }
+      }
+      busyOn("Замикаємо коло…");
+      try {
+        await closeSwitch();
+        if (S.phase === "setupDC") { S.phase = "measureRU"; S.lensMeter = null; S.readingI = null; S.readingU = null; }
+        if (S.phase === "setupCore" || S.phase === "setupNoCore") { S.phase = "measureI"; S.lensMeter = null; S.readingI = null; S.readingU = null; }
+        setFeedback("", S.phase === "measureI" ? "Коло замкнено. Прочитайте показ міліамперметра." : S.phase === "measureRU" ? "Коло замкнено. Спочатку прочитайте показ вольтметра." : "");
+      } finally {
+        busyOff();
+        if (S.phase === "measureI" || S.phase === "measureRI" || S.phase === "measureRU") focusInput();
+      }
+      return;
+    }
+    if (S.phase === "turnoffDC" && S.mode === "DC") {
+      setFeedback("error", "Спочатку клацніть кнопку «~» на джерелі, щоб перемкнути струм на змінний.");
+      return;
+    }
+    busyOn("Розмикаємо коло…");
+    try {
+      const wasTurnoff = S.phase === "turnoff";
+      await openSwitch();
+      if (wasTurnoff) {
+        if (S.idx < 3) {
+          S.idx += 1;
+          S.phase = S.part === "core" ? "setupCore" : "setupNoCore";
+          setFeedback("", `Коло розімкнено. Для досліду №${S.idx+1} установіть регулятор приблизно на ${fmtComma(curTargets()[S.idx], 1)} В і замкніть коло.`);
+        } else if (S.part === "core") {
+          S.part = "nocore"; S.idx = 0; S.phase = "setupNoCore";
+          setFeedback("", "Серію з осердям виконано. Тепер вийміть осердя — клацніть по котушці на схемі.");
+        } else {
+          S.phase = "compZcore";
+          setFeedback("", "Усі вимірювання виконано, коло розімкнено. Тепер обчисліть середній повний опір Zсер для котушки з осердям.");
+        }
+      } else if (S.phase === "turnoffDC") {
+        S.phase = "setupCore";
+        setFeedback("", `Коло розімкнено, джерело перемкнено на змінний струм (50 Гц), регулятор на нулі. Для досліду №1 з осердям установіть приблизно ${fmtComma(U_CORE[0], 1)} В і замкніть коло.`);
+      } else if (S.phase === "measureI" || S.phase === "measureU" || S.phase === "measureRI" || S.phase === "measureRU") {
+        setFeedback("", "Коло розімкнуто — прилади показують нуль. Вмкніть струм ключем, щоб продовжити вимірювання.");
+      }
+    } finally {
+      busyOff();
+      if (S.phase === "measureI" || S.phase === "measureU") focusInput();
+    }
+  }
+
+  function applyReg(v) {
+    S.regV = clamp(v, 0, 6);
+    const rr = $("regRange");
+    if (rr) rr.value = String(S.regV);
+    const rv = $("regVal");
+    if (rv) rv.textContent = `${fmtComma(S.regV, 1)} В`;
+    const rh = $("regHandle");
+    if (rh) rh.setAttribute("transform", `translate(${(51 + S.regV / 6 * 80).toFixed(1)} 380)`);
+    const sd = $("srcDisp");
+    if (sd) sd.textContent = `${fmtComma(S.regV, 1)} В`;
+    if (S.switchOn) {
+      S.dispI = trueI();
+      S.dispU = trueU();
+      updateMeters();
+      renderLens();
+    }
+  }
+  function setupReg() {
+    const rr = $("regRange");
+    if (rr) rr.addEventListener("input", e => applyReg(Number(e.target.value)));
+    const handle = $("regHandle"), track = $("regTrackScene");
+    let dragging = false;
+    const setFromEvent = e => {
+      const r = $("scene").getBoundingClientRect();
+      const x = (e.clientX - r.left) * 820 / r.width;
+      applyReg((x - 51) / 80 * 6);
+    };
+    [handle, track].forEach(el => {
+      if (!el) return;
+      el.addEventListener("pointerdown", e => {
+        if (S.busy || S.phase === "done") return;
+        dragging = true;
+        try { el.setPointerCapture(e.pointerId); } catch (_) {}
+        setFromEvent(e);
+        e.preventDefault();
+      });
+    });
+    window.addEventListener("pointermove", e => { if (dragging) setFromEvent(e); });
+    window.addEventListener("pointerup", () => { dragging = false; });
+  }
+
+  /* ---------- перевірка ---------- */
+  function wrong(text) { setFeedback("error", text); }
+
+  function finishAll() {
+    S.phase = "done";
+    $("resultText").innerHTML =
+      `<b>Активний опір обмотки:</b> R = ${fmtTrim(S.Rcoil, 1)} Ом.<br>` +
+      `<b>Котушка з осердям:</b> Zсер = ${fmtTrim(S.Zcore, 0)} Ом, Lсер = ${fmtTrim(S.Lcore, 2)} Гн (точне значення для цього зразка ${fmtTrim(LCORE_TRUE, 2)} Гн).<br>` +
+      `<b>Котушка без осердя:</b> Zсер = ${fmtTrim(S.Zno, 0)} Ом, Lсер = ${fmtTrim(S.Lno, 3)} Гн (точне значення ${fmtTrim(LNO_TRUE, 3)} Гн).<br>` +
+      `<span style="opacity:.85">Індуктивність суттєво залежить від наявності осердя, але майже не залежить від прикладеної напруги: відношення Z = U/I у всіх дослідах однакове. Найбільшу похибку дають відліки за шкалами (міліамперметр — 5 мА, вольтметр — 0,2 В), а також нагрівання обмотки, що змінює її активний опір.</span>`;
+    $("resultCard").classList.remove("hidden");
+    $("doneCount").textContent = String(Number($("doneCount").textContent || "0") + 1);
+    updateUI();
+    setFeedback("success", "Індуктивність котушки визначено з осердям і без нього. Дивіться висновок праворуч.");
+  }
+
+  function check() {
+    if (S.busy) return;
+    const v = parseNum($("mainInput").value);
+    if (!Number.isFinite(v)) { wrong("Введіть числове значення (можна з комою або крапкою)."); return; }
+    if (S.phase === "measureRI") {
+      if (!S.switchOn) { wrong("Коло розімкнуто. Вмкніть струм ключем."); return; }
+      if (S.lensMeter !== "A") { wrong("Спочатку клацніть по міліамперметру, щоб побачити його збільшену шкалу."); return; }
+      const I = trueI();
+      if (Math.abs(v - I) > 0.006) return wrong("Неправильно. Прочитайте ще раз показ міліамперметра за збільшеною шкалою (ціна поділки 5 мА).");
+      S.readingI = v;
+      S.lensMeter = null;
+      S.phase = "calcR";
+      setFeedback("success", `I = ${fmtTrim(v, 3)} А — записано. Обчисліть активний опір R = U/I.`);
+      updateUI(); focusInput(); return;
+    }
+    if (S.phase === "measureRU") {
+      if (!S.switchOn) { wrong("Коло розімкнуто. Вмкніть струм ключем."); return; }
+      if (S.lensMeter !== "V") { wrong("Спочатку клацніть по вольтметру, щоб побачити його збільшену шкалу."); return; }
+      const U = trueU();
+      if (Math.abs(v - U) > 0.15) return wrong("Неправильно. Прочитайте ще раз показ вольтметра за збільшеною шкалою.");
+      S.readingU = v;
+      S.lensMeter = null;
+      S.phase = "measureRI";
+      setFeedback("success", `U = ${fmtTrim(v, 2)} В — записано. Тепер прочитайте показ міліамперметра.`);
+      updateUI(); focusInput(); return;
+    }
+    if (S.phase === "calcR") {
+      const expected = S.readingU / S.readingI;
+      const tol = Math.max(0.6, expected * 0.15);
+      if (Math.abs(v - expected) > tol) return wrong("Неправильно. Поділіть свою напругу U на свою силу струму I: R = U/I.");
+      S.Rcoil = v;
+      S.phase = "turnoffDC";
+      setFeedback("success", `R = ${fmtComma(v, 1)} Ом — записано. Клацніть кнопку «~» на джерелі, щоб перемкнути струм на змінний, і вимкніть коло.`);
+      updateUI(); return;
+    }
+    if (S.phase === "measureI") {
+      if (!S.switchOn) { wrong("Коло розімкнуто. Вмкніть струм ключем."); return; }
+      if (S.lensMeter !== "A") { wrong("Спочатку клацніть по міліамперметру, щоб побачити його збільшену шкалу."); return; }
+      const I = trueI();
+      if (Math.abs(v - I) > 0.006) return wrong("Неправильно. Прочитайте ще раз показ міліамперметра за збільшеною шкалою (ціна поділки 5 мА).");
+      S.readingI = v;
+      const arr = curArr();
+      arr[S.idx] = { ...(arr[S.idx] || {}), I: v };
+      S.lensMeter = null;
+      S.phase = "measureU";
+      setFeedback("success", `I = ${fmtTrim(v, 3)} А — записано в таблицю. Тепер прочитайте показ вольтметра.`);
+      updateUI(); focusInput(); return;
+    }
+    if (S.phase === "measureU") {
+      if (!S.switchOn) { wrong("Коло розімкнуто. Вмкніть струм ключем."); return; }
+      if (S.lensMeter !== "V") { wrong("Спочатку клацніть по вольтметру, щоб побачити його збільшену шкалу."); return; }
+      const U = trueU();
+      if (Math.abs(v - U) > 0.15) return wrong("Неправильно. Прочитайте ще раз показ вольтметра за збільшеною шкалою.");
+      S.readingU = v;
+      const arr2 = curArr();
+      arr2[S.idx] = { ...(arr2[S.idx] || {}), U: v };
+      S.lensMeter = null;
+      S.phase = "turnoff";
+      setFeedback("success", `U = ${fmtTrim(v, 2)} В — записано в таблицю. Вимкніть коло ключем.`);
+      updateUI(); return;
+    }
+    if (S.phase === "compZcore" || S.phase === "compZno") {
+      const arr3 = S.phase === "compZcore" ? S.dataCore : S.dataNo;
+      const expected = arr3.reduce((sm, p) => sm + p.U / p.I, 0) / arr3.length;
+      const tol = Math.max(3, expected * 0.08);
+      if (Math.abs(v - expected) > tol) return wrong("Неправильно. Для кожного досліду поділіть свою напругу U на свою силу струму I і знайдіть середнє.");
+      if (S.phase === "compZcore") { S.Zcore = v; S.phase = "compLcore"; }
+      else { S.Zno = v; S.phase = "compLno"; }
+      setFeedback("success", `Zсер = ${fmtTrim(v, 0)} Ом — записано. Тепер обчисліть індуктивність.`);
+      updateUI(); focusInput(); return;
+    }
+    if (S.phase === "compLcore" || S.phase === "compLno") {
+      const Z = S.phase === "compLcore" ? S.Zcore : S.Zno;
+      const expected = Math.sqrt(Math.max(Z * Z - S.Rcoil * S.Rcoil, 0)) / OMEGA;
+      const tol = Math.max(0.02, expected * 0.12);
+      if (Math.abs(v - expected) > tol) return wrong("Неправильно. XL = √(Zсер² − R²), далі L = XL/(2π·50) за своїми Zсер і R.");
+      if (S.phase === "compLcore") { S.Lcore = v; S.phase = "compZno"; setFeedback("success", `Lсер = ${fmtTrim(v, 2)} Гн — записано. Тепер усе те саме для котушки без осердя.`); }
+      else { S.Lno = v; finishAll(); return; }
+      updateUI(); focusInput(); return;
+    }
+  }
+
+  /* ---------- події ---------- */
+  function onActivate(el, fn) {
+    if (!el) return;
+    el.addEventListener("click", fn);
+    el.addEventListener("keydown", e => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); }
+    });
+  }
+  function refreshModeButtons() {
+    const dc = $("btnDC"), ac = $("btnAC");
+    if (!dc || !ac) return;
+    const setBtn = (g, on) => {
+      const r = g.querySelector("rect"), t = g.querySelector("text");
+      if (r) { r.setAttribute("fill", on ? "#d9a05b" : "#263740"); r.setAttribute("stroke", on ? "#6b4e2e" : "#0d1b22"); r.setAttribute("stroke-width", on ? "1.5" : "1.2"); }
+      if (t) t.setAttribute("fill", on ? "#263740" : "#9fc0ce");
+    };
+    setBtn(dc, S.mode === "DC");
+    setBtn(ac, S.mode === "AC");
+    dc.classList.toggle("live", S.phase === "setupDC" || S.phase === "measureRI" || S.phase === "measureRU" || S.phase === "calcR");
+    ac.classList.toggle("live", S.phase === "turnoffDC");
+  }
+
+  function modeBtnClick(m) {
+    if (S.busy || S.phase === "done") return;
+    if (m === S.mode) {
+      setFeedback("", m === "DC" ? "Джерело вже в режимі постійного струму." : "Джерело вже на змінному струмі (50 Гц).");
+      return;
+    }
+    if (m === "AC" && S.phase === "turnoffDC") {
+      S.mode = "AC";
+      updateUI();
+      setFeedback("success", "Джерело перемкнено на змінний струм (50 Гц). Вимкніть коло ключем.");
+      return;
+    }
+    if (m === "AC") setFeedback("error", "Спочатку визначте активний опір котушки на постійному струмі.");
+    else setFeedback("error", "Повернутися до постійного струму вже не можна — дослід триває на змінному струмі.");
+  }
+
+  function revealMeter(which) {
+    if (S.busy || S.phase === "done") return;
+    if ((S.phase === "measureI" || S.phase === "measureRI") && which === "A") {
+      if (!S.switchOn) { wrong("Коло розімкнуто. Вмкніть струм ключем."); return; }
+      S.lensMeter = "A";
+      updateUI();
+      setFeedback("", "Збільшена шкала міліамперметра — у правому верхньому куті. Прочитайте показ і введіть силу струму.");
+      focusInput();
+      return;
+    }
+    if ((S.phase === "measureU" || S.phase === "measureRU") && which === "V") {
+      if (!S.switchOn) { wrong("Коло розімкнуто. Вмкніть струм ключем."); return; }
+      S.lensMeter = "V";
+      updateUI();
+      setFeedback("", "Збільшена шкала вольтметра — у правому верхньому куті. Прочитайте напругу на котушці.");
+      focusInput();
+      return;
+    }
+    if (which === "V" && S.phase === "measureI") setFeedback("error", "Спочатку клацніть по міліамперметру й виміряйте силу струму.");
+    else if (which === "V" && S.phase === "measureRI") setFeedback("", "Напругу вже записано. Клацніть по міліамперметру.");
+    else if (which === "A" && S.phase === "measureU") setFeedback("", "Силу струму вже записано. Клацніть по вольтметру.");
+    else if (which === "A" && S.phase === "measureRU") setFeedback("error", "Спочатку клацніть по вольтметру й виміряйте напругу.");
+  }
+
+  function coilClick() {
+    if (S.busy || S.phase === "done") return;
+    if (S.phase === "setupNoCore" && S.coreOn) {
+      S.coreOn = false;
+      const rod = $("coreRod"); if (rod) rod.style.display = "none";
+      const lb = $("coilLabel"); if (lb) lb.textContent = "котушка без осердя";
+      updateUI();
+      setFeedback("success", "Осердя вийнято. Установіть регулятор приблизно на 0,6 В і замкніть коло ключем.");
+      return;
+    }
+    if (S.phase === "setupNoCore") setFeedback("", "Осердя вже вийнято. Установіть потрібну напругу регулятором і замкніть коло.");
+    else if (S.phase === "setupDC" || S.phase === "measureRI" || S.phase === "measureRU" || S.phase === "calcR" || S.phase === "turnoffDC") setFeedback("", "Спочатку виміряйте активний опір котушки на постійному струмі за показами приладів.");
+    else setFeedback("", "Котушку чіпають лише для виймання осердя перед серією дослідів без осердя.");
+  }
+
+  onActivate($("ammeterG"), () => revealMeter("A"));
+  onActivate($("voltmeterG"), () => revealMeter("V"));
+  onActivate($("switchG"), () => toggleSwitch());
+  onActivate($("btnDC"), () => modeBtnClick("DC"));
+  onActivate($("btnAC"), () => modeBtnClick("AC"));
+  onActivate($("kcG"), () => coilClick());
+  const swBtn = $("switchBtn");
+  if (swBtn) swBtn.addEventListener("click", () => toggleSwitch());
+
+  $("mainBtn").addEventListener("click", check);
+  $("mainInput").addEventListener("input", e => { e.target.value = cleanInput(e.target.value); });
+  $("mainInput").addEventListener("keydown", e => {
+    if (e.key === "Enter") { e.preventDefault(); check(); }
+  });
+  $("resetBtn").addEventListener("click", () => location.reload());
+  const nr = $("newRunBtn");
+  if (nr) nr.addEventListener("click", () => location.reload());
+
+  /* ---------- старт ---------- */
+  buildDial("aTicks", 300, 172, 68, 0.15, 0.005, 0.02, 0.03, v => fmtTrim(v, 2));
+  buildDial("vTicks", 620, 282, 68, 6, 0.1, 0.5, 1, v => fmtTrim(v, 0));
+  (function buildCoilTurns() {
+    const g = $("coilTurns");
+    if (!g) return;
+    let shadow = "", main = "";
+    for (let y = 222; y <= 396; y += 4) {
+      shadow += `<path d="M478 ${(y+1.2).toFixed(1)} Q525 ${(y+2.6).toFixed(1)} 572 ${(y+1.2).toFixed(1)}"/>`;
+      main += `<path d="M478 ${y} Q525 ${y+2.4} 572 ${y}"/>`;
+    }
+    g.innerHTML = `<g stroke="#7c471f" stroke-width="4" opacity=".55">${shadow}</g><g stroke="#c47a38" stroke-width="3.6">${main}</g>`;
+  })();
+  applyReg(0);
+  updateMeters();
+  setupReg();
+  updateUI();
+  setFeedback("", "Джерело в режимі постійного струму. Установіть регулятор приблизно на 2,0 В і замкніть коло ключем.");
+})();
+
+</script>
+</body>
+</html>

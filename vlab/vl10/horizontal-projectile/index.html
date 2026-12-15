@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Дослідження руху тіла, кинутого горизонтально — онлайн-симулятор</title>
+<style>
+  :root{
+    --bg0:#061016; --bg1:#0a1820;
+    --brd:rgba(255,255,255,.09);
+    --text:#e9f2f6; --muted:#92a8b4;
+    --cyan:#5fd7f5; --cyan2:#a9edff;
+    --green:#7fe3b0; --red:#ff9187; --amber:#ffc776;
+    --warm:#ffb08f;
+    --shadow:0 24px 60px rgba(0,0,0,.5);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    min-height:100vh; color:var(--text);
+    font-family:"Inter","Segoe UI",Roboto,system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+    background:
+      radial-gradient(1100px 620px at 14% -14%, #173441 0%, transparent 60%),
+      radial-gradient(950px 620px at 104% 2%, #102a38 0%, transparent 58%),
+      linear-gradient(180deg,var(--bg1),var(--bg0) 62%);
+    background-attachment:fixed;
+  }
+  .wrap{max-width:1240px;margin:0 auto;padding:28px 22px 44px}
+  header.top{display:flex;align-items:flex-start;justify-content:space-between;gap:22px;margin-bottom:20px}
+  .eyebrow{display:flex;align-items:center;gap:9px;font-size:10.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--cyan);font-weight:650}
+  .eyebrow::before{content:"";width:24px;height:1px;background:linear-gradient(90deg,transparent,var(--cyan))}
+  h1{font-size:clamp(23px,2.6vw,34px);line-height:1.14;letter-spacing:-.02em;margin:9px 0 8px;font-weight:760}
+  h1 em{font-style:normal;color:var(--cyan2)}
+  .sub{margin:0;max-width:740px;font-size:13.5px;line-height:1.6;color:var(--muted)}
+  .top-actions{display:flex;align-items:center;gap:9px;flex-shrink:0;padding-top:6px;flex-wrap:wrap;justify-content:flex-end}
+  .counter{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:#9db2bd;border:1px solid var(--brd);background:rgba(255,255,255,.04);border-radius:11px;padding:9px 13px;white-space:nowrap}
+  .counter b{color:#eafbff;font-weight:700;font-variant-numeric:tabular-nums}
+  .btn{
+    appearance:none;border:1px solid var(--brd);border-radius:12px;background:rgba(255,255,255,.06);
+    color:var(--text);font:inherit;font-size:12.5px;font-weight:650;padding:10px 15px;cursor:pointer;
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;
+    transition:transform .15s ease,background .15s ease,border-color .15s ease,box-shadow .15s ease,opacity .15s ease;
+  }
+  .btn:hover{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.18);transform:translateY(-1px)}
+  .btn:active{transform:translateY(0) scale(.985)}
+  .btn:disabled{opacity:.38;cursor:not-allowed;transform:none;box-shadow:none}
+  .btn.primary{
+    background:linear-gradient(180deg,#8ae6fb,#3fc3e6);color:#04242e;border-color:rgba(255,255,255,.35);
+    box-shadow:0 10px 26px rgba(55,190,225,.24),inset 0 1px 0 rgba(255,255,255,.7);
+  }
+  .btn.primary:hover{background:linear-gradient(180deg,#a4efff,#50cdec);box-shadow:0 12px 30px rgba(55,190,225,.32),inset 0 1px 0 rgba(255,255,255,.75)}
+  .btn .ico{width:15px;height:15px;flex:0 0 auto}
+  .btn.wide{width:100%}
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:18px;align-items:start}
+  .stage{
+    position:relative;border:1px solid var(--brd);border-radius:22px;padding:14px;
+    background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.02));
+    box-shadow:var(--shadow);overflow:hidden;
+  }
+  .stage-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:2px 4px 12px}
+  .status{display:inline-flex;align-items:center;gap:9px;font-size:11.5px;font-weight:600;color:var(--muted)}
+  .status .dot{width:8px;height:8px;border-radius:50%;background:#7f95a3;box-shadow:0 0 0 4px rgba(127,149,163,.1);transition:all .25s ease}
+  .status.ready .dot{background:var(--cyan);box-shadow:0 0 0 4px rgba(95,215,245,.12),0 0 12px rgba(95,215,245,.5)}
+  .status.busy .dot{background:var(--amber);box-shadow:0 0 0 4px rgba(255,199,118,.12),0 0 12px rgba(255,199,118,.55);animation:blink 1s ease infinite}
+  .status.measure .dot{background:var(--cyan2);box-shadow:0 0 0 4px rgba(169,237,255,.12),0 0 12px rgba(169,237,255,.6)}
+  .status.correct .dot{background:var(--green);box-shadow:0 0 0 4px rgba(127,227,176,.14),0 0 14px rgba(127,227,176,.7)}
+  @keyframes blink{0%,100%{opacity:1}50%{opacity:.45}}
+  .stage-note{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#6f8794;white-space:nowrap}
+  .scene-wrap{border-radius:16px;overflow:hidden;background:radial-gradient(720px 520px at 48% 36%,#12303e 0%,#0a1b24 58%,#071219 100%);border:1px solid rgba(255,255,255,.05)}
+  .scene{display:block;width:100%;height:auto;user-select:none}
+  .stage-foot{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 5px 2px;font-size:11.5px;color:#718895}
+  .stage-foot b{color:#a9c2ce;font-weight:650}
+  .panel{display:flex;flex-direction:column;gap:14px}
+  .card{border:1px solid var(--brd);border-radius:18px;background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.022));box-shadow:0 16px 34px rgba(0,0,0,.28)}
+  .pad{padding:16px}
+  .card h2{margin:0;font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);font-weight:650}
+  .card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+  .precision{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:#758d9a;text-align:right}
+  .steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}
+  .steps li{display:flex;gap:10px;align-items:flex-start;padding:8px 9px;border-radius:10px;border:1px solid transparent;transition:background .2s ease,border-color .2s ease}
+  .steps .n{flex:0 0 auto;width:21px;height:21px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:700;color:#8ba1ad;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);font-variant-numeric:tabular-nums;transition:all .2s ease}
+  .steps b{display:block;font-size:12px;color:#cfe2ea;font-weight:650;line-height:1.3}
+  .steps .s{display:block;font-size:11px;color:#7d95a2;line-height:1.45;margin-top:2px}
+  .steps li.active{background:rgba(95,215,245,.075);border-color:rgba(95,215,245,.26)}
+  .steps li.active .n{background:linear-gradient(180deg,#8ae6fb,#3fc3e6);color:#05242e;border-color:rgba(255,255,255,.35);box-shadow:0 4px 12px rgba(63,195,230,.35)}
+  .steps li.active b{color:#eafbff}
+  .steps li.done .n{background:rgba(127,227,176,.16);color:#9ff0c8;border-color:rgba(127,227,176,.35)}
+  .task-label{display:block;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:#7f95a2;margin-bottom:8px}
+  .task-hint{font-size:11px;line-height:1.5;color:#7e95a1;margin:8px 0 0}
+  .answer-row{display:flex;align-items:stretch;gap:8px;margin-bottom:9px}
+  .answer-box{flex:1;display:flex;align-items:center;gap:6px;border:1px solid rgba(95,215,245,.24);background:rgba(4,26,34,.55);border-radius:12px;padding:2px 12px;transition:border-color .2s ease,box-shadow .2s ease,opacity .2s ease}
+  .answer-box:focus-within{border-color:rgba(95,215,245,.7);box-shadow:0 0 0 3px rgba(95,215,245,.12)}
+  .answer-box.locked{opacity:.45}
+  .answer-box.awaiting{border-color:rgba(95,215,245,.55);box-shadow:0 0 0 3px rgba(95,215,245,.09)}
+  .answer-box input:disabled{color:#8ea6b2}
+  .answer-box input{width:100%;min-width:0;border:0;background:transparent;color:#eafbff;font:inherit;font-size:20px;font-weight:700;padding:6px 0;outline:none;font-variant-numeric:tabular-nums}
+  .answer-box .unit{font-size:11px;font-weight:650;color:#7f9fac;white-space:nowrap}
+  .feedback{margin-top:2px;border-radius:10px;padding:9px 11px;font-size:11.5px;line-height:1.5;color:#9db2bd;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.06)}
+  .feedback.error{color:#ffb7b1;background:rgba(255,90,80,.09);border-color:rgba(255,120,110,.25)}
+  .feedback.success{color:#baf3d8;background:rgba(70,210,140,.1);border-color:rgba(110,230,170,.28)}
+  .tbl{width:100%;border-collapse:collapse;font-size:11.5px;font-variant-numeric:tabular-nums}
+  .tbl th{font-size:9px;letter-spacing:.07em;text-transform:uppercase;color:#7a919e;font-weight:650;padding:0 3px 7px;text-align:right;white-space:nowrap}
+  .tbl th:first-child{text-align:left}
+  .tbl td{padding:7px 3px;border-top:1px solid rgba(255,255,255,.07);text-align:right;color:#e3f1f7}
+  .tbl td:first-child{text-align:left;color:#a9bec9}
+  .tbl td.na{color:#4b636f}
+  .result{border:1px solid rgba(127,227,176,.32);border-radius:14px;padding:13px;background:linear-gradient(180deg,rgba(70,210,140,.12),rgba(70,210,140,.04))}
+  .result h3{margin:0 0 7px;font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:#9ff0c8;font-weight:700}
+  .result p{margin:0 0 9px;font-size:11.5px;line-height:1.55;color:#c6e8d7}
+  .hidden{display:none!important}
+  .footer-note{margin:2px 4px 0;font-size:10.5px;line-height:1.6;color:#6f8794}
+  .footer-note sub{font-size:.82em}
+  ::selection{background:rgba(95,215,245,.28)}
+  #handG{transition:opacity .18s ease}
+  #scene .act{cursor:default;outline:none}
+  #scene .act.live{cursor:pointer}
+  #scene .act.live .glowable{filter:drop-shadow(0 0 6px rgba(95,215,245,.65));transition:filter .2s ease}
+  #scene .act.live:hover .glowable,#scene .act.live:focus .glowable{filter:drop-shadow(0 0 11px rgba(95,215,245,.95))}
+  #ammeterG.live,#rheoG.live,#spoolG.live,#core40G.live,#spareCoilG.live,#compassG.live,#probnikG.live{filter:drop-shadow(0 0 6px rgba(95,215,245,.8)) drop-shadow(0 0 14px rgba(95,215,245,.5));animation:instGlowPulse 1.2s ease-in-out infinite}
+  @keyframes instGlowPulse{0%,100%{filter:drop-shadow(0 0 5px rgba(95,215,245,.65)) drop-shadow(0 0 12px rgba(95,215,245,.4))}50%{filter:drop-shadow(0 0 10px rgba(95,215,245,.95)) drop-shadow(0 0 22px rgba(95,215,245,.65))}}
+  @media (prefers-reduced-motion:reduce){#ammeterG.live,#rheoG.live,#spoolG.live,#core40G.live,#spareCoilG.live,#compassG.live,#probnikG.live{animation:none}}
+  #magnet1G.live,#magnet2G.live,#coilG.live{filter:drop-shadow(0 0 6px rgba(95,215,245,.8)) drop-shadow(0 0 14px rgba(95,215,245,.5));animation:instGlowPulse 1.2s ease-in-out infinite}
+  @media (prefers-reduced-motion:reduce){#magnet1G.live,#magnet2G.live,#coilG.live{animation:none}}
+  .choice-row{display:flex;gap:8px;margin:0 0 10px;flex-wrap:wrap}
+  .choice{flex:1;min-width:96px}
+  .choice.sel{background:rgba(95,215,245,.28);border-color:rgba(95,215,245,.75);color:#eafbff}
+  #scene .act:focus-visible{outline:2px solid rgba(95,215,245,.8);outline-offset:2px}
+  #stirG .halo{opacity:0;transition:opacity .2s ease}
+  #stirG.live .halo{opacity:.55;animation:stirPulse 1.2s ease-in-out infinite}
+  #stirG.live .glowable{filter:drop-shadow(0 0 4px rgba(95,215,245,.95)) drop-shadow(0 0 12px rgba(95,215,245,.9))}
+  @keyframes stirPulse{0%,100%{opacity:.25}50%{opacity:.8}}
+  @media (prefers-reduced-motion:reduce){#stirG.live .halo{animation:none}}
+  #metalG.hot .glowable{filter:drop-shadow(0 0 9px rgba(255,140,70,.95))!important}
+  #kettleBubbles{opacity:0;transition:opacity .3s ease}
+  #kettle.busy #kettleBubbles{opacity:1}
+  #kettleBubbles circle{animation:bubbleUp 1.15s linear infinite}
+  #kettleBubbles circle:nth-child(2){animation-delay:.38s}
+  #kettleBubbles circle:nth-child(3){animation-delay:.75s}
+  @keyframes bubbleUp{0%{transform:translateY(0);opacity:0}22%{opacity:.9}100%{transform:translateY(-34px);opacity:0}}
+  #kettleSteam{opacity:.85;transition:opacity .4s ease}
+  #kettle.busy #kettleSteam{opacity:1}
+  #kettleSteam path{transform-box:fill-box;transform-origin:50% 100%;animation:steamRise 2.8s ease-out infinite;opacity:0}
+  #kettle.busy #kettleSteam path{animation-duration:1.6s}
+  #kettleSteam path:nth-child(2){animation-delay:.9s}
+  #kettleSteam path:nth-child(3){animation-delay:1.8s}
+  @keyframes steamRise{
+    0%{transform:translate(0,10px) scale(.7,.5);opacity:0}
+    20%{opacity:.85}
+    55%{transform:translate(-3px,-8px) scale(1,.95);opacity:.65}
+    100%{transform:translate(4px,-30px) scale(1.15,1.25);opacity:0}
+  }
+  @media (prefers-reduced-motion:reduce){#kettleSteam path{animation:none;opacity:.5}}
+  @media (max-width:1080px){.layout{grid-template-columns:1fr}.panel{display:grid;grid-template-columns:1fr 1fr;align-items:start}.panel .wide-card{grid-column:1/-1}}
+  @media (max-width:720px){.wrap{padding:18px 14px 30px}.layout{grid-template-columns:1fr}}
+  #scene .flowdot{display:none;filter:drop-shadow(0 0 5px rgba(255,45,25,.95)) drop-shadow(0 0 2px rgba(255,60,20,.9))}
+  #scene.on .flowdot{display:block}
+  #rheoHandle{cursor:grab}
+  #rheoTrack{cursor:pointer;touch-action:none}
+  #rheoHandle{touch-action:none}
+  input[type=range]{width:100%;accent-color:#5fd7f5;margin:10px 0 2px}
+  .ctl-label{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:11px;color:#9db2bd;margin-top:12px}
+  .ctl-label b{color:#eafbff;font-variant-numeric:tabular-nums}
+  .range-scale{display:flex;justify-content:space-between;font-size:9.5px;color:#718895;margin-top:2px}
+  #lampBulb{fill:#7d8a94;transition:fill .25s}
+  #lampG.on #lampBulb{fill:#ffdf6b;filter:drop-shadow(0 0 12px rgba(255,215,94,.95))}
+  #mirrorHandle{cursor:grab;touch-action:none}
+  #mirrorG.live{filter:drop-shadow(0 0 6px rgba(95,215,245,.8)) drop-shadow(0 0 14px rgba(95,215,245,.5));animation:instGlowPulse 1.2s ease-in-out infinite}
+  @media (prefers-reduced-motion:reduce){#mirrorG.live{animation:none}}
+  .markTarget{cursor:pointer;animation:markPulse 1.1s ease-in-out infinite}
+  @keyframes markPulse{0%,100%{opacity:.35}50%{opacity:1}}
+  @media (prefers-reduced-motion:reduce){.markTarget{animation:none}}
+  #convLensG{cursor:grab}
+  #convLensG.live{filter:drop-shadow(0 0 6px rgba(95,215,245,.8)) drop-shadow(0 0 14px rgba(95,215,245,.5));animation:instGlowPulse 1.2s ease-in-out infinite}
+  @media (prefers-reduced-motion:reduce){#convLensG.live{animation:none}}
+  #ballG.live{filter:drop-shadow(0 0 6px rgba(95,215,245,.85)) drop-shadow(0 0 14px rgba(95,215,245,.5));animation:instGlowPulse 1.2s ease-in-out infinite}
+  @media (prefers-reduced-motion:reduce){#ballG.live{animation:none}}
+  #ballG{cursor:grab;touch-action:none}
+  #clampG{cursor:grab;touch-action:none}
+  #clampG.live{filter:drop-shadow(0 0 6px rgba(95,215,245,.85)) drop-shadow(0 0 14px rgba(95,215,245,.5));animation:instGlowPulse 1.2s ease-in-out infinite}
+  @media (prefers-reduced-motion:reduce){#clampG.live{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <div class="eyebrow">Кінематика · 10 клас</div>
+      <h1>Дослідження руху тіла, <em>кинутого горизонтально</em></h1>
+      <p class="sub">Кулька скочується похилим жолобом і злітає горизонтально: виміряйте висоту та дальність польоту за п’ятьма пусками, обчисліть початкову швидкість і побудуйте траєкторію-параболу.</p>
+    </div>
+    <div class="top-actions">
+      <span class="counter">Дослідів: <b id="doneCount">0</b></span>
+      <button class="btn" id="resetBtn" type="button">Скинути</button>
+    </div>
+  </header>
+  <main class="layout">
+    <section class="stage">
+      <div class="stage-bar">
+        <div class="status ready" id="statusChip"><span class="dot"></span><span id="statusText">Установіть висоту жолоба</span></div>
+      </div>
+      <div class="scene-wrap">
+        <svg class="scene" id="scene" viewBox="0 0 820 580" role="img" aria-label="Похилий жолоб із кулькою, лоток із піском і траєкторія польоту">
+  <defs>
+    <linearGradient id="benchTop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#38505c"/><stop offset=".5" stop-color="#223541"/><stop offset="1" stop-color="#15252e"/></linearGradient>
+    <radialGradient id="ballGrad" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#f2f7fa"/><stop offset=".45" stop-color="#9fb2bd"/><stop offset=".78" stop-color="#4c5b66"/><stop offset="1" stop-color="#26333c"/></radialGradient>
+    <marker id="markerV" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#ff9187"/></marker>
+  </defs>
+  <rect width="820" height="580" fill="#071219"/>
+
+  <!-- аркуш із координатною сіткою -->
+  <rect x="292" y="100" width="428" height="370" fill="#cfe2ec" opacity=".12" stroke="#7592a3" stroke-width="1.5"/>
+  <g id="gridG"></g>
+  <line id="axisX" x1="320" y1="210" x2="712" y2="210" stroke="#5fd7f5" stroke-width="2"/>
+  <line id="vertDash" x1="320" y1="210" x2="320" y2="470" stroke="#5fd7f5" stroke-width="2" stroke-dasharray="6 5"/>
+  <text id="labAxisX" x="700" y="202" text-anchor="end" font-family="Inter,sans-serif" font-size="15" font-weight="700" font-style="italic" fill="#8ae6fb">x</text>
+  <text id="labAxisY" x="330" y="228" font-family="Inter,sans-serif" font-size="15" font-weight="700" font-style="italic" fill="#8ae6fb">y</text>
+  <text id="labO" x="308" y="200" text-anchor="end" font-family="Inter,sans-serif" font-size="13" font-weight="700" fill="#8ae6fb">O</text>
+
+  <!-- стіл, аркуш і лоток із піском -->
+  <rect x="16" y="470" width="788" height="16" rx="8" fill="url(#benchTop)"/>
+  <rect x="16" y="484" width="788" height="12" rx="6" fill="#0a151c"/>
+  <rect x="285" y="462" width="435" height="8" fill="#d7e5ee" opacity=".9"/>
+  <rect x="452" y="455" width="268" height="15" rx="3" fill="#223541" stroke="#718895" stroke-width="1.4"/>
+  <rect x="458" y="457" width="256" height="8" fill="#c2a15e" opacity=".9"/>
+  <g id="marksG"></g>
+  <line id="lLine" x1="320" y1="448" x2="520" y2="448" stroke="#ff9187" stroke-width="2.5" style="opacity:0"/>
+  <line id="lTickA" x1="320" y1="441" x2="320" y2="455" stroke="#ff9187" stroke-width="2.5" style="opacity:0"/>
+  <line id="lTickB" x1="520" y1="441" x2="520" y2="455" stroke="#ff9187" stroke-width="2.5" style="opacity:0"/>
+  <text id="lLab" x="420" y="438" text-anchor="middle" font-family="Inter,sans-serif" font-size="15" font-weight="700" font-style="italic" fill="#ff9187" style="opacity:0">l</text>
+  <circle id="pointA" cx="320" cy="466" r="4.5" fill="#e05252" stroke="#ffffff" stroke-width="1.5"/>
+  <text x="320" y="494" text-anchor="middle" font-family="Inter,sans-serif" font-size="14" font-weight="700" fill="#ffb7b1">A</text>
+  <line id="hLine" x1="300" y1="210" x2="300" y2="470" stroke="#ffc776" stroke-width="2"/>
+  <line id="hTopTick" x1="292" y1="210" x2="308" y2="210" stroke="#ffc776" stroke-width="2"/>
+  <line x1="292" y1="470" x2="308" y2="470" stroke="#ffc776" stroke-width="2"/>
+  <text id="hLab" x="284" y="344" text-anchor="end" font-family="Inter,sans-serif" font-size="15" font-weight="700" font-style="italic" fill="#ffc776">h</text>
+
+  <!-- побудована траєкторія -->
+  <g id="trajG" style="opacity:0">
+    <path id="actualPath" d="" fill="none" stroke="#ffb08f" stroke-width="3" stroke-linecap="round" style="opacity:0"/>
+    <path id="trajPath" d="" fill="none" stroke="#4da3ff" stroke-width="3" stroke-dasharray="7 5" stroke-linecap="round"/>
+    <g id="trajPts"></g>
+    <text x="545" y="126" font-family="Inter,sans-serif" font-size="14" font-weight="700" fill="#7cc4ff">x = v₀t</text>
+    <text x="545" y="146" font-family="Inter,sans-serif" font-size="14" font-weight="700" fill="#7cc4ff">y = gt²/2</text>
+  </g>
+
+  <!-- штатив -->
+  <rect x="105" y="454" width="90" height="16" rx="3" fill="#223541" stroke="#5c727f" stroke-width="1.5"/>
+  <line x1="150" y1="454" x2="150" y2="84" stroke="#7f9fac" stroke-width="7"/>
+  <line id="armLine" x1="150" y1="128" x2="188" y2="128" stroke="#7f9fac" stroke-width="6"/>
+  <g id="clampG" transform="translate(150 128)">
+    <rect x="-14" y="-12" width="28" height="24" rx="5" fill="#46525c" stroke="#223541" stroke-width="1.5"/>
+    <rect x="14" y="-4" width="12" height="8" fill="#7f9fac" stroke="#223541" stroke-width="1"/>
+    <circle cx="30" cy="0" r="5" fill="#5c6d78" stroke="#223541" stroke-width="1.2"/>
+    <rect x="-22" y="-20" width="58" height="40" fill="transparent" pointer-events="all"/>
+  </g>
+
+  <!-- похилий жолоб: похила частина і горизонтальний нижній кінець -->
+  <path id="chutePath" d="M 188 124 C 224 164 232 210 268 210 L 320 210" fill="none" stroke="#2c3a44" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/>
+  <path id="chutePathInner" d="M 188 124 C 224 164 232 210 268 210 L 320 210" fill="none" stroke="#8fa9b8" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  <g id="stopperG" transform="translate(195 125) rotate(51)"><rect x="-3" y="-17" width="6" height="19" rx="2" fill="#d7dee5" stroke="#51606c" stroke-width="1"/></g>
+
+  <g id="velArrow" style="opacity:0">
+    <line x1="6" y1="0" x2="54" y2="0" stroke="#ff9187" stroke-width="3" stroke-linecap="round" marker-end="url(#markerV)"/>
+    <text x="30" y="-8" text-anchor="middle" font-family="Inter,sans-serif" font-size="13" font-weight="700" fill="#ff9187">v₀</text>
+  </g>
+  <g id="ballG" transform="translate(191 119)">
+    <circle r="11" fill="url(#ballGrad)" stroke="#17222a" stroke-width="1.2"/>
+    <g id="ballSpin"><circle cx="6" cy="0" r="1.7" fill="#26333c"/><circle cx="-6" cy="0" r="1.2" fill="#26333c" opacity=".7"/></g>
+    <circle cx="-3" cy="-3" r="3" fill="#ffffff" opacity=".55"/>
+  </g>
+
+  <g id="lensG" transform="translate(580 12)" style="display:none" pointer-events="none"></g>
+</svg>
+      </div>
+      <div class="stage-foot"><span><b>Порада:</b> дотримуйтесь порядку кроків праворуч.</span></div>
+    </section>
+    <aside class="panel">
+      <section class="card pad">
+        <div class="card-head"><h2>Хід роботи</h2><span class="precision">Lab №7</span></div>
+        <ol class="steps" id="steps">
+          <li data-step="1" class="active"><span class="n">1</span><div><b>Підготовка установки</b><span class="s">Закріпіть жолоб на штативі: похила частина зверху, нижня частина — горизонтально. Установіть висоту h близько 0,40 м; точка A — на одній вертикалі з краєм жолоба.</span></div></li>
+          <li data-step="2"><span class="n">2</span><div><b>Пуски та вимірювання</b><span class="s">П’ять разів відпустіть кульку з того самого місця жолоба. Виміряйте висоту h і дальності польоту l₁–l₅ до позначок у лотку.</span></div></li>
+          <li data-step="3"><span class="n">3</span><div><b>Обчислення</b><span class="s">Обчисліть час падіння t = √(2h/g) та початкову швидкість v₀ = l/t за кожним пуском і середнє значення.</span></div></li>
+          <li data-step="4"><span class="n">4</span><div><b>Траєкторія</b><span class="s">За рівняннями x = v₀t і y = gt²/2 позначте положення кульки через кожні 0,05 с та проведіть плавну криву — гілку параболи.</span></div></li>
+          <li data-step="5"><span class="n">5</span><div><b>Перевірка і висновок</b><span class="s">Відпустіть кульку ще раз і порівняйте реальну траєкторію з побудованою.</span></div></li>
+        </ol>
+      </section>
+      <section class="card pad wide-card">
+        <div class="card-head"><h2>Вимірювання</h2><span class="precision" id="stepTag">крок 1 з 5</span></div>
+        <label class="task-label" id="taskLabel">Установіть висоту жолоба</label>
+        <div class="answer-row">
+          <div class="answer-box locked" id="mainBox">
+            <input id="mainInput" type="text" inputmode="decimal" autocomplete="off" placeholder="—" disabled>
+            <span class="unit" id="mainUnit">—</span>
+          </div>
+          <button class="btn" id="mainBtn" type="button">ОК</button>
+        </div>
+        <p class="task-hint" id="taskHint">Тягніть муфту вздовж стійки або повзунком задайте висоту h.</p>
+        <p class="task-hint" id="runsList">Висоту задано, пусків ще не було.</p>
+        <div class="feedback" id="feedback" aria-live="polite">Почніть із установлення висоти жолоба.</div>
+      </section>
+      <section class="card pad wide-card">
+        <div class="card-head"><h2>Керування</h2><span class="precision">жолоб і кулька</span></div>
+        <div id="setHeightRow">
+          <div class="ctl-label"><span>Висота жолоба h</span><b id="hValText">40 см</b></div>
+          <input type="range" id="hRange" min="35" max="50" step="1" value="40" aria-label="Висота жолоба">
+          <div class="range-scale"><span>0,35 м</span><span>0,50 м</span></div>
+          <p class="task-hint">Муфту можна тягнути вздовж стійки штатива на схемі. Нижня частина жолоба лишається горизонтальною.</p>
+        </div>
+        <div id="launchRow" style="display:none">
+          <button class="btn wide" id="launchBtn" type="button">Відпустити кульку</button>
+          <p class="task-hint">Кульку також можна відпустити кліком по ній на схемі. Кожен пуск — із того самого місця жолоба.</p>
+        </div>
+        <div id="trajRow" style="display:none">
+          <button class="btn wide" id="buildBtn" type="button">Побудувати точки та параболу</button>
+          <button class="btn wide" id="compareBtn" type="button" style="margin-top:8px" disabled>Пустіть кульку для порівняння</button>
+        </div>
+      </section>
+      <section class="card pad wide-card">
+        <div class="card-head"><h2>Результати вимірювань</h2><span class="precision">v₀ = l/t</span></div>
+        <table class="tbl">
+          <tr><th>№ досліду</th><th>h, м</th><th>l, м</th><th>v₀, м/с</th></tr>
+          <tr><td>1</td><td id="h_1">—</td><td id="l_1">—</td><td id="v_1">—</td></tr>
+          <tr><td>2</td><td id="h_2">—</td><td id="l_2">—</td><td id="v_2">—</td></tr>
+          <tr><td>3</td><td id="h_3">—</td><td id="l_3">—</td><td id="v_3">—</td></tr>
+          <tr><td>4</td><td id="h_4">—</td><td id="l_4">—</td><td id="v_4">—</td></tr>
+          <tr><td>5</td><td id="h_5">—</td><td id="l_5">—</td><td id="v_5">—</td></tr>
+        </table>
+      </section>
+      <section class="card pad wide-card result hidden" id="resultCard">
+        <h3>Висновок</h3>
+        <p id="resultText"></p>
+        <button class="btn primary wide" id="newRunBtn" type="button">Новий дослід</button>
+      </section>
+      <p class="footer-note">Час падіння t = √(2h/g); початкова швидкість v₀ = l/t. Рух кульки: x = v₀t (рівномірно), y = gt²/2 (вільне падіння); траєкторія — гілка параболи. Похибки відліку: Δh ≈ Δl ≈ 0,005 м.</p>
+    </aside>
+  </main>
+</div>
+<script>
+(() => {
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const fmtTrim = (n, d = 2) => {
+    let s = Number(n).toFixed(d);
+    if (s.includes(".")) s = s.replace(/0+$/, "").replace(/\.$/, "").replace("-0", "0");
+    return s.replace(".", ",");
+  };
+  function parseNum(raw) {
+    const s = String(raw).trim().replace(/\s+/g, "").replace(",", ".");
+    if (!s) return NaN;
+    const v = Number(s);
+    return Number.isFinite(v) ? v : NaN;
+  }
+  function cleanInput(raw) {
+    const c = String(raw).replace(/[^\d.,]/g, "");
+    const i = c.search(/[.,]/);
+    if (i < 0) return c;
+    return c.slice(0, i + 1) + c.slice(i + 1).replace(/[.,]/g, "");
+  }
+  const waitMs = ms => new Promise(r => setTimeout(r, ms));
+  const SUB = ["", "₁", "₂", "₃", "₄", "₅"];
+
+  /* ---------- фізика установки ---------- */
+  const G = 9.8, PX = 600, BENCH_Y = 470, EXIT_X = 320, LAND_Y = 457;
+  const S = {
+    phase: "setHeight", busy: false,
+    h_cm: 40, hSet: null,
+    v0true: Math.round((1.10 + Math.random() * 0.40) * 100) / 100,
+    offsets: [], tTrue: null, lTrue: [],
+    launches: 0, measureIdx: 1,
+    vals: { h: null, t: null, vavg: null, l: {}, v0: {} },
+    trajBuilt: false, compareDone: false, actualShown: false,
+    ball: null, ballRot: 0
+  };
+  let lastKey = "";
+
+  function geom() {
+    const h = S.hSet !== null ? S.hSet : S.h_cm / 100;
+    const Ey = BENCH_Y - PX * h;
+    const start = { x: 188, y: Ey - 86 };
+    const bend = { x: 268, y: Ey };
+    // кубічна крива: на початку — похилий напрям, у точці bend — горизонтальний (control2 на рівні Ey)
+    const ctrl1 = { x: 224, y: Ey - 46 };
+    const ctrl2 = { x: 232, y: Ey };
+    const exitLow = { x: EXIT_X, y: Ey };
+    const exitC = { x: EXIT_X, y: Ey - 11 };
+    const ballStart = { x: start.x + 3, y: start.y - 10 };
+    const ballCtrl1 = { x: 227, y: Ey - 52 };
+    const ballCtrl2 = { x: 238, y: Ey - 11 };
+    const bendC = { x: bend.x, y: Ey - 11 };
+    return { h, Ey, start, ctrl1, ctrl2, bend, exitLow, exitC, ballStart, ballCtrl1, ballCtrl2, bendC };
+  }
+  function computeTrue() {
+    S.tTrue = Math.sqrt(2 * S.hSet / G);
+    const meanL = S.v0true * S.tTrue;
+    S.lTrue = S.offsets.map(o => meanL + o);
+  }
+  function shuffledOffsets() {
+    const a = [-0.015, -0.007, 0, 0.008, 0.014].map(o => o + (Math.random() - 0.5) * 0.003);
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+  function landX(idx) { return EXIT_X + PX * S.lTrue[idx - 1]; }
+  function meanLandX() { return EXIT_X + PX * S.v0true * S.tTrue; }
+  function resetBall() {
+    const g = geom();
+    S.ball = { x: g.ballStart.x, y: g.ballStart.y };
+    S.ballRot = 0;
+  }
+  function tween(dur, fn) {
+    return new Promise(resolve => {
+      const start = performance.now();
+      const timer = setInterval(() => {
+        const p = clamp((performance.now() - start) / dur, 0, 1);
+        fn(p);
+        if (p >= 1) { clearInterval(timer); resolve(true); }
+      }, 16);
+    });
+  }
+  function setFeedback(kind, text) {
+    const el = $("feedback");
+    el.className = "feedback" + (kind ? " " + kind : "");
+    el.textContent = text;
+  }
+  function wrong(text) { setFeedback("error", text); }
+  function focusInput() {
+    const inp = $("mainInput");
+    if (!inp || inp.disabled) return;
+    try { inp.focus({ preventScroll: false }); if (inp.select) inp.select(); }
+    catch (e) { try { inp.focus(); } catch (_) {} }
+  }
+  function pathFrom(pts) {
+    return pts.map((p, i) => (i === 0 ? "M" : "L") + " " + p[0].toFixed(1) + " " + p[1].toFixed(1)).join(" ");
+  }
+
+  /* ---------- сцена ---------- */
+  function buildGrid() {
+    const el = $("gridG");
+    if (!el) return;
+    let html = "";
+    for (let x = 320; x <= 715; x += 25) html += `<line x1="${x}" y1="105" x2="${x}" y2="470" stroke="#ffffff" stroke-opacity=".07" stroke-width="1"/>`;
+    for (let y = 130; y <= 470; y += 25) html += `<line x1="295" y1="${y}" x2="720" y2="${y}" stroke="#ffffff" stroke-opacity=".07" stroke-width="1"/>`;
+    el.innerHTML = html;
+  }
+  function chutePoint(q, g) {
+    if (q <= 0.8) {
+      const u = q / 0.8;
+      const mt = 1 - u;
+      const a = mt * mt * mt, b = 3 * mt * mt * u, c = 3 * mt * u * u, d = u * u * u;
+      return {
+        x: a * g.ballStart.x + b * g.ballCtrl1.x + c * g.ballCtrl2.x + d * g.bendC.x,
+        y: a * g.ballStart.y + b * g.ballCtrl1.y + c * g.ballCtrl2.y + d * g.bendC.y
+      };
+    }
+    const u = (q - 0.8) / 0.2;
+    return { x: g.bendC.x + (g.exitC.x - g.bendC.x) * u, y: g.bendC.y + (g.exitC.y - g.bendC.y) * u };
+  }
+  function flightPoint(u, g, land) {
+    return { x: g.exitC.x + (land.x - g.exitC.x) * u, y: g.exitC.y + (land.y - g.exitC.y) * u * u };
+  }
+  function renderTraj(g) {
+    const tp = $("trajPath"), tpts = $("trajPts");
+    if (!tp || !tpts || !S.trajBuilt) return;
+    const h = S.vals.h, v = S.vals.vavg;
+    const T = Math.sqrt(2 * h / G);
+    const pts = [];
+    for (let tk = 0; tk < T - 1e-9; tk += 0.05) pts.push([g.exitC.x + PX * v * tk, g.exitC.y + PX * 0.5 * G * tk * tk]);
+    pts.push([g.exitC.x + PX * v * T, g.exitC.y + PX * h]);
+    tp.setAttribute("d", pathFrom(pts));
+    tpts.innerHTML = pts.map(p => `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3.5" fill="#4da3ff" stroke="#d9f1ff" stroke-width="1"/>`).join("");
+  }
+  function renderMarks() {
+    const el = $("marksG");
+    if (!el) return;
+    let html = "";
+    for (let i = 1; i <= S.launches; i++) {
+      const x = landX(i);
+      html += `<ellipse cx="${x.toFixed(1)}" cy="463" rx="7" ry="3" fill="#4a351c" opacity=".85"/>`;
+      if (S.phase === "measureL" && S.measureIdx === i) {
+        html += `<circle class="markTarget" cx="${x.toFixed(1)}" cy="463" r="15" fill="none" stroke="#5fd7f5" stroke-width="2.5"/>`;
+      }
+    }
+    el.innerHTML = html;
+  }
+  function renderScene() {
+    const g = geom();
+    const setT = (id, v) => { const el = $(id); if (el) el.setAttribute("transform", v); };
+    const setAttr = (id, attr, v) => { const el = $(id); if (el) el.setAttribute(attr, v); };
+    const dChute = `M ${g.start.x} ${g.start.y} C ${g.ctrl1.x} ${g.ctrl1.y} ${g.ctrl2.x} ${g.ctrl2.y} ${g.bend.x} ${g.bend.y} L ${g.exitLow.x} ${g.exitLow.y}`;
+    setAttr("chutePath", "d", dChute);
+    setAttr("chutePathInner", "d", dChute);
+    const arm = $("armLine");
+    if (arm) { arm.setAttribute("y1", g.start.y.toFixed(1)); arm.setAttribute("y2", g.start.y.toFixed(1)); }
+    setT("clampG", `translate(150 ${g.start.y.toFixed(1)})`);
+    const angStop = Math.atan2(g.ctrl1.y - g.start.y, g.ctrl1.x - g.start.x) * 180 / Math.PI;
+    setT("stopperG", `translate(${(g.start.x + 7).toFixed(1)} ${(g.start.y - 3).toFixed(1)}) rotate(${angStop.toFixed(1)})`);
+    const ax = $("axisX");
+    if (ax) { ax.setAttribute("y1", g.Ey.toFixed(1)); ax.setAttribute("y2", g.Ey.toFixed(1)); }
+    const vd = $("vertDash");
+    if (vd) { vd.setAttribute("y1", g.Ey.toFixed(1)); }
+    setAttr("labAxisX", "y", (g.Ey - 8).toFixed(1));
+    setAttr("labAxisY", "y", (g.Ey + 18).toFixed(1));
+    setAttr("labO", "y", (g.Ey - 10).toFixed(1));
+    const hl = $("hLine");
+    if (hl) { hl.setAttribute("y1", g.Ey.toFixed(1)); }
+    setAttr("hTopTick", "y1", g.Ey.toFixed(1)); setAttr("hTopTick", "y2", g.Ey.toFixed(1));
+    setAttr("hLab", "y", ((g.Ey + BENCH_Y) / 2 + 4).toFixed(1));
+    // стрілка дальності під час вимірювання l
+    const showL = S.phase === "measureL" && S.lTrue.length === 5;
+    const lLine = $("lLine");
+    if (lLine) {
+      const x2 = showL ? landX(S.measureIdx) : EXIT_X;
+      lLine.setAttribute("x2", x2.toFixed(1));
+      lLine.style.opacity = showL ? "1" : "0";
+      const tA = $("lTickA"), tB = $("lTickB"), lLab = $("lLab");
+      if (tA) tA.style.opacity = showL ? "1" : "0";
+      if (tB) { tB.setAttribute("x1", x2.toFixed(1)); tB.setAttribute("x2", x2.toFixed(1)); tB.style.opacity = showL ? "1" : "0"; }
+      if (lLab) { lLab.setAttribute("x", ((EXIT_X + x2) / 2).toFixed(1)); lLab.style.opacity = showL ? "1" : "0"; }
+    }
+    // стрілка початкової швидкості
+    const va = $("velArrow");
+    if (va) {
+      va.setAttribute("transform", `translate(${g.exitC.x} ${g.exitC.y})`);
+      va.style.opacity = ["launch", "buildTraj", "compare"].includes(S.phase) ? "1" : "0";
+    }
+    const tg = $("trajG");
+    if (tg) tg.style.opacity = S.trajBuilt ? "1" : "0";
+    const ap = $("actualPath");
+    if (ap) ap.style.opacity = S.actualShown ? "1" : "0";
+    if (S.trajBuilt) renderTraj(g);
+    renderMarks();
+    if (!S.ball) resetBall();
+    const bg = $("ballG");
+    if (bg) bg.setAttribute("transform", `translate(${S.ball.x.toFixed(1)} ${S.ball.y.toFixed(1)})`);
+    const bs = $("ballSpin");
+    if (bs) bs.setAttribute("transform", `rotate(${S.ballRot.toFixed(0)})`);
+    const hr = $("hRange");
+    if (hr && document.activeElement !== hr) hr.value = String(S.h_cm);
+    const hv = $("hValText");
+    if (hv) hv.textContent = S.h_cm + " см";
+  }
+  function svgPoint(evt) {
+    const scene = $("scene");
+    const r = scene.getBoundingClientRect();
+    return { x: (evt.clientX - r.left) * 820 / r.width, y: (evt.clientY - r.top) * 580 / r.height };
+  }
+  function setupDrag() {
+    let dragging = false, startY = 0, startHcm = 40;
+    const el = $("clampG");
+    if (el) el.addEventListener("pointerdown", e => {
+      if (S.busy || S.phase !== "setHeight") return;
+      dragging = true;
+      startY = svgPoint(e).y;
+      startHcm = S.h_cm;
+      try { el.setPointerCapture(e.pointerId); } catch (_) {}
+      e.preventDefault();
+    });
+    window.addEventListener("pointermove", e => {
+      if (!dragging) return;
+      const dy = svgPoint(e).y - startY;
+      S.h_cm = clamp(Math.round(startHcm - dy / PX * 100), 35, 50);
+      resetBall();
+      renderScene(); updateUI();
+    });
+    window.addEventListener("pointerup", () => { dragging = false; });
+    const hr = $("hRange");
+    if (hr) hr.addEventListener("input", e => {
+      if (S.phase !== "setHeight") return;
+      S.h_cm = clamp(Math.round(Number(e.target.value)), 35, 50);
+      resetBall();
+      renderScene(); updateUI();
+    });
+    const ball = $("ballG");
+    if (ball) ball.addEventListener("pointerdown", e => {
+      if (S.busy) return;
+      if (S.phase === "launch") { e.preventDefault(); launchBall(); }
+      else if (S.phase === "compare" && !S.compareDone) { e.preventDefault(); compareLaunch(); }
+    });
+  }
+
+  /* ---------- лупи ---------- */
+  function verticalLensHTML(hVal) {
+    const maxV = 0.5, y0 = 34, hgt = 132, xBar = 104, wBar = 36;
+    let ticks = "";
+    for (let val = 0; val <= maxV + 1e-9; val = Math.round((val + 0.01) * 100) / 100) {
+      const y = y0 + (val / maxV) * hgt;
+      const is10 = Math.abs(val * 10 - Math.round(val * 10)) < 1e-9;
+      const is05 = Math.abs(val * 20 - Math.round(val * 20)) < 1e-9;
+      const len = is10 ? 14 : (is05 ? 10 : 6);
+      ticks += `<line x1="${xBar}" y1="${y.toFixed(1)}" x2="${xBar + len}" y2="${y.toFixed(1)}" stroke="#5c4a2f" stroke-width="${is10 ? 1.3 : 0.8}"/>`;
+      if (is05) ticks += `<text x="${xBar + wBar + 10}" y="${(y + 4).toFixed(1)}" text-anchor="start" font-family="Inter,sans-serif" font-size="10.5" font-weight="700" fill="#5c4a2f">${fmtTrim(val, 2)}</text>`;
+    }
+    const py = y0 + (clamp(hVal, 0, maxV) / maxV) * hgt;
+    return `<rect width="224" height="190" rx="14" fill="#eef8fc" stroke="#5fd7f5" stroke-width="2.5"/>`
+      + `<text x="112" y="22" text-anchor="middle" font-family="Inter,sans-serif" font-size="13" font-weight="700" fill="#2b5060">Висота падіння h, м</text>`
+      + `<rect x="${xBar}" y="${y0}" width="${wBar}" height="${hgt}" fill="#f3e9cf" stroke="#8a6d42" stroke-width="1.5"/>`
+      + ticks
+      + `<polygon points="${xBar - 15},${(py - 7).toFixed(1)} ${xBar},${py.toFixed(1)} ${xBar - 15},${(py + 7).toFixed(1)}" fill="#d23c22"/>`
+      + `<line x1="${xBar}" y1="${py.toFixed(1)}" x2="${xBar + wBar}" y2="${py.toFixed(1)}" stroke="#d23c22" stroke-width="2.5"/>`
+      + `<text x="112" y="184" text-anchor="middle" font-family="Inter,sans-serif" font-size="10.5" fill="#2b5060">ціна поділки: 0,01 м</text>`;
+  }
+  function horizontalLensHTML(lVal, idx) {
+    const maxV = 0.5, x0 = 26, x1 = 290, W = 316;
+    const scale = (x1 - x0) / maxV;
+    const xm = x0 + clamp(lVal, 0, maxV) * scale;
+    let ticks = "";
+    for (let val = 0; val <= maxV + 1e-9; val = Math.round((val + 0.01) * 100) / 100) {
+      const x = x0 + val * scale;
+      const is10 = Math.abs(val * 10 - Math.round(val * 10)) < 1e-9;
+      const is05 = Math.abs(val * 20 - Math.round(val * 20)) < 1e-9;
+      const hgt = is10 ? 16 : (is05 ? 12 : 7);
+      ticks += `<line x1="${x.toFixed(1)}" y1="84" x2="${x.toFixed(1)}" y2="${84 - hgt}" stroke="#5c4a2f" stroke-width="${is10 ? 1.8 : (is05 ? 1.3 : 0.9)}"/>`;
+      if (is10) ticks += `<text x="${x.toFixed(1)}" y="106" text-anchor="middle" font-family="Inter,sans-serif" font-size="13" font-weight="700" fill="#5c4a2f">${Math.round(val * 100)}</text>`;
+    }
+    return `<rect width="${W}" height="190" rx="14" fill="#eef8fc" stroke="#5fd7f5" stroke-width="2.5"/>`
+      + `<text x="${W / 2}" y="24" text-anchor="middle" font-family="Inter,sans-serif" font-size="14" font-weight="700" fill="#2b5060">Дальність l${SUB[idx]}, см</text>`
+      + `<path d="M ${(xm - 10).toFixed(1)} 34 L ${(xm + 10).toFixed(1)} 34 L ${xm.toFixed(1)} 50 Z" fill="#d23c22"/>`
+      + `<line x1="${xm.toFixed(1)}" y1="50" x2="${xm.toFixed(1)}" y2="92" stroke="#d23c22" stroke-width="3.5"/>`
+      + `<rect x="${x0}" y="54" width="${x1 - x0}" height="30" fill="#f3e9cf" stroke="#8a6d42" stroke-width="1.5"/>`
+      + ticks
+      + `<line x1="${x0}" y1="122" x2="${xm.toFixed(1)}" y2="122" stroke="#e05252" stroke-width="4"/>`
+      + `<line x1="${x0}" y1="114" x2="${x0}" y2="130" stroke="#e05252" stroke-width="3"/>`
+      + `<line x1="${xm.toFixed(1)}" y1="114" x2="${xm.toFixed(1)}" y2="130" stroke="#e05252" stroke-width="3"/>`
+      + `<text x="${W / 2}" y="148" text-anchor="middle" font-family="Inter,sans-serif" font-size="11.5" fill="#2b5060">від точки A до позначки</text>`
+      + `<text x="${W / 2}" y="182" text-anchor="middle" font-family="Inter,sans-serif" font-size="11.5" fill="#2b5060">ціна поділки: 1 см · записуйте в метрах</text>`;
+  }
+  function renderLens() {
+    const el = $("lensG");
+    if (!el) return;
+    let html = null;
+    if (S.phase === "measureH" && S.hSet !== null) html = verticalLensHTML(S.hSet);
+    else if (S.phase === "measureL" && S.lTrue.length === 5) html = horizontalLensHTML(S.lTrue[S.measureIdx - 1], S.measureIdx);
+    el.setAttribute("transform", S.phase === "measureL" ? "translate(492 12)" : "translate(580 12)");
+    el.style.display = html ? "" : "none";
+    if (html) el.innerHTML = html;
+  }
+
+  /* ---------- текст кроків ---------- */
+  function taskInfo() {
+    switch (S.phase) {
+      case "setHeight": return { label: "Установіть висоту жолоба", hint: "Тягніть муфту вздовж стійки або повзунком задайте висоту h нижнього краю жолоба над столом (близько 0,40 м). Нижній кінець жолоба — горизонтальний; точка A лежить на одній вертикалі з краєм жолоба.", status: ["ready", "Установіть висоту"] };
+      case "launch": return { label: `Пуски кульки: ${S.launches} з 5`, hint: "Відпустіть кульку без поштовху з того самого місця біля верхнього кінця жолоба. П’ять разів поспіль; місця падіння лишають позначки в лотку з піском.", status: ["ready", "Відпустіть кульку"] };
+      case "measureH": return { label: "Висота падіння h", hint: "За лупою-лінійкою виміряйте висоту h від нижнього краю жолоба до поверхні столу (позначка A) і введіть її в метрах.", status: ["measure", "Виміряйте h"] };
+      case "measureL": return { label: `Дальність l${SUB[S.measureIdx]}`, hint: `За лупою прочитайте дальність польоту l${SUB[S.measureIdx]} у сантиметрах — від точки A до підсвіченої позначки в лотку — і введіть її в метрах (поділіть сантиметри на 100).`, status: ["measure", `Виміряйте l${SUB[S.measureIdx]}`] };
+      case "calcT": return { label: "Час падіння t", hint: "За власно виміряною висотою h обчисліть час вільного падіння: t = √(2h/g), g = 9,8 м/с². Введіть час у секундах.", status: ["measure", "Обчисліть t"] };
+      case "calcV": return { label: "Середня швидкість v₀", hint: "Початкова швидкість у горизонтальному русі стала: v₀ = l/t. Обчисліть v₀ для кожного пуску (стовпчик уже в таблиці) та введіть середнє значення в метрах за секунду.", status: ["measure", "Обчисліть v₀"] };
+      case "buildTraj": return { label: "Побудуйте траєкторію", hint: "Рівняння руху: x = v₀t, y = gt²/2. Натисніть «Побудувати точки та параболу» — точки через кожні 0,05 с буде позначено на аркуші, далі натисніть «Далі».", status: ["ready", "Побудуйте параболу"] };
+      case "compare": return { label: "Контрольний пуск", hint: S.compareDone ? "Кулька впала в лоток, а її траєкторія лягла на побудовану параболу. Натисніть «Завершити»." : "Відпустіть кульку ще раз і перевірте, що реальна траєкторія збігається з побудованою параболою.", status: ["ready", "Порівняйте траєкторії"] };
+      default: return { label: "Готово", hint: "Дослід завершено.", status: ["correct", "Готово"] };
+    }
+  }
+  function activeStep() {
+    if (S.phase === "done" || S.phase === "compare") return 5;
+    if (S.phase === "setHeight") return 1;
+    if (S.phase === "launch" || S.phase === "measureH" || S.phase === "measureL") return 2;
+    if (S.phase === "calcT" || S.phase === "calcV") return 3;
+    return 4;
+  }
+  function renderTable() {
+    const set = (id, txt) => { const el = $(id); if (el) el.textContent = txt; };
+    for (let i = 1; i <= 5; i++) {
+      set("h_" + i, S.vals.h !== null ? fmtTrim(S.vals.h, 2) : "—");
+      set("l_" + i, S.vals.l[i] != null ? fmtTrim(S.vals.l[i], 2) : "—");
+      set("v_" + i, S.vals.v0[i] != null ? fmtTrim(S.vals.v0[i], 2) : "—");
+    }
+  }
+  function updateUI() {
+    const t = taskInfo();
+    const step = activeStep();
+    document.querySelectorAll("#steps li").forEach(li => {
+      const n = Number(li.dataset.step);
+      li.classList.toggle("active", S.phase !== "done" && n === step);
+      li.classList.toggle("done", n < step || S.phase === "done");
+    });
+    $("stepTag").textContent = `крок ${step} з 5 · пусків ${S.launches} з 5`;
+    $("taskLabel").textContent = t.label;
+    $("taskHint").textContent = t.hint;
+    $("statusChip").className = "status " + (S.busy ? "busy" : t.status[0]);
+    $("statusText").textContent = S.busy ? "Зачекайте…" : t.status[1];
+    const uiKey = S.phase + "|" + (S.phase === "measureL" ? S.measureIdx : "") + "|" + (S.phase === "compare" ? String(S.compareDone) : "") + "|" + (S.phase === "buildTraj" ? String(S.trajBuilt) : "");
+    if (uiKey !== lastKey) {
+      lastKey = uiKey;
+      const inp0 = $("mainInput"); if (inp0) inp0.value = "";
+    }
+    const isMeas = ["measureH", "measureL", "calcT", "calcV"].includes(S.phase);
+    $("mainUnit").textContent = S.phase === "measureH" || S.phase === "measureL" ? "м"
+      : S.phase === "calcT" ? "с" : S.phase === "calcV" ? "м/с" : "—";
+    const inp = $("mainInput");
+    inp.disabled = !isMeas || S.busy;
+    $("mainBox").classList.toggle("locked", !(isMeas && !S.busy));
+    $("mainBox").classList.toggle("awaiting", isMeas && !S.busy);
+    let btnOk = false;
+    if (!S.busy && S.phase !== "done") {
+      if (S.phase === "setHeight" || isMeas) btnOk = true;
+      else if (S.phase === "buildTraj") btnOk = S.trajBuilt;
+      else if (S.phase === "compare") btnOk = S.compareDone;
+    }
+    const mb = $("mainBtn");
+    mb.disabled = !btnOk;
+    mb.textContent = (S.phase === "compare" && S.compareDone) ? "Завершити" : (S.phase === "buildTraj" && S.trajBuilt) ? "Далі" : "ОК";
+    const disp = (id, on) => { const el = $(id); if (el) el.style.display = on ? "" : "none"; };
+    disp("setHeightRow", S.phase === "setHeight");
+    disp("launchRow", S.phase === "launch");
+    disp("trajRow", S.phase === "buildTraj" || S.phase === "compare");
+    const lb = $("launchBtn"); if (lb) lb.disabled = S.busy || S.phase !== "launch" || S.launches >= 5;
+    const bb = $("buildBtn"); if (bb) bb.disabled = S.busy || S.phase !== "buildTraj" || S.trajBuilt;
+    const cb = $("compareBtn"); if (cb) cb.disabled = S.busy || S.phase !== "compare" || S.compareDone;
+    const hr = $("hRange"); if (hr) hr.disabled = S.phase !== "setHeight" || S.busy;
+    const live = (id, on) => { const el = $(id); if (el) el.classList.toggle("live", !S.busy && on); };
+    live("clampG", S.phase === "setHeight");
+    live("ballG", (S.phase === "launch" && S.launches < 5) || (S.phase === "compare" && !S.compareDone));
+    const rl = $("runsList");
+    if (rl) {
+      if (S.phase === "setHeight") rl.textContent = "Висоту задано, пусків ще не було.";
+      else if (S.phase === "launch") rl.textContent = `Виконано пусків: ${S.launches} з 5.`;
+      else if (S.phase === "measureL") rl.textContent = `Вимірюється дальність l${SUB[S.measureIdx]} з п’яти.`;
+      else if (S.phase === "calcT" || S.phase === "calcV") rl.textContent = "Таблицю заповнено за вашими вимірюваннями.";
+      else rl.textContent = "";
+    }
+    renderLens();
+    renderTable();
+  }
+
+  /* ---------- пуски ---------- */
+  async function animateLaunch(land, isCompare) {
+    const g = geom();
+    resetBall();
+    renderScene();
+    await waitMs(220);
+    await tween(650, p => {
+      const q = p * p;
+      const pt = chutePoint(q, g);
+      S.ball = pt; S.ballRot = q * 420;
+      renderScene();
+    });
+    const pts = [];
+    if (isCompare) { S.actualShown = true; pts.push([g.exitC.x, g.exitC.y]); }
+    await tween(1150, p => {
+      const pt = flightPoint(p, g, land);
+      S.ball = pt; S.ballRot = 420 + p * 180;
+      if (isCompare) {
+        pts.push([pt.x, pt.y]);
+        const ap = $("actualPath");
+        if (ap) ap.setAttribute("d", pathFrom(pts));
+      }
+      renderScene();
+    });
+    renderScene();
+  }
+  async function launchBall() {
+    if (S.busy || S.phase !== "launch" || S.launches >= 5) return;
+    S.busy = true; updateUI();
+    const idx = S.launches + 1;
+    const g = geom();
+    await animateLaunch({ x: landX(idx), y: LAND_Y }, false);
+    S.launches = idx;
+    S.busy = false;
+    renderScene();
+    if (S.launches >= 5) {
+      S.phase = "measureH";
+      setFeedback("success", "П’ять пусків виконано. Тепер виміряйте висоту падіння h за лупою.");
+    } else {
+      setFeedback("success", `Пуск ${idx} виконано: позначка лишилася в лотку. Продовжуйте — усього потрібно 5 пусків.`);
+    }
+    updateUI(); focusInput();
+  }
+  async function compareLaunch() {
+    if (S.busy || S.phase !== "compare" || S.compareDone) return;
+    S.busy = true; updateUI();
+    const g = geom();
+    await animateLaunch({ x: meanLandX(), y: LAND_Y }, true);
+    S.compareDone = true;
+    S.busy = false;
+    setFeedback("success", "Контрольний пуск виконано: реальна траєкторія (помаранчева) лягла на побудовану параболу (синя пунктирна). Натисніть «Завершити».");
+    updateUI(); focusInput();
+  }
+
+  /* ---------- перевірка ---------- */
+  function finishAll() {
+    S.phase = "done";
+    const ls = [1, 2, 3, 4, 5].map(i => S.vals.l[i]);
+    const lmean = ls.reduce((a, b) => a + b, 0) / 5;
+    const rel = 0.005 / lmean + 0.5 * (0.005 / S.vals.h);
+    $("resultText").innerHTML =
+      `Виміряно: h = ${fmtTrim(S.vals.h, 2)} м, середня дальність lсер = ${fmtTrim(lmean, 2)} м, час падіння t = ${fmtTrim(S.vals.t, 2)} с, середня початкова швидкість v₀ = ${fmtTrim(S.vals.vavg, 2)} м/с.<br>` +
+      `<span style="opacity:.85">Висновок: горизонтальний рух кульки рівномірний (x = v₀t), вертикальний — вільне падіння (y = gt²/2); точки траєкторії через кожні 0,05 с лягли на гілку параболи, а контрольний пуск підтвердив побудову. Отже, рух тіла, кинутого горизонтально, є сукупністю двох незалежних рухів уздовж осей. Відносна похибка швидкості ≈ ${fmtTrim(rel * 100, 1)} % (за Δh ≈ Δl ≈ 0,005 м).</span>`;
+    $("resultCard").classList.remove("hidden");
+    $("doneCount").textContent = String(Number($("doneCount").textContent || "0") + 1);
+    updateUI();
+  }
+  function checkAnswer() {
+    if (S.busy || S.phase === "done") return;
+    const v = parseNum($("mainInput").value);
+    const measPhases = ["measureH", "measureL", "calcT", "calcV"];
+    if (measPhases.includes(S.phase) && !Number.isFinite(v)) { wrong("Введіть число (можна з комою)."); return; }
+    if (S.phase === "setHeight") {
+      S.hSet = S.h_cm / 100;
+      S.offsets = shuffledOffsets();
+      computeTrue();
+      S.phase = "launch";
+      setFeedback("success", "Висоту закріплено, точку A позначено. Відпустіть кульку п’ять разів із того самого місця жолоба.");
+      renderScene(); updateUI(); return;
+    }
+    if (S.phase === "measureH") {
+      if (Math.abs(v - S.hSet) > 0.006) { wrong("Неправильно. Прочитайте ще раз висоту h за лупою-лінійкою."); return; }
+      S.vals.h = v;
+      S.phase = "measureL"; S.measureIdx = 1;
+      setFeedback("success", `h = ${fmtTrim(v, 2)} м — записано. Тепер виміряйте дальності польоту l₁–l₅.`);
+      updateUI(); focusInput(); return;
+    }
+    if (S.phase === "measureL") {
+      const idx = S.measureIdx;
+      if (Math.abs(v - S.lTrue[idx - 1]) > 0.007) { wrong(`Неправильно. Прочитайте ще раз дальність l${SUB[idx]} за лупою.`); return; }
+      S.vals.l[idx] = v;
+      if (idx < 5) {
+        S.measureIdx = idx + 1;
+        setFeedback("success", `l${SUB[idx]} = ${fmtTrim(v, 2)} м — записано.`);
+      } else {
+        S.phase = "calcT";
+        setFeedback("success", `l${SUB[idx]} = ${fmtTrim(v, 2)} м — записано. Усі дальності виміряно; обчисліть час падіння.`);
+      }
+      updateUI(); focusInput(); return;
+    }
+    if (S.phase === "calcT") {
+      const cons = Math.sqrt(2 * S.vals.h / G);
+      const tol = Math.max(0.012, cons * 0.05);
+      if (Math.abs(v - cons) > tol && Math.abs(v - S.tTrue) > tol) {
+        wrong("Неправильно. Обчисліть час падіння за своєю виміряною висотою h: t = √(2h/g).");
+        return;
+      }
+      S.vals.t = v;
+      for (let i = 1; i <= 5; i++) S.vals.v0[i] = S.vals.l[i] / v;
+      S.phase = "calcV";
+      setFeedback("success", `t = ${fmtTrim(v, 2)} с — записано. Швидкості v₀ за кожним пуском уже в таблиці; обчисліть середню.`);
+      updateUI(); focusInput(); return;
+    }
+    if (S.phase === "calcV") {
+      let cons = 0;
+      for (let i = 1; i <= 5; i++) cons += S.vals.v0[i];
+      cons /= 5;
+      const tol = Math.max(0.07, cons * 0.07);
+      if (Math.abs(v - cons) > tol && Math.abs(v - S.v0true) > tol) {
+        wrong("Неправильно. Усередніть швидкості v₀ = l/t за п’ятьма пусками з таблиці.");
+        return;
+      }
+      S.vals.vavg = v;
+      S.phase = "buildTraj";
+      S.trajBuilt = false;
+      resetBall();
+      setFeedback("success", `v₀ = ${fmtTrim(v, 2)} м/с — записано. Тепер побудуйте траєкторію за рівняннями x = v₀t і y = gt²/2.`);
+      renderScene(); updateUI(); focusInput(); return;
+    }
+    if (S.phase === "buildTraj") {
+      if (!S.trajBuilt) { wrong("Спочатку натисніть «Побудувати точки та параболу»."); return; }
+      S.phase = "compare";
+      setFeedback("success", "Параболу побудовано. Відпустіть кульку для перевірки.");
+      updateUI(); focusInput(); return;
+    }
+    if (S.phase === "compare") {
+      if (!S.compareDone) { wrong("Спочатку відпустіть кульку контрольним пуском."); return; }
+      setFeedback("success", "Траєкторії збіглися в межах похибки. Дослід завершено.");
+      finishAll(); return;
+    }
+  }
+
+  /* ---------- події ---------- */
+  const lb = $("launchBtn");
+  if (lb) lb.addEventListener("click", launchBall);
+  const bb = $("buildBtn");
+  if (bb) bb.addEventListener("click", async () => {
+    if (S.phase !== "buildTraj" || S.trajBuilt || S.busy) return;
+    S.busy = true; updateUI();
+    S.trajBuilt = true;
+    renderScene();
+    await waitMs(350);
+    S.busy = false;
+    setFeedback("", "Точки через 0,05 с позначено, параболу проведено. Натисніть «Далі».");
+    updateUI(); focusInput();
+  });
+  const cb = $("compareBtn");
+  if (cb) cb.addEventListener("click", compareLaunch);
+  $("mainBtn").addEventListener("click", checkAnswer);
+  $("mainInput").addEventListener("input", e => { e.target.value = cleanInput(e.target.value); });
+  $("mainInput").addEventListener("keydown", e => { if (e.key === "Enter" && !$("mainBtn").disabled) checkAnswer(); });
+  $("resetBtn").addEventListener("click", () => location.reload());
+  const nr = $("newRunBtn");
+  if (nr) nr.addEventListener("click", () => location.reload());
+  buildGrid();
+  setupDrag();
+  resetBall();
+  renderScene();
+  updateUI();
+})();
+
+</script>
+</body>
+</html>

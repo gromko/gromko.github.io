@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Вимірювання температурного коефіцієнта опору металу — онлайн-симулятор</title>
+<style>
+  :root{
+    --bg0:#061016; --bg1:#0a1820;
+    --brd:rgba(255,255,255,.09);
+    --text:#e9f2f6; --muted:#92a8b4;
+    --cyan:#5fd7f5; --cyan2:#a9edff;
+    --green:#7fe3b0; --red:#ff9187; --amber:#ffc776;
+    --shadow:0 24px 60px rgba(0,0,0,.5);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    min-height:100vh; color:var(--text);
+    font-family:"Inter","Segoe UI",Roboto,system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+    background:
+      radial-gradient(1100px 620px at 14% -14%, #173441 0%, transparent 60%),
+      radial-gradient(950px 620px at 104% 2%, #102a38 0%, transparent 58%),
+      linear-gradient(180deg,var(--bg1),var(--bg0) 62%);
+    background-attachment:fixed;
+  }
+  .wrap{max-width:1240px;margin:0 auto;padding:28px 22px 44px}
+  header.top{display:flex;align-items:flex-start;justify-content:space-between;gap:22px;margin-bottom:20px}
+  .eyebrow{display:flex;align-items:center;gap:9px;font-size:10.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--cyan);font-weight:650}
+  .eyebrow::before{content:"";width:24px;height:1px;background:linear-gradient(90deg,transparent,var(--cyan))}
+  h1{font-size:clamp(23px,2.6vw,34px);line-height:1.14;letter-spacing:-.02em;margin:9px 0 8px;font-weight:760}
+  h1 em{font-style:normal;color:var(--cyan2)}
+  .sub{margin:0;max-width:760px;font-size:13.5px;line-height:1.6;color:var(--muted)}
+  .top-actions{display:flex;align-items:center;gap:9px;flex-shrink:0;padding-top:6px;flex-wrap:wrap;justify-content:flex-end}
+  .counter{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:#9db2bd;border:1px solid var(--brd);background:rgba(255,255,255,.04);border-radius:11px;padding:9px 13px;white-space:nowrap}
+  .counter b{color:#eafbff;font-weight:700;font-variant-numeric:tabular-nums}
+  .btn{
+    appearance:none;border:1px solid var(--brd);border-radius:12px;background:rgba(255,255,255,.06);
+    color:var(--text);font:inherit;font-size:12.5px;font-weight:650;padding:10px 15px;cursor:pointer;
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;
+    transition:transform .15s ease,background .15s ease,border-color .15s ease,box-shadow .15s ease,opacity .15s ease;
+  }
+  .btn:hover{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.18);transform:translateY(-1px)}
+  .btn:active{transform:translateY(0) scale(.985)}
+  .btn:disabled{opacity:.38;cursor:not-allowed;transform:none;box-shadow:none}
+  .btn.primary{
+    background:linear-gradient(180deg,#8ae6fb,#3fc3e6);color:#04242e;border-color:rgba(255,255,255,.35);
+    box-shadow:0 10px 26px rgba(55,190,225,.24),inset 0 1px 0 rgba(255,255,255,.7);
+  }
+  .btn.primary:hover{background:linear-gradient(180deg,#a4efff,#50cdec)}
+  .btn.wide{width:100%}
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:18px;align-items:start}
+  .stage{
+    position:relative;border:1px solid var(--brd);border-radius:22px;padding:14px;
+    background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.02));
+    box-shadow:var(--shadow);overflow:hidden;
+  }
+  .stage-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:2px 4px 12px}
+  .status{display:inline-flex;align-items:center;gap:9px;font-size:11.5px;font-weight:600;color:var(--muted)}
+  .status .dot{width:8px;height:8px;border-radius:50%;background:#7f95a3;box-shadow:0 0 0 4px rgba(127,149,163,.1);transition:all .25s ease}
+  .status.ready .dot{background:var(--cyan);box-shadow:0 0 0 4px rgba(95,215,245,.12),0 0 12px rgba(95,215,245,.5)}
+  .status.busy .dot{background:var(--amber);box-shadow:0 0 0 4px rgba(255,199,118,.12),0 0 12px rgba(255,199,118,.55);animation:blink 1s ease infinite}
+  .status.measure .dot{background:var(--cyan2);box-shadow:0 0 0 4px rgba(169,237,255,.12),0 0 12px rgba(169,237,255,.6)}
+  .status.correct .dot{background:var(--green);box-shadow:0 0 0 4px rgba(127,227,176,.14),0 0 14px rgba(127,227,176,.7)}
+  @keyframes blink{0%,100%{opacity:1}50%{opacity:.45}}
+  .stage-note{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#6f8794;white-space:nowrap}
+  .scene-wrap{border-radius:16px;overflow:hidden;background:radial-gradient(720px 520px at 48% 36%,#12303e 0%,#0a1b24 58%,#071219 100%);border:1px solid rgba(255,255,255,.05)}
+  .scene{display:block;width:100%;height:auto;user-select:none}
+  .stage-foot{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 5px 2px;font-size:11.5px;color:#718895}
+  .stage-foot b{color:#a9c2ce;font-weight:650}
+  .panel{display:flex;flex-direction:column;gap:14px}
+  .card{border:1px solid var(--brd);border-radius:18px;background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.022));box-shadow:0 16px 34px rgba(0,0,0,.28)}
+  .pad{padding:16px}
+  .card h2{margin:0;font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);font-weight:650}
+  .card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+  .precision{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:#758d9a;text-align:right}
+  .steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}
+  .steps li{display:flex;gap:10px;align-items:flex-start;padding:8px 9px;border-radius:10px;border:1px solid transparent;transition:background .2s ease,border-color .2s ease}
+  .steps .n{flex:0 0 auto;width:21px;height:21px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:700;color:#8ba1ad;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);font-variant-numeric:tabular-nums;transition:all .2s ease}
+  .steps b{display:block;font-size:12px;color:#cfe2ea;font-weight:650;line-height:1.3}
+  .steps .s{display:block;font-size:11px;color:#7d95a2;line-height:1.45;margin-top:2px}
+  .steps li.active{background:rgba(95,215,245,.075);border-color:rgba(95,215,245,.26)}
+  .steps li.active .n{background:linear-gradient(180deg,#8ae6fb,#3fc3e6);color:#05242e;border-color:rgba(255,255,255,.35)}
+  .steps li.done .n{background:rgba(127,227,176,.16);color:#9ff0c8;border-color:rgba(127,227,176,.35)}
+  .task-label{display:block;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:#7f95a2;margin-bottom:8px}
+  .task-hint{font-size:11px;line-height:1.5;color:#7e95a1;margin:8px 0 0}
+  .answer-row{display:flex;align-items:stretch;gap:8px;margin-bottom:9px}
+  .answer-box{flex:1;display:flex;align-items:center;gap:6px;border:1px solid rgba(95,215,245,.24);background:rgba(4,26,34,.55);border-radius:12px;padding:2px 12px;transition:border-color .2s ease,box-shadow .2s ease,opacity .2s ease}
+  .answer-box:focus-within{border-color:rgba(95,215,245,.7);box-shadow:0 0 0 3px rgba(95,215,245,.12)}
+  .answer-box.locked{opacity:.45}
+  .answer-box.awaiting{border-color:rgba(95,215,245,.55);box-shadow:0 0 0 3px rgba(95,215,245,.09)}
+  .answer-box input:disabled{color:#8ea6b2}
+  .answer-box input{width:100%;min-width:0;border:0;background:transparent;color:#eafbff;font:inherit;font-size:20px;font-weight:700;padding:6px 0;outline:none;font-variant-numeric:tabular-nums}
+  .answer-box .unit{font-size:11px;font-weight:650;color:#7f9fac;white-space:nowrap}
+  .feedback{margin-top:2px;border-radius:10px;padding:9px 11px;font-size:11.5px;line-height:1.5;color:#9db2bd;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.06)}
+  .feedback.error{color:#ffb7b1;background:rgba(255,90,80,.09);border-color:rgba(255,120,110,.25)}
+  .feedback.success{color:#baf3d8;background:rgba(70,210,140,.1);border-color:rgba(110,230,170,.28)}
+  .tbl{width:100%;border-collapse:collapse;font-size:11px;font-variant-numeric:tabular-nums}
+  .tbl th{font-size:9px;letter-spacing:.05em;text-transform:uppercase;color:#7a919e;font-weight:650;padding:0 2px 7px;text-align:center;white-space:nowrap}
+  .tbl th:first-child{text-align:left}
+  .tbl td{padding:6px 2px;border-top:1px solid rgba(255,255,255,.07);text-align:center;color:#e3f1f7}
+  .tbl td:first-child{text-align:left;color:#a9bec9}
+  .tbl td.na{color:#4b636f}
+  .graph-card.awaiting{border-color:rgba(95,215,245,.5);box-shadow:0 0 0 3px rgba(95,215,245,.08)}
+  .result{border:1px solid rgba(127,227,176,.32);border-radius:14px;padding:13px;background:linear-gradient(180deg,rgba(70,210,140,.12),rgba(70,210,140,.04))}
+  .result h3{margin:0 0 7px;font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:#9ff0c8;font-weight:700}
+  .result p{margin:0 0 9px;font-size:11.5px;line-height:1.55;color:#c6e8d7}
+  .hidden{display:none!important}
+  .footer-note{margin:2px 4px 0;font-size:10.5px;line-height:1.6;color:#6f8794}
+  ::selection{background:rgba(95,215,245,.28)}
+  #scene .act{cursor:default;outline:none}
+  #scene .act.live{cursor:pointer}
+  #scene .act.live .glowable{animation:objPulse 1.6s ease-in-out infinite}
+  #scene .act.live:hover .glowable,#scene .act.live:focus-visible .glowable{filter:drop-shadow(0 0 13px rgba(95,215,245,1))}
+  @keyframes objPulse{0%,100%{filter:drop-shadow(0 0 3px rgba(95,215,245,.5))}50%{filter:drop-shadow(0 0 11px rgba(95,215,245,.95))}}
+  @keyframes heatBubble{0%{transform:translateY(0);opacity:0}25%{opacity:.85}100%{transform:translateY(-48px);opacity:0}}
+  #beakerG.bubbling #bubbles circle{animation:heatBubble 1.35s linear infinite}
+  #beakerG.bubbling #bubbles circle:nth-child(2){animation-delay:.35s}
+  #beakerG.bubbling #bubbles circle:nth-child(3){animation-delay:.75s}
+  #beakerG.bubbling #bubbles circle:nth-child(4){animation-delay:1s}
+  #waterSteam path{transform-box:fill-box;transform-origin:50% 100%;animation:steamRise 3s ease-out infinite;opacity:0}
+  #waterSteam path:nth-child(2){animation-delay:-1s;animation-duration:3.4s}
+  #waterSteam path:nth-child(3){animation-delay:-2s;animation-duration:2.8s}
+  @keyframes steamRise{0%{transform:translate(0,8px) scale(.8,.6);opacity:0}25%{opacity:.8}100%{transform:translate(4px,-24px) scale(1.15,1.2);opacity:0}}
+  #heaterG.hot #coilGlow{opacity:1}
+  #coilGlow{opacity:0;transition:opacity .3s ease}
+  #meterG.measuring .lcd-bg{fill:#dff0d2}
+  .digits{font-family:"Courier New",monospace;font-weight:700;letter-spacing:1px}
+  @media (prefers-reduced-motion:reduce){#scene .act.live .glowable,#waterSteam path,#beakerG.bubbling #bubbles circle{animation:none}}
+  @media (max-width:1080px){.layout{grid-template-columns:1fr}.panel{display:grid;grid-template-columns:1fr 1fr;align-items:start}.panel .wide-card{grid-column:1/-1}}
+  @media (max-width:720px){.wrap{padding:18px 14px 30px}.layout{grid-template-columns:1fr}.panel{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <div class="eyebrow">Теплові явища · Електричний струм · 11 клас</div>
+      <h1>Вимірювання <em>температурного коефіцієнта опору</em> металу</h1>
+      <p class="sub">Мідна обмотка в скляній пробірці занурена у воду. Виміряйте початкові температуру й опір, нагрівайте воду та знімайте показання цифрового мультиметра через кожні 10 °С. За графіком R(t) знайдіть R₀ і обчисліть температурний коефіцієнт опору міді.</p>
+    </div>
+    <div class="top-actions">
+      <span class="counter">Дослідів: <b id="doneCount">0</b></span>
+      <button class="btn" id="resetBtn" type="button">Скинути</button>
+    </div>
+  </header>
+  <main class="layout">
+    <section class="stage">
+      <div class="stage-bar">
+        <div class="status ready" id="statusChip"><span class="dot"></span><span id="statusText">Зніміть t₀</span></div>
+        <span class="stage-note">пробірка з мідною обмоткою · термометр · мультиметр</span>
+      </div>
+      <div class="scene-wrap">
+        <svg class="scene" id="scene" viewBox="0 0 820 580" role="img" aria-label="Установка для вимірювання температурного коефіцієнта опору мідного дроту">
+          <defs>
+            <linearGradient id="benchTop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#38505c"/><stop offset=".5" stop-color="#223541"/><stop offset="1" stop-color="#15252e"/></linearGradient>
+            <linearGradient id="waterGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b93b2" stop-opacity=".72"/><stop offset="1" stop-color="#124a63" stop-opacity=".9"/></linearGradient>
+            <linearGradient id="glassFill" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d8f2fb" stop-opacity=".16"/><stop offset=".45" stop-color="#ffffff" stop-opacity=".04"/><stop offset="1" stop-color="#bfe6f5" stop-opacity=".18"/></linearGradient>
+            <linearGradient id="woodHolder" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a6039"/><stop offset="1" stop-color="#4c3119"/></linearGradient>
+            <linearGradient id="metalBody" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4d5052"/><stop offset=".6" stop-color="#383b3d"/><stop offset="1" stop-color="#27292b"/></linearGradient>
+            <linearGradient id="lcdGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9d4ad"/><stop offset="1" stop-color="#dcebd2"/></linearGradient>
+            <linearGradient id="mercuryGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff8d70"/><stop offset=".5" stop-color="#e94f33"/><stop offset="1" stop-color="#a92a17"/></linearGradient>
+            <radialGradient id="heatGlow"><stop offset="0" stop-color="#ff8a3c" stop-opacity=".85"/><stop offset="1" stop-color="#ff8a3c" stop-opacity="0"/></radialGradient>
+            <filter id="softBlur" x="-70%" y="-70%" width="240%" height="240%"><feGaussianBlur stdDeviation="3"/></filter>
+            <clipPath id="beakerClip"><path d="M136 218 L140 428 Q140 438 150 438 L290 438 Q300 438 300 428 L304 218 Z"/></clipPath>
+          </defs>
+
+          <rect width="820" height="580" fill="#071219"/>
+          <ellipse cx="410" cy="310" rx="360" ry="230" fill="#0d2833" opacity=".5"/>
+          <g opacity=".11" stroke="#8fdcf1" stroke-width=".7"><path d="M40 150 H180"/><path d="M40 178 H140"/><path d="M660 130 H790"/><path d="M690 158 H790"/></g>
+
+          <!-- стіл -->
+          <rect x="16" y="470" width="788" height="16" rx="8" fill="url(#benchTop)"/>
+          <rect x="16" y="484" width="788" height="12" rx="6" fill="#0a151c"/>
+          <path d="M28 474 H792" stroke="#bfe2ef" opacity=".16"/>
+
+          <!-- пара над водою -->
+          <g id="waterSteam" opacity="0" pointer-events="none">
+            <path d="M186 212 q -8 -12 1 -22 q 9 -10 1 -19" fill="none" stroke="#ffd9c2" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M222 208 q -8 -13 1 -23 q 9 -11 1 -21" fill="none" stroke="#ffe6d6" stroke-width="1.8" stroke-linecap="round"/>
+            <path d="M254 213 q -7 -11 1 -19 q 8 -9 1 -17" fill="none" stroke="#ffd9c2" stroke-width="1.6" stroke-linecap="round"/>
+          </g>
+
+          <!-- електроплитка під посудиною з водою -->
+          <g id="heaterG" class="act" tabindex="0" role="button" aria-label="Електроплитка">
+            <rect x="100" y="424" width="240" height="72" fill="transparent" pointer-events="all"/>
+            <g class="glowable">
+              <ellipse id="coilGlow" cx="220" cy="446" rx="116" ry="20" fill="url(#heatGlow)"/>
+              <rect x="120" y="452" width="200" height="22" rx="7" fill="#263740" stroke="#0d1b22" stroke-width="1.4"/>
+              <rect x="112" y="436" width="216" height="18" rx="6" fill="#465964" stroke="#15242c" stroke-width="1.2"/>
+              <path id="coilLine" d="M136 445 H304" stroke="#ff7a3d" stroke-width="4" stroke-linecap="round" opacity=".45"/>
+              <circle cx="300" cy="466" r="5" fill="#d9a05b" stroke="#6b4e2e" stroke-width="1"/>
+              <circle id="heaterLamp" cx="126" cy="463" r="5" fill="#5a6a72" stroke="#20303a" stroke-width="1"/>
+            </g>
+            <text x="220" y="506" text-anchor="middle" fill="#9fc0ce" font-family="Inter,sans-serif" font-size="11">електроплитка</text>
+          </g>
+
+          <!-- посудина з водою -->
+          <g id="beakerG" pointer-events="none">
+            <g clip-path="url(#beakerClip)">
+              <rect id="waterRect" x="130" y="256" width="181" height="190" fill="url(#waterGrad)"/>
+              <ellipse id="waterSurface" cx="220" cy="256" rx="82" ry="5" fill="#bfeaf7" opacity=".55"/>
+              <g id="bubbles" fill="#d9f5ff" opacity=".8">
+                <circle cx="170" cy="416" r="4"/><circle cx="208" cy="424" r="3"/><circle cx="252" cy="413" r="5"/><circle cx="278" cy="426" r="3"/>
+              </g>
+            </g>
+            <path d="M136 218 L140 428 Q140 438 150 438 L290 438 Q300 438 300 428 L304 218" fill="url(#glassFill)" stroke="#bfe6f5" stroke-width="2" opacity=".8"/>
+            <ellipse cx="220" cy="218" rx="84" ry="8" fill="none" stroke="#d6f0fa" stroke-width="2" opacity=".8"/>
+            <path d="M150 236 V418" stroke="#ffffff" stroke-width="3" opacity=".18" stroke-linecap="round"/>
+            <g stroke="#8fdcf1" stroke-width="1" opacity=".35">
+              <path d="M139 286 H152"/><path d="M139 336 H152"/><path d="M139 386 H152"/>
+            </g>
+          </g>
+
+          <!-- штатив із лапкою -->
+          <g pointer-events="none">
+            <rect x="340" y="466" width="48" height="10" rx="4" fill="url(#woodHolder)" stroke="#2c1c0d" stroke-width="1"/>
+            <rect x="360" y="150" width="8" height="320" rx="3" fill="#6d7c85" stroke="#22333d" stroke-width="1"/>
+            <rect x="238" y="200" width="126" height="8" rx="4" fill="#74858e" stroke="#22333d" stroke-width="1"/>
+            <rect x="228" y="190" width="14" height="28" rx="5" fill="url(#woodHolder)" stroke="#2c1c0d" stroke-width="1"/>
+          </g>
+
+          <!-- термометр (за пробіркою з обмоткою) -->
+          <g id="thermoG" class="act" tabindex="0" role="button" aria-label="Термометр" transform="translate(0 -34)">
+            <rect x="198" y="88" width="46" height="310" fill="transparent" pointer-events="all"/>
+            <g class="glowable">
+              <rect x="212.5" y="92" width="15" height="300" rx="7.5" fill="url(#glassFill)" stroke="#cfeaf5" stroke-width="1.3"/>
+              <rect x="215" y="112" width="10" height="228" fill="#f3f5f0" opacity=".95"/>
+              <g id="thermoTicks" stroke="#34505b" stroke-width=".8"></g>
+              <g id="thermoLabels" fill="#31505c" font-family="Inter,sans-serif" font-size="7.5" text-anchor="end"></g>
+              <rect id="mercury" x="217.5" y="300" width="5" height="40" fill="url(#mercuryGrad)"/>
+              <ellipse cx="220" cy="384" rx="8" ry="12" fill="url(#mercuryGrad)"/>
+              <path d="M215 100 V136" stroke="#ffffff" stroke-width="1.5" opacity=".4" stroke-linecap="round"/>
+            </g>
+            <text x="220" y="84" text-anchor="middle" fill="#9fc0ce" font-family="Inter,sans-serif" font-size="11">термометр</text>
+          </g>
+
+          <!-- пристрій: пробірка з мідною обмоткою -->
+          <g id="deviceG" pointer-events="none">
+            <path d="M190 166 V382 Q190 400 208 400 H232 Q250 400 250 382 V166" fill="url(#glassFill)" stroke="#cdebf6" stroke-width="1.6" opacity=".9"/>
+            <rect x="199" y="190" width="42" height="200" rx="6" fill="#b08d5f" opacity=".55"/>
+            <g id="coilG" fill="none" stroke-linecap="round"></g>
+            <rect x="176" y="148" width="88" height="20" rx="5" fill="url(#woodHolder)" stroke="#2c1c0d" stroke-width="1.2"/>
+            <circle cx="196" cy="148" r="6.5" fill="#d9a05b" stroke="#6b4e2e" stroke-width="1.2"/>
+            <circle cx="244" cy="148" r="6.5" fill="#d9a05b" stroke="#6b4e2e" stroke-width="1.2"/>
+          </g>
+
+          <!-- цифровий мультиметр -->
+          <g id="meterG" class="act" tabindex="0" role="button" aria-label="Цифровий мультиметр" transform="translate(430 300)">
+            <rect x="0" y="0" width="220" height="240" fill="transparent" pointer-events="all"/>
+            <g class="glowable">
+              <rect x="1" y="1" width="218" height="238" rx="18" fill="url(#metalBody)" stroke="#1b1d1e" stroke-width="2"/>
+              <rect class="lcd-bg" x="16" y="16" width="188" height="78" rx="6" fill="url(#lcdGrad)" stroke="#2a3031" stroke-width="2"/>
+              <text id="lcdValue" class="digits" x="90" y="76" text-anchor="middle" font-size="36" fill="#17343b">0,0000</text>
+              <text x="196" y="76" text-anchor="end" font-family="Inter,sans-serif" font-size="12" font-weight="700" fill="#31505c">Ом</text>
+              <text x="24" y="116" font-family="Inter,sans-serif" font-size="11" fill="#c7d4da">Опір R</text>
+              <text x="196" y="116" text-anchor="end" font-family="Inter,sans-serif" font-size="11" fill="#c7d4da">Ω · 10³ Ом</text>
+              <circle cx="110" cy="172" r="31" fill="#222527" stroke="#777b7d" stroke-width="2"/>
+              <circle cx="110" cy="172" r="23" fill="#34383a" stroke="#17191a" stroke-width="1.5"/>
+              <path d="M110 172 L110 144" stroke="#e2e8ea" stroke-width="4" stroke-linecap="round"/>
+              <g font-family="Inter,sans-serif" font-size="8" fill="#9fa9ae" text-anchor="middle">
+                <text x="110" y="138">Ω</text><text x="72" y="176">V</text><text x="150" y="176">A</text><text x="110" y="210">OFF</text>
+              </g>
+              <circle cx="48" cy="222" r="9" fill="#c23b2e" stroke="#571510" stroke-width="1.5"/>
+              <circle cx="45" cy="219" r="2.4" fill="#ffffff" opacity=".4"/>
+              <circle cx="172" cy="222" r="9" fill="#23262a" stroke="#0b0d0f" stroke-width="1.5"/>
+              <circle cx="169" cy="219" r="2.4" fill="#ffffff" opacity=".35"/>
+              <text x="48" y="226" text-anchor="middle" font-family="Inter,sans-serif" font-size="8" fill="#d9a05b">+</text>
+              <text x="172" y="226" text-anchor="middle" font-family="Inter,sans-serif" font-size="8" fill="#9fc0ce">−</text>
+            </g>
+          </g>
+
+          <!-- кабелі мультиметра: від круглих клем відповідного кольору — безпосередньо до клем приладу -->
+          <g id="probesG" pointer-events="none">
+            <path id="probeA" d="" fill="none" stroke="#a93226" stroke-width="4.6" stroke-linecap="round"/>
+            <path id="probeAhl" d="" fill="none" stroke="#ffffff" stroke-width="1.3" stroke-linecap="round" opacity=".28" transform="translate(-1.3 -1.3)"/>
+            <path id="probeB" d="" fill="none" stroke="#23262a" stroke-width="4.6" stroke-linecap="round"/>
+            <path id="probeBhl" d="" fill="none" stroke="#ffffff" stroke-width="1.3" stroke-linecap="round" opacity=".22" transform="translate(-1.3 -1.3)"/>
+            <circle id="tipA" cx="570" cy="506" r="3.4" fill="#d3dade" stroke="#7c8a90" stroke-width=".8"/>
+            <circle id="tipB" cx="730" cy="506" r="3.4" fill="#d3dade" stroke="#7c8a90" stroke-width=".8"/>
+          </g>
+
+          <!-- назви предметів -->
+          <g font-family="Inter,sans-serif" font-size="11" fill="#9fc0ce" text-anchor="middle" pointer-events="none">
+            <text x="220" y="418">водяна баня</text>
+            <text x="540" y="556">цифровий мультиметр</text>
+          </g>
+
+          <!-- збільшена шкала термометра -->
+          <g id="lensG" transform="translate(656 18)" style="display:none" pointer-events="none"></g>
+        </svg>
+      </div>
+      <div class="stage-foot"><span><b>Порада:</b> клацайте по підсвіченому елементу — термометру, електроплитці або мультиметру.</span></div>
+    </section>
+
+    <aside class="panel">
+      <section class="card pad">
+        <div class="card-head"><h2>Хід роботи</h2><span class="precision">Експ. робота №3</span></div>
+        <ol class="steps" id="steps">
+          <li data-step="1" class="active"><span class="n">1</span><div><b>Початкові вимірювання</b><span class="s">Зніміть початкову температуру t₀ та опір R дроту за цієї температури.</span></div></li>
+          <li data-step="2"><span class="n">2</span><div><b>Нагрівання</b><span class="s">Нагрівайте воду й вимірюйте опір через кожні 10 °С від 30 до 90 °С.</span></div></li>
+          <li data-step="3"><span class="n">3</span><div><b>Графік R(t)</b><span class="s">Побудуйте графік і продовжте його до осі ординат, щоб знайти R₀.</span></div></li>
+          <li data-step="4"><span class="n">4</span><div><b>Коефіцієнт α</b><span class="s">Обчисліть α = (R₂ − R₁) / [R₁(t₂ − t₁)] за своїми вимірюваннями.</span></div></li>
+          <li data-step="5"><span class="n">5</span><div><b>Висновок</b><span class="s">Лінійність R(t), значення α та причина похибки.</span></div></li>
+        </ol>
+      </section>
+
+      <section class="card pad wide-card">
+        <div class="card-head"><h2>Вимірювання</h2><span class="precision" id="stepTag">крок 1 з 5</span></div>
+        <label class="task-label" id="taskLabel">Початкова температура t₀</label>
+        <div class="answer-row">
+          <div class="answer-box locked" id="mainBox">
+            <input id="mainInput" type="text" inputmode="decimal" autocomplete="off" placeholder="—" disabled>
+            <span class="unit" id="mainUnit">°С</span>
+          </div>
+          <button class="btn" id="mainBtn" type="button" disabled>ОК</button>
+        </div>
+        <p class="task-hint" id="taskHint">Клацніть по термометру.</p>
+        <div class="feedback" id="feedback" aria-live="polite">Збільшена шкала термометра — праворуч угорі. Зніміть початкову температуру t₀ і введіть її.</div>
+      </section>
+
+      <section class="card pad wide-card">
+        <div class="card-head"><h2>Керування електроплиткою</h2><span class="precision">крок +10 °С</span></div>
+        <button class="btn wide" id="heaterBtn" type="button" disabled>Увімкнути електроплитку</button>
+        <p class="task-hint">Після початкового виміру плитка вмикається автоматично. Далі вона сама вимикається через кожні +10 °С — температуру після цього можна міряти спокійно, а для наступного кроку клацніть по підсвіченій плитці на схемі.</p>
+      </section>
+
+      <section class="card pad wide-card">
+        <div class="card-head"><h2>Результати вимірювань</h2><span class="precision">R в омах</span></div>
+        <table class="tbl">
+          <tr><th>t, °С</th><th>t₀</th><th>30</th><th>40</th><th>50</th><th>60</th><th>70</th><th>80</th><th>90</th></tr>
+          <tr><td>R, Ом</td><td id="cellRi" class="na">—</td><td id="cellR30" class="na">—</td><td id="cellR40" class="na">—</td><td id="cellR50" class="na">—</td><td id="cellR60" class="na">—</td><td id="cellR70" class="na">—</td><td id="cellR80" class="na">—</td><td id="cellR90" class="na">—</td></tr>
+        </table>
+        <p class="task-hint">Початкова температура: <b id="t0Cell">—</b> °С. Опір за 0 °С з графіка: <b id="r0Cell">—</b> Ом.</p>
+      </section>
+
+      <section class="card pad wide-card graph-card" id="graphCard">
+        <div class="card-head"><h2>Графік R(t)</h2><span class="precision">експериментальні точки</span></div>
+        <svg id="graph" viewBox="0 0 340 200" style="display:block;width:100%;height:auto;font-family:Inter,sans-serif" role="img" aria-label="Графік залежності опору від температури"><g id="plotG"></g></svg>
+        <p class="task-hint">Після вимірювань через точки проведено пряму; її перетин із віссю R дає R₀.</p>
+      </section>
+
+      <section class="card pad wide-card result hidden" id="resultCard">
+        <h3>Висновок</h3>
+        <p id="resultText"></p>
+        <button class="btn primary wide" id="newRunBtn" type="button">Новий дослід</button>
+      </section>
+      <p class="footer-note">Залежність опору металу від температури: R = R₀(1 + αt). Температурний коефіцієнт опору міді визначають за зміною опору: α = (R₂ − R₁) / [R₁(t₂ − t₁)]. Похибка зумовлена ціною поділки приладів і нерівномірністю нагрівання води.</p>
+    </aside>
+  </main>
+</div>
+<script>
+(() => {
+  "use strict";
+
+  const $ = id => document.getElementById(id);
+  const clamp = (v,a,b) => Math.max(a,Math.min(b,v));
+  const lerp = (a,b,t) => a + (b-a)*t;
+  const easeIO = t => t < .5 ? 2*t*t : 1 - Math.pow(-2*t+2,2)/2;
+  const fmtComma = (n,d=2) => Number(n).toFixed(d).replace(".",",");
+  const fmtTrim = (n,d=2) => {
+    let s = Number(n).toFixed(d);
+    if (s.includes(".")) s = s.replace(/0+$/,"").replace(/\.$/,"");
+    return s.replace(".",",");
+  };
+  const round4 = x => Math.round(x*10000)/10000;
+
+  function parseNum(raw){
+    const s = String(raw).trim().replace(/\s+/g,"").replace(/,/g,"."); /* кома або крапка — байдуже */
+    if (!s) return NaN;
+    const v = Number(s);
+    return Number.isFinite(v) && v >= 0 ? v : NaN;
+  }
+  function cleanInput(raw){
+    const c = String(raw).replace(/[^\d.,]/g,"");
+    const i = c.search(/[.,]/);
+    if (i < 0) return c;
+    return c.slice(0,i+1) + c.slice(i+1).replace(/[.,]/g,"");
+  }
+
+  /* ---------- випадкові дані досліду ---------- */
+  const R0_TRUE = round4(73.5 + Math.floor(Math.random()*6)*0.5); /* Ом за 0 °С */
+  const ALPHA20 = [0.0038,0.0039,0.0040,0.0041,0.0042][Math.floor(Math.random()*5)];
+  const ALPHA0 = ALPHA20/(1-20*ALPHA20);
+  const T0 = 20; /* початкова температура; далі нагрів кроками по 10 °С */
+  const TARGETS = [30,40,50,60,70,80,90];
+  const R_TRUE = t => Math.round(R0_TRUE*(1+ALPHA0*t)*10)/10; /* Ом, табло показує один знак після коми */
+  const ALPHA_TRUE = (R_TRUE(90)-R_TRUE(T0))/(R_TRUE(T0)*(90-T0));
+  const M_TO_Y = t => 340 - clamp(t,0,100)*2.1;
+
+  const S = {
+    phase:"readT0", busy:false, temp:T0, target:30, idx:0,
+    lens:null, probes:0, heaterOn:false, fitShown:false,
+    vals:{ t0:null, Ri:null, R:{}, R0:null, alpha:null },
+    lastKey:""
+  };
+
+  function tween(dur, fn){
+    return new Promise(resolve => {
+      const start = performance.now();
+      const timer = setInterval(() => {
+        const p = clamp((performance.now()-start)/dur,0,1);
+        fn(easeIO(p),p);
+        if (p >= 1) { clearInterval(timer); resolve(true); }
+      },16);
+    });
+  }
+
+  /* ---------- шкала термометра ---------- */
+  let tickMarkup = "", labelMarkup = "";
+  for (let t=0; t<=100; t+=2){
+    const y = M_TO_Y(t);
+    const major = t % 10 === 0;
+    tickMarkup += `<line x1="215" y1="${y.toFixed(1)}" x2="${major?224:220}" y2="${y.toFixed(1)}" stroke-width="${major?1:.7}"/>`;
+    if (major) labelMarkup += `<text x="213" y="${(y+2.5).toFixed(1)}">${t}</text>`;
+  }
+  $("thermoTicks").innerHTML = tickMarkup;
+  $("thermoLabels").innerHTML = labelMarkup;
+
+  /* щільна обмотка мідного дроту на картонному каркасі */
+  (function buildCoil(){
+    const g = $("coilG");
+    if (!g) return;
+    let shadow = "", main = "";
+    for (let y=198; y<=386; y+=6){
+      shadow += `<path d="M198 ${(y+1.8).toFixed(1)} Q220 ${(y+5.8).toFixed(1)} 242 ${(y+1.8).toFixed(1)}"/>`;
+      main += `<path d="M198 ${y} Q220 ${(y+4).toFixed(1)} 242 ${y}"/>`;
+    }
+    g.innerHTML =
+      `<g stroke="#7c471f" stroke-width="3.4" opacity=".5">${shadow}</g>`
+      + `<g stroke="#c47a38" stroke-width="3">${main}</g>`
+      + `<path d="M202 198 C199 180 198 168 196.5 156" stroke="#b96f34" stroke-width="2.2"/>`
+      + `<path d="M238 386 C244 340 245 260 243.5 200 C243 180 243.5 166 244 156" stroke="#b96f34" stroke-width="2.2"/>`
+      + `<path d="M201 202 V382" stroke="#e8a65e" stroke-width="1.1" opacity=".45"/>`;
+  })();
+
+  function setThermo(t){
+    const y = M_TO_Y(t);
+    $("mercury").setAttribute("y", y.toFixed(1));
+    $("mercury").setAttribute("height", (380-y).toFixed(1));
+    const steam = t > 45 ? clamp((t-45)/45*.72,0,.72) : 0;
+    $("waterSteam").setAttribute("opacity", steam.toFixed(2));
+    /* вода візуально теплішає: від синюватої до помаранчевої */
+    const warmth = clamp((t-20)/70,0,1);
+    const mix = (c1,c2) => `rgb(${c1.map((v,i) => Math.round(lerp(v,c2[i],warmth))).join(",")})`;
+    $("waterRect").setAttribute("fill", mix([38,110,155],[198,92,58]));
+    $("waterSurface").setAttribute("fill", mix([191,234,247],[255,203,160]));
+    $("beakerG").classList.toggle("bubbling", t > 55 || S.heaterOn);
+    $("heaterG").classList.toggle("hot", S.heaterOn || t > 80);
+    $("coilLine").setAttribute("opacity", S.heaterOn ? "1" : ".45");
+    $("heaterLamp").setAttribute("fill", S.heaterOn ? "#ff7043" : "#5a6a72");
+  }
+
+  function setProbes(){
+    /* мультиметр приєднано до приладу від самого початку: кінці кабелів постійно на клемах */
+    const tipA = { x: 196, y: 148 };
+    const tipB = { x: 244, y: 148 };
+    const wire = (sx, e) => {
+      const sy = 530; /* нижній край круглих клем мультиметра */
+      const sagY = Math.max(sy, e.y) + 24;
+      const c1x = lerp(sx, e.x, .28), c2x = lerp(sx, e.x, .72);
+      return `M ${sx} ${sy} C ${c1x.toFixed(1)} ${sagY.toFixed(1)} ${c2x.toFixed(1)} ${(sagY+6).toFixed(1)} ${e.x.toFixed(1)} ${e.y.toFixed(1)}`;
+    };
+    const dA = wire(478, tipA), dB = wire(602, tipB);
+    ["probeA","probeAhl"].forEach(id => $(id).setAttribute("d", dA));
+    ["probeB","probeBhl"].forEach(id => $(id).setAttribute("d", dB));
+    $("tipA").setAttribute("cx", tipA.x.toFixed(1)); $("tipA").setAttribute("cy", tipA.y.toFixed(1));
+    $("tipB").setAttribute("cx", tipB.x.toFixed(1)); $("tipB").setAttribute("cy", tipB.y.toFixed(1));
+  }
+
+  function measuringNow(){
+    return S.lens === "meter" && (S.phase === "readR0" || S.phase === "readR");
+  }
+  function setMeterDisplay(){
+    /* прилад підключено постійно — табло завжди показує поточний опір в омах */
+    $("lcdValue").textContent = fmtComma(R_TRUE(S.temp),1);
+    $("meterG").classList.toggle("measuring", measuringNow());
+  }
+
+  function renderLens(){
+    const el = $("lensG");
+    const showThermo = true; /* лупа термометра не вимикається протягом усього досліду */
+    el.style.display = showThermo ? "" : "none";
+    if (showThermo){
+      /* лупа термометра — як у «Тепловому балансі»: вікно шкали навколо температури, поділка 1 °С */
+      const val = clamp(S.temp,0,100);
+      /* вікно плавно «пливе» за температурою: стовпчик росте поступово, без стрибків на межах десятків */
+      const off = clamp(18 + 0.15*(val-20), 18, 28.5); /* val−lo повільно зростає — верх стовпчика підіймається на ~11 px за крок 10 °С */
+      const lo = clamp(val - off, 0, 70), hi = lo + 30;
+      const base = 262;
+      const y = v => base - (v - lo)*7.4;
+      let out = `<rect width="148" height="292" rx="14" fill="#eef8fc" stroke="#5fd7f5" stroke-width="2"/>`
+        + `<text x="74" y="19" text-anchor="middle" font-size="11" font-weight="700" fill="#2b5060" font-family="Inter,sans-serif">°C</text>`;
+      out += `<rect x="38" y="${y(val).toFixed(1)}" width="12" height="${(280 - y(val)).toFixed(1)}" fill="#e94f33"/>`
+        + `<rect x="36" y="30" width="16" height="250" rx="6" fill="none" stroke="#7f9fac"/>`;
+      for (let v = Math.ceil(lo); v <= Math.floor(hi); v++){
+        const major = v % 10 === 0, mid = v % 5 === 0;
+        out += `<line x1="58" x2="${58 + (major ? 32 : mid ? 24 : 16)}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" stroke="#16303d" stroke-width="${major ? 1.8 : 1}"/>`;
+        if (mid) out += `<text x="96" y="${(y(v)+4).toFixed(1)}" font-size="12" font-weight="700" fill="#16303d" font-family="Inter,sans-serif">${v}</text>`;
+      }
+      el.innerHTML = out;
+      return;
+    }
+    el.innerHTML = "";
+  }
+
+  function taskInfo(){
+    switch (S.phase){
+      case "readT0":
+        return { label:"Початкова температура t₀", unit:"°С", status:["ready","Зніміть t₀"],
+          hint:"Збільшена шкала термометра вже праворуч угорі. Відлік знімайте за верхнім краєм ртутного стовпчика й одразу вводьте його." };
+      case "readR0":
+        return { label:"Початковий опір R", unit:"Ом", status:["measure","Виміряйте R"],
+          hint:"Мультиметр уже приєднано до клем приладу, перемикач — на Ω. Клацніть по ньому й зніміть відлік із табла в омах — один знак після коми." };
+      case "heat":
+        return { label:`Нагрійте воду до ${S.target} °С`, unit:"—", status:["ready",`Нагрівання до ${S.target} °С`],
+          hint: S.idx === 0
+            ? "Електроплитка ввімкнулася автоматично. Вона вимкнеться, щойно температура підніметься на 10 °С, і далі триматиметься сталою."
+            : "Клацніть по підсвіченій електроплитці (або кнопці нижче) — температура підніметься ще на 10 °С і зупиниться." };
+      case "readR":
+        return { label:`Опір за t = ${S.target} °С`, unit:"Ом", status:["measure","Виміряйте R"],
+          hint:"Температура стала — нагрів зупинено. Клацніть по мультиметру й запишіть відлік із табла в омах у таблицю." };
+      case "graph":
+        return { label:"Опір R₀ за 0 °С", unit:"Ом", status:["measure","Знайдіть R₀"],
+          hint:"Продовжте пряму через експериментальні точки до перетину з віссю ординат (t = 0 °С) і зчитайте значення R₀." };
+      case "alpha":
+        return { label:"Температурний коефіцієнт α", unit:"1/°С", status:["measure","Обчисліть α"],
+          hint:"Використайте α = (R₂ − R₁) / [R₁(t₂ − t₁)], де R₁ — початковий опір за t₀, а R₂ — опір за 90 °С. Введіть десятковий дріб." };
+      default:
+        return { label:"Готово", unit:"—", status:["correct","Готово"], hint:"Дослід завершено." };
+    }
+  }
+  function activeStep(){
+    if (S.phase === "done") return 5;
+    if (S.phase === "graph") return 3;
+    if (S.phase === "alpha") return 4;
+    if (S.phase === "readT0" || S.phase === "readR0") return 1;
+    return 2;
+  }
+
+  function setCell(id, txt, na){
+    const el = $(id);
+    if (!el) return;
+    el.textContent = txt;
+    el.classList.toggle("na", !!na);
+  }
+  function renderTable(){
+    const v = S.vals;
+    setCell("cellRi", v.Ri != null ? fmtTrim(v.Ri,1) : "—", v.Ri == null);
+    TARGETS.forEach(t => setCell("cellR"+t, v.R[t] != null ? fmtTrim(v.R[t],1) : "—", v.R[t] == null));
+    $("t0Cell").textContent = v.t0 != null ? fmtComma(v.t0,0) : "—";
+    $("r0Cell").textContent = v.R0 != null ? fmtComma(v.R0,1) : "—";
+  }
+
+  function renderGraph(){
+    const g = $("plotG");
+    const X = t => 46 + t*2.74;
+    const Y = r => 164 - (r-70)/45*148;
+    let out = "";
+    for (let t=0;t<=100;t+=10){
+      out += `<line x1="${X(t).toFixed(1)}" y1="16" x2="${X(t).toFixed(1)}" y2="164" stroke="#ffffff" stroke-opacity=".07"/>`;
+      out += `<text x="${X(t).toFixed(1)}" y="180" text-anchor="middle" font-size="8.5" fill="#718895">${t}</text>`;
+    }
+    for (let r=70;r<=115.1;r+=5){
+      out += `<line x1="46" y1="${Y(r).toFixed(1)}" x2="320" y2="${Y(r).toFixed(1)}" stroke="#ffffff" stroke-opacity=".07"/>`;
+      out += `<text x="40" y="${(Y(r)+3).toFixed(1)}" text-anchor="end" font-size="8.5" fill="#718895">${Math.round(r)}</text>`;
+    }
+    out += `<path d="M46 16 V164 H320" fill="none" stroke="#8aa9b7" stroke-width="1.2"/>`
+      + `<text x="183" y="196" text-anchor="middle" font-size="9.5" fill="#a9bec9">t, °С</text>`
+      + `<text x="12" y="14" font-size="9.5" fill="#a9bec9">R, Ом</text>`;
+    const v = S.vals;
+    const all = TARGETS.every(t => v.R[t] != null);
+    if (all && !S.fitShown){
+      const slope = (v.R[90]-v.R[30])/60;
+      const intercept = v.R[30]-30*slope;
+      out += `<line x1="${X(0).toFixed(1)}" y1="${Y(intercept).toFixed(1)}" x2="${X(90).toFixed(1)}" y2="${Y(v.R[90]).toFixed(1)}" stroke="#5fd7f5" stroke-width="1.7" stroke-dasharray="6 5" opacity=".8"/>`;
+    }
+    if (v.R0 != null){
+      const slope = all ? (v.R[90]-v.R[30])/60 : 0;
+      const intercept = all ? v.R[30]-30*slope : v.R0;
+      out += `<circle cx="${X(0).toFixed(1)}" cy="${Y(intercept).toFixed(1)}" r="4" fill="#7fe3b0" stroke="#0a1b24" stroke-width="1.2"/>`;
+      out += `<text x="${(X(0)+8).toFixed(1)}" y="${(Y(intercept)-8).toFixed(1)}" font-size="10" fill="#9ff0c8" font-weight="700">R₀ ≈ ${fmtTrim(v.R0,1)}</text>`;
+    }
+    if (v.Ri != null){
+      out += `<circle cx="${X(v.t0).toFixed(1)}" cy="${Y(v.Ri).toFixed(1)}" r="3.6" fill="#ffc776" stroke="#0a1b24" stroke-width="1"/>`;
+    }
+    TARGETS.forEach(t => {
+      if (v.R[t] == null) return;
+      out += `<circle cx="${X(t).toFixed(1)}" cy="${Y(v.R[t]).toFixed(1)}" r="3.8" fill="#a9edff" stroke="#0a1b24" stroke-width="1"/>`;
+    });
+    g.innerHTML = out;
+  }
+
+  function updateUI(){
+    const t = taskInfo();
+    const step = activeStep();
+    document.querySelectorAll(".steps li").forEach(li => {
+      const n = Number(li.dataset.step);
+      li.classList.toggle("active", S.phase !== "done" && n === step);
+      li.classList.toggle("done", n < step || S.phase === "done");
+    });
+    $("stepTag").textContent = `крок ${step} з 5`;
+    $("taskLabel").textContent = t.label;
+    $("taskHint").textContent = t.hint;
+    $("mainUnit").textContent = t.unit;
+    $("statusChip").className = "status " + (S.busy ? "busy" : t.status[0]);
+    $("statusText").textContent = S.busy ? "Зачекайте…" : t.status[1];
+
+    let canInput = false;
+    if (S.phase === "readT0") canInput = !S.busy;
+    if (S.phase === "readR0" || S.phase === "readR") canInput = measuringNow() && !S.busy;
+    if (S.phase === "graph" || S.phase === "alpha") canInput = !S.busy;
+
+    const key = S.phase + "|" + S.idx;
+    if (key !== S.lastKey){
+      $("mainInput").value = "";
+      if (S.phase === "readT0") S.lens = null;
+      if (S.phase === "readR0" || S.phase === "readR"){ S.lens = null; retractProbes(); }
+      S.lastKey = key;
+    }
+    const inp = $("mainInput");
+    inp.disabled = !canInput;
+    $("mainBtn").disabled = !canInput;
+    inp.placeholder = canInput ? "—" : "·";
+    $("mainBox").classList.toggle("locked", !canInput);
+    $("mainBox").classList.toggle("awaiting", canInput);
+
+    const hb = $("heaterBtn");
+    hb.disabled = S.busy || S.phase !== "heat";
+    hb.textContent = `Увімкнути електроплитку до ${S.target} °С`;
+    $("thermoG").classList.toggle("live", !S.busy && S.phase === "readT0");
+    $("meterG").classList.toggle("live", !S.busy && (S.phase === "readR0" || S.phase === "readR"));
+    $("heaterG").classList.toggle("live", !S.busy && S.phase === "heat");
+    $("graphCard").classList.toggle("awaiting", S.phase === "graph" && !S.busy);
+
+    setThermo(S.temp);
+    setMeterDisplay();
+    renderLens();
+    renderTable();
+    renderGraph();
+  }
+
+  function busyOn(text){ S.busy = true; updateUI(); setFeedback("",text); }
+  function busyOff(){ S.busy = false; updateUI(); }
+  function setFeedback(kind,text){
+    const el = $("feedback");
+    el.className = "feedback" + (kind ? " "+kind : "");
+    el.textContent = text;
+  }
+  function focusInput(){
+    const inp = $("mainInput");
+    if (!inp || inp.disabled) return;
+    try { inp.focus({preventScroll:false}); if (inp.select) inp.select(); }
+    catch(e){ try{ inp.focus(); }catch(_){} }
+  }
+  function wrong(text){ setFeedback("error",text); }
+
+  function retractProbes(){
+    /* кабелі не від’єднуються: мультиметр підключено протягом усього досліду */
+  }
+
+  /* ---------- дії ---------- */
+  async function thermoClick(){
+    if (S.busy || S.phase !== "readT0") return;
+    if (S.lens === "thermo"){ setFeedback("", "Шкала вже збільшена. Зніміть відлік і введіть його."); return; }
+    S.lens = "thermo";
+    updateUI();
+    setFeedback("", "Збільшена шкала термометра — праворуч угорі. Введіть початкову температуру.");
+    focusInput();
+  }
+
+  async function meterClick(){
+    if (S.busy || !(S.phase === "readR0" || S.phase === "readR")) return;
+    if (measuringNow()){ setFeedback("", "Табло вже показує опір. Зніміть відлік і введіть його."); return; }
+    S.lens = "meter";
+    updateUI();
+    setFeedback("", "Мультиметр постійно підключено до приладу, перемикач — на Ω. Зніміть відлік із табла в омах.");
+    focusInput();
+  }
+
+  async function heaterClick(){
+    if (S.busy || S.phase !== "heat") return;
+    busyOn(`Нагріваємо воду до ${S.target} °С…`);
+    try {
+      S.heaterOn = true;
+      updateUI();
+      const from = S.temp;
+      await tween(1150, e => { S.temp = lerp(from,S.target,e); setThermo(S.temp); setMeterDisplay(); renderLens(); });
+      S.temp = S.target;
+      S.heaterOn = false;
+      setThermo(S.temp);
+      S.phase = "readR";
+    } finally { busyOff(); }
+    setFeedback("success", `Температура піднялася на 10 °С і тримається сталою: ${S.target} °С, електроплитка вимкнена. Клацніть по мультиметру, щоб виміряти опір.`);
+  }
+
+  function finishAll(){
+    S.phase = "done";
+    const v = S.vals;
+    $("resultText").innerHTML =
+      `<b>Виміряно:</b> t₀ = ${fmtComma(v.t0,0)} °С, R(t₀) = ${fmtComma(v.Ri,1)} Ом, R(90 °С) = ${fmtComma(v.R[90],1)} Ом.<br>`
+      + `<b>З графіка:</b> R₀ = ${fmtComma(v.R0,1)} Ом (точне значення для цього зразка ${fmtComma(R0_TRUE,1)} Ом).<br>`
+      + `<b>Температурний коефіцієнт:</b> α = ${fmtComma(v.alpha,4)} 1/°С (точне значення ${fmtComma(ALPHA_TRUE,4)} 1/°С) — близько до табличного для міді ≈ 0,0039 1/°С.<br>`
+      + `<span style="opacity:.85">Отже, опір мідного дроту лінійно зростає з температурою: R = R₀(1 + αt). На результат впливають ціна поділки термометра й мультиметра, а також нерівномірність нагрівання води під час вимірювань.</span>`;
+    $("resultCard").classList.remove("hidden");
+    $("doneCount").textContent = String(Number($("doneCount").textContent || "0") + 1);
+    updateUI();
+    setFeedback("success", "Дослід завершено. Порівняйте отримані значення з довідковими.");
+  }
+
+  function check(){
+    if (S.busy) return;
+    const v = parseNum($("mainInput").value);
+    if (!Number.isFinite(v)){ wrong("Введіть числове значення (можна з комою)."); return; }
+
+    if (S.phase === "readT0"){
+      if (Math.abs(v-T0) > 0.6) return wrong("Неправильно. Подивіться на збільшену шкалу: відлік беруть за верхнім краєм стовпчика, кожна мала поділка — 1 °С.");
+      S.vals.t0 = v;
+      S.phase = "readR0";
+      setFeedback("success", `t₀ = ${fmtComma(v,0)} °С — записано. Тепер клацніть по мультиметру.`);
+      updateUI(); focusInput(); return;
+    }
+
+    if (S.phase === "readR0" || S.phase === "readR"){
+      if (!measuringNow()) return wrong("Спочатку клацніть по мультиметру, щоб зняти відлік із табла.");
+      const exp = R_TRUE(S.temp);
+      if (Math.abs(v-exp) > 0.3) return wrong("Неправильно. Зніміть відлік саме з табла мультиметра в омах — один знак після коми.");
+      let autoHeat = false;
+      if (S.phase === "readR0"){
+        S.vals.Ri = v;
+        S.phase = "heat";
+        autoHeat = true; /* електроплитка вмикається сама одразу після початкового виміру */
+        setFeedback("success", `Початковий опір ${fmtComma(v,1)} Ом — записано. Електроплитка вмикається автоматично.`);
+      } else {
+        S.vals.R[S.target] = v;
+        if (S.idx < TARGETS.length-1){
+          S.idx++; S.target = TARGETS[S.idx]; S.phase = "heat";
+          setFeedback("success", `R(${fmtComma(S.target-10,0)} °С) = ${fmtComma(v,1)} Ом — записано. Нагрійте воду до ${S.target} °С.`);
+        } else {
+          S.phase = "graph";
+          setFeedback("success", "Усі вимірювання виконано, електроплитка вимкнена. Побудуйте графік і знайдіть R₀.");
+        }
+      }
+      retractProbes();
+      updateUI(); focusInput();
+      if (autoHeat) setTimeout(() => heaterClick(), 450);
+      return;
+    }
+
+    if (S.phase === "graph"){
+      const exp = R0_TRUE;
+      const tol = Math.max(2, exp*0.03);
+      if (Math.abs(v-exp) > tol) return wrong("Неправильно. Продовжте пряму R(t) до осі ординат і зчитайте опір за t = 0 °С в омах.");
+      S.vals.R0 = v;
+      S.phase = "alpha";
+      setFeedback("success", `R₀ = ${fmtComma(v,1)} Ом — записано. Обчисліть температурний коефіцієнт α.`);
+      updateUI(); focusInput(); return;
+    }
+
+    if (S.phase === "alpha"){
+      const ri = S.vals.Ri, r90 = S.vals.R[90], t0 = S.vals.t0;
+      const exp = (r90-ri)/(ri*(90-t0));
+      const alt = (r90-S.vals.R0)/(S.vals.R0*90);
+      const tol = Math.max(0.00012, Math.abs(exp)*0.05);
+      if (Math.abs(v-exp) > tol && Math.abs(v-alt) > tol)
+        return wrong("Неправильно. Підставте у формулу α = (R₂ − R₁) / [R₁(t₂ − t₁)] власні значення R за t₀ і за 90 °С.");
+      S.vals.alpha = v;
+      finishAll();
+      return;
+    }
+  }
+
+  function onActivate(el,fn){
+    if (!el) return;
+    el.addEventListener("click",fn);
+    el.addEventListener("keydown",e => {
+      if (e.key === "Enter" || e.key === " "){ e.preventDefault(); fn(); }
+    });
+  }
+
+  onActivate($("thermoG"), () => thermoClick());
+  onActivate($("meterG"), () => meterClick());
+  onActivate($("heaterG"), () => heaterClick());
+  $("heaterBtn").addEventListener("click", () => heaterClick());
+  $("mainBtn").addEventListener("click", check);
+  $("mainInput").addEventListener("input", e => { e.target.value = cleanInput(e.target.value); });
+  $("mainInput").addEventListener("keydown", e => { if (e.key === "Enter"){ e.preventDefault(); check(); } });
+  $("resetBtn").addEventListener("click", () => location.reload());
+  $("newRunBtn").addEventListener("click", () => location.reload());
+
+  setProbes(0);
+  setThermo(T0);
+  updateUI();
+  setFeedback("", "Збільшена шкала термометра — праворуч угорі. Зніміть початкову температуру t₀ і введіть її.");
+})();
+</script>
+</body>
+</html>
