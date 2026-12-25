@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Хвилі — інтерактивний навчальний застосунок з фізики: теорія механічних хвиль, хвильова машина, інтерференція, дифракція та задачі з перевіркою відповідей.">
+  <title>Хвилі — інтерактивний навчальний застосунок</title>
+  <link rel="icon" type="image/svg+xml" href="media/favicon.svg">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="control-tests.css">
+  <script defer src="media/mathjax/MathJax.js?config=local/waves"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Перейти до змісту</a>
+
+  <section class="splash" id="splash" aria-labelledby="splash-title">
+    <div class="splash-media" aria-hidden="true"></div>
+    <div class="splash-overlay" aria-hidden="true"></div>
+    <header class="splash-header">
+      <a class="brand brand-light" href="#splash" aria-label="Хвилі — на початок">
+        <span class="brand-mark" aria-hidden="true">≈</span>
+        <span>ХВИЛІ</span>
+      </a>
+      <span class="splash-edition">Інтерактивний курс · фізика</span>
+    </header>
+
+    <div class="splash-content">
+      <p class="eyebrow eyebrow-light">Навчання онлайн</p>
+      <h1 id="splash-title">ХВИЛІ</h1>
+      <p class="splash-subtitle">Механічні хвилі <span aria-hidden="true">·</span> Навчальний посібник</p>
+      <p class="splash-description">Від першого коливання до розв’язання задач.<br>Досліджуйте, як енергія рухає хвилю, а не речовину.</p>
+      <div class="splash-actions">
+        <button class="button button-primary button-large" type="button" data-open-page="theory">
+          Розпочати навчання <span aria-hidden="true">→</span>
+        </button>
+        <button class="button button-ghost button-large" type="button" data-open-page="problems" data-open-section="problemsSection">Перейти до задач</button>
+      </div>
+
+      <div class="splash-sections" aria-label="Розділи застосунку">
+        <button class="splash-section-card" type="button" data-open-page="theory">
+          <span class="card-number">01</span><span><strong>Вивчаємо хвилі</strong><small>Інтерактивна теорія</small></span>
+        </button>
+        <button class="splash-section-card" type="button" data-open-page="machine">
+          <span class="card-number">02</span><span><strong>Хвильові машини</strong><small>Експерименти</small></span>
+        </button>
+        <button class="splash-section-card" type="button" data-open-page="problems" data-open-section="testsSection">
+          <span class="card-number">03</span><span><strong>Підсумковий контроль</strong><small>Тести та задачі</small></span>
+        </button>
+      </div>
+    </div>
+    <div class="splash-footer">
+      <button type="button" class="scroll-cue" data-open-page="theory">Гортайте, щоб досліджувати <span aria-hidden="true">↓</span></button>
+    </div>
+  </section>
+
+  <div class="app-shell" id="app">
+    <header class="app-header">
+      <div class="header-inner">
+        <button class="brand brand-dark" type="button" data-open-page="theory" aria-label="Хвилі — до теорії">
+          <span class="brand-mark" aria-hidden="true">≈</span><span>ХВИЛІ</span>
+        </button>
+        <nav class="main-nav" aria-label="Основна навігація">
+          <button class="nav-link is-active" type="button" data-open-page="theory" data-page="theory"><span>Вивчаємо хвилі<small>Теорія</small></span></button>
+          <button class="nav-link" type="button" data-open-page="machine" data-page="machine"><span>Хвильова машина<small>Експеримент</small></span></button>
+          <button class="nav-link" type="button" data-open-page="interference" data-page="interference"><span>Інтерференція<small>Експеримент</small></span></button>
+          <button class="nav-link" type="button" data-open-page="diffraction" data-page="diffraction"><span>Дифракція<small>Експеримент</small></span></button>
+          <button class="nav-link" type="button" data-open-page="problems" data-page="problems" data-open-section="testsSection"><span>Підсумковий контроль<small>Тести й задачі</small></span></button>
+          <button class="nav-link" type="button" data-open-page="glossary" data-page="glossary"><span>Глосарій<small>Словник</small></span></button>
+          <button class="nav-link" type="button" data-open-page="formulas" data-page="formulas"><span>Довідник формул<small>Довідник</small></span></button>
+        </nav>
+        <button class="icon-button home-button" type="button" data-scroll-splash aria-label="Повернутися до заставки" title="На початок">⌂</button>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="page is-active" id="page-theory" data-page-section="theory" aria-labelledby="theory-title">
+        <div class="page-heading">
+          <div>
+            <h2 id="theory-title">Вивчаємо хвилі</h2>
+          </div>
+          <div class="course-progress" aria-label="Прогрес курсу">
+            <div class="progress-label"><span>Навчальний поступ</span><strong id="courseProgressText">1 / 62 теми</strong></div>
+            <div class="progress-track"><span id="courseProgressBar"></span></div>
+          </div>
+        </div>
+
+        <div class="course-layout">
+          <aside class="lesson-sidebar" aria-label="Теми курсу">
+            <p class="sidebar-label">Зміст курсу</p>
+            <div id="lessonNavigation" class="lesson-navigation-list"></div>
+            <button class="button button-secondary button-full sidebar-formula-link" type="button" data-open-page="glossary">Глосарій <span aria-hidden="true">→</span></button>
+          </aside>
+
+          <article class="lesson-card">
+            <div class="lesson-card-top"><span class="tag" id="lessonCounter">Розділ 01 · Тема 1.1</span><span class="lesson-status" id="lessonStatus">Вивчено</span></div>
+            <h3 id="lessonTitle">1.1. Від коливань до хвиль</h3>
+            <div class="lesson-text" id="lessonText"></div>
+            <div class="lesson-visual" id="lessonVisual"></div>
+            <div class="lesson-note" id="lessonNote"></div>
+            <div class="lesson-navigation">
+              <button class="button button-secondary" type="button" id="previousLesson">← Назад</button>
+              <button class="button button-primary" type="button" id="nextLesson">Вперед →</button>
+            </div>
+          </article>
+        </div>
+
+      </section>
+
+      <section class="page" id="page-formulas" data-page-section="formulas" aria-labelledby="formulas-page-title" hidden>
+        <div class="page-heading">
+          <div><p class="eyebrow">Довідник</p><h2 id="formulas-page-title">Довідник формул</h2><p class="page-lead">Основні співвідношення механічних хвиль в одному місці.</p></div>
+        </div>
+        <section class="formula-section" aria-labelledby="formulas-title">
+          <div class="section-heading"><div><p class="eyebrow">Довідник</p><h3 id="formulas-title">Формули, які потрібно вивчити</h3></div><span class="section-hint">ν — частота, T — період, λ — довжина хвилі</span></div>
+          <div class="formula-grid">
+            <article class="formula-card"><span class="formula-label">Швидкість поширення</span><strong class="formula">\( v = \dfrac{\lambda}{T} = \lambda\nu \)</strong><p>Хвиля проходить одну довжину хвилі за один період.</p></article>
+            <article class="formula-card"><span class="formula-label">Період</span><strong class="formula">\( T = \dfrac{t}{N} = \dfrac{1}{\nu} \)</strong><p>Час одного повного коливання; N — кількість коливань за час t.</p></article>
+            <article class="formula-card"><span class="formula-label">Частота</span><strong class="formula">\( \nu = \dfrac{N}{t} = \dfrac{1}{T} \)</strong><p>Кількість повних коливань за одиницю часу.</p></article>
+            <article class="formula-card"><span class="formula-label">Довжина хвилі</span><strong class="formula">\( \lambda = vT = \dfrac{v}{\nu} \)</strong><p>Відстань між найближчими точками однакової фази.</p></article>
+            <article class="formula-card"><span class="formula-label">Відбивання</span><strong class="formula">\( \angle\alpha = \angle\beta \)</strong><p>Кут падіння дорівнює куту відбивання.</p></article>
+            <article class="formula-card"><span class="formula-label">Заломлення</span><strong class="formula">\( \dfrac{\sin\gamma}{\sin\alpha} = \dfrac{v_2}{v_1} \)</strong><p>Частота не змінюється, а швидкість і довжина хвилі можуть змінитися.</p></article>
+            <article class="formula-card"><span class="formula-label">Інтерференція</span><strong class="formula">\( \Delta d = m\lambda \)<br>\( \Delta d = \left(m + \dfrac{1}{2}\right)\lambda \)</strong><p>Максимум і мінімум за різницею ходу двох когерентних хвиль.</p></article>
+            <article class="formula-card"><span class="formula-label">Стояча хвиля</span><strong class="formula">\( d = \dfrac{\lambda}{2} \)<br>\( d = \dfrac{\lambda}{4} \)</strong><p>Відстань між сусідніми вузлами та між вузлом і пучністю.</p></article>
+            <article class="formula-card"><span class="formula-label">Відлуння / ехолот</span><strong class="formula">\( s = \dfrac{vt}{2} \)</strong><p>Ділимо на два, бо сигнал іде до перешкоди й повертається.</p></article>
+            <article class="formula-card"><span class="formula-label">Біжуча хвиля · поглиблений рівень</span><strong class="formula formula-small">\( y(x,t) = A\cos(\omega t - kx + \phi_0) \)</strong><p>Зміщення частинки залежить від її координати x і часу t.</p></article>
+          </div>
+        </section>
+      </section>
+
+      <section class="page" id="page-glossary" data-page-section="glossary" aria-labelledby="glossary-title" hidden>
+        <div class="page-heading">
+          <div><p class="eyebrow">Довідник</p><h2 id="glossary-title">Глосарій</h2><p class="page-lead">Словник термінів, які використовуються в посібнику з механічних хвиль.</p></div>
+        </div>
+        <section class="glossary-section" aria-label="Словник термінів">
+          <div class="glossary-tools">
+            <label class="glossary-search-label" for="glossarySearch">Пошук терміна</label>
+            <input class="glossary-search" id="glossarySearch" type="search" placeholder="Наприклад, амплітуда, звук, дифракція" autocomplete="off">
+            <span class="glossary-count" id="glossaryCount" aria-live="polite"></span>
+          </div>
+          <div id="glossaryList" class="glossary-list"></div>
+        </section>
+      </section>
+
+      <section class="page" id="page-machine" data-page-section="machine" aria-labelledby="machine-title" hidden>
+        <div class="page-heading">
+          <div><h2 id="machine-title">Хвильова машина</h2></div>
+          <span class="live-badge"><span></span> Модель працює</span>
+        </div>
+
+        <div class="experiment-layout">
+          <div class="simulation-card">
+            <div class="simulation-toolbar machine-toolbar"><div class="machine-toolbar-settings"><span class="toolbar-dot" aria-hidden="true"></span><span class="machine-toolbar-label" id="machineModeLabel">Тип хвилі</span><div class="segmented" id="machineMode" role="group" aria-labelledby="machineModeLabel"><button type="button" data-machine-mode="trans" aria-pressed="false">Поперечна</button><button type="button" data-machine-mode="long" aria-pressed="false">Поздовжня</button><button type="button" data-machine-mode="both" aria-pressed="true">Обидві</button></div></div><div class="toolbar-actions"><button class="button button-small button-secondary" type="button" id="machinePause">Пауза</button><button class="button button-small button-secondary" type="button" id="machineReset">Спочатку</button></div></div>
+            <div class="stage machine-stage"><canvas id="machineCanvas" class="machine-canvas" aria-label="Візуалізація поперечної та поздовжньої хвилі"></canvas></div>
+            <div class="readout-grid machine-readouts"><div><span>Частота</span><strong><span class="math-inline">\( \nu = \dfrac{1}{T} \)</span> = <b id="machineF">0,5</b> Гц</strong></div><div><span>Швидкість</span><strong><span class="math-inline">\( v = \dfrac{\lambda}{T} \)</span> = <b id="machineV">1,25</b> м/с</strong></div><div><span>Час моделі</span><strong><span class="math-inline">\( t \)</span> = <b id="machineTime">0,0</b> с</strong></div></div>
+          </div>
+
+          <aside class="control-panel" aria-label="Налаштування хвильової машини">
+            <div class="control-panel-heading"><h3>Налаштування</h3><span>жива модель</span></div>
+            <div class="control-group"><label>Сигнал</label><div class="segmented" id="machineKind"><button type="button" data-machine-kind="cont" aria-pressed="true">Неперервна</button><button type="button" data-machine-kind="pulse" aria-pressed="false">Один імпульс</button></div></div>
+            <div class="sliders">
+              <label class="slider-label" for="machineA"><span>Амплітуда A</span><output id="machineAValue">0,20 м</output></label><input type="range" id="machineA" min="0.05" max="0.6" step="0.05" value="0.2">
+              <label class="slider-label" for="machineLambda"><span>Довжина хвилі λ</span><output id="machineLambdaValue">2,5 м</output></label><input type="range" id="machineLambda" min="1" max="5" step="0.1" value="2.5">
+              <label class="slider-label" for="machineT"><span>Період T</span><output id="machineTValue">2,0 с</output></label><input type="range" id="machineT" min="0.5" max="4" step="0.1" value="2">
+              <label class="slider-label" for="machineN"><span>Кількість частинок</span><output id="machineNValue">110</output></label><input type="range" id="machineN" min="30" max="180" step="1" value="110">
+              <label class="slider-label" for="machineSpeed"><span>Швидкість часу</span><output id="machineSpeedValue">1,0×</output></label><input type="range" id="machineSpeed" min="0.25" max="2" step="0.25" value="1">
+            </div>
+            <div class="check-list"><label><input type="checkbox" id="machineLambdaMark" checked> Показати довжину хвилі λ</label><label><input type="checkbox" id="machineTracer" checked> Виділити одну частинку</label></div>
+          </aside>
+        </div>
+
+        <div class="info-grid">
+          <article class="info-card"><span class="info-icon" aria-hidden="true">↕</span><div><h3>Поперечна хвиля</h3><p>Частинки коливаються перпендикулярно до напрямку поширення хвилі.</p></div></article>
+          <article class="info-card"><span class="info-icon" aria-hidden="true">↔</span><div><h3>Поздовжня хвиля</h3><p>Частинки коливаються вздовж напрямку поширення, утворюючи згущення й розрідження.</p></div></article>
+          <article class="info-card info-card-accent"><span class="info-icon" aria-hidden="true">◎</span><div><h3>Помітьте головне</h3><p>Помаранчева частинка не подорожує разом із хвилею — вона коливається біля пунктирної лінії.</p></div></article>
+        </div>
+      </section>
+
+      <section class="page" id="page-interference" data-page-section="interference" aria-labelledby="interference-title" hidden>
+        <div class="page-heading">
+          <div><h2 id="interference-title">Інтерференція</h2></div>
+          <span class="live-badge"><span></span> Два когерентні джерела</span>
+        </div>
+
+        <div class="experiment-layout interference-layout">
+          <div class="simulation-card interference-card">
+            <div class="simulation-toolbar mode-toolbar">
+              <div class="interference-modes"><div class="segmented" id="interferenceModes" aria-label="Режим відображення">
+                <button type="button" data-interference-mode="water" aria-pressed="true">Вода</button>
+                <button type="button" data-interference-mode="colour" aria-pressed="false">Кольори</button>
+                <button type="button" data-interference-mode="intensity" aria-pressed="false">Інтенсивність</button>
+              </div></div>
+              <div class="toolbar-actions"><button class="button button-small button-secondary" type="button" id="interferencePause">Пауза</button><button class="button button-small button-secondary" type="button" id="interferenceReset">Спочатку</button></div>
+            </div>
+            <div class="stage interference-stage"><canvas id="interferenceCanvas" class="interference-canvas" title="Перетягуйте джерела S₁ та S₂" aria-label="Симулятор інтерференції двох когерентних хвиль. Перетягуйте джерела S₁ та S₂ мишею або пальцем"></canvas></div>
+          </div>
+
+          <aside class="control-panel interference-controls" aria-label="Налаштування симулятора інтерференції">
+            <div class="control-panel-heading"><h3>Налаштування</h3><span>джерела й відображення</span></div>
+            <div class="control-group"><label>Параметри джерел</label><div class="sliders">
+              <label class="slider-label" for="interferenceLambda"><span>λ — довжина хвилі</span><output id="interferenceLambdaValue">10,0 см</output></label><input type="range" id="interferenceLambda" min="4" max="20" step="1" value="10">
+              <label class="slider-label" for="interferenceD"><span>d — відстань між джерелами</span><output id="interferenceDValue">30,0 см</output></label><input type="range" id="interferenceD" min="10" max="60" step="0.1" value="30">
+              <label class="slider-label" for="interferencePhase"><span>Δφ — зсув S₂</span><output id="interferencePhaseValue">0°</output></label><input type="range" id="interferencePhase" min="0" max="360" step="15" value="0">
+              <label class="slider-label" for="interferenceA1"><span>A₁ — амплітуда S₁</span><output id="interferenceA1Value">1,0</output></label><input type="range" id="interferenceA1" min="0.2" max="1.5" step="0.1" value="1">
+              <label class="slider-label" for="interferenceA2"><span>A₂ — амплітуда S₂</span><output id="interferenceA2Value">1,0</output></label><input type="range" id="interferenceA2" min="0.2" max="1.5" step="0.1" value="1">
+            </div></div>
+            <div class="control-group"><label>Відображення</label><div class="check-list">
+              <label><input type="checkbox" id="interferenceMaxima" checked> Лінії максимумів</label>
+              <label><input type="checkbox" id="interferenceMinima" checked> Лінії мінімумів</label>
+              <label><input type="checkbox" id="interferenceRings"> Хвильові фронти</label>
+              <label><input type="checkbox" id="interferenceGrid" checked> Сітка 10 см</label>
+              <label><input type="checkbox" id="interferenceDecay"> Затухання з відстанню</label>
+            </div></div>
+          </aside>
+        </div>
+      </section>
+
+      <section class="page" id="page-diffraction" data-page-section="diffraction" aria-labelledby="diffraction-title" hidden>
+        <div class="page-heading">
+          <div><h2 id="diffraction-title">Дифракція</h2></div>
+          <span class="live-badge"><span></span><b id="diffractionBadge">2 отвори</b></span>
+        </div>
+
+        <div class="experiment-layout diffraction-layout">
+          <div class="diffraction-main">
+            <div class="simulation-card diffraction-card">
+              <div class="simulation-toolbar mode-toolbar">
+                <div class="interference-modes diffraction-modes"><div class="segmented" id="diffractionModes" aria-label="Режим відображення">
+                  <button type="button" data-diffraction-mode="water" aria-pressed="true">Вода</button>
+                  <button type="button" data-diffraction-mode="colour" aria-pressed="false">Кольори</button>
+                  <button type="button" data-diffraction-mode="intensity" aria-pressed="false">Інтенсивність</button>
+                </div></div>
+                <div class="toolbar-actions"><button class="button button-small button-secondary" type="button" id="diffractionPause">Пауза</button><button class="button button-small button-secondary" type="button" id="diffractionReset">Спочатку</button></div>
+              </div>
+              <div class="stage diffraction-stage"><canvas id="diffractionCanvas" class="diffraction-canvas" aria-label="Симулятор дифракції: джерело знизу, екран вгорі"></canvas></div>
+            </div>
+            <div class="graph-card diffraction-graph-card">
+              <div class="graph-heading"><div><p class="eyebrow">Екран</p><h3>Діаграма інтенсивності</h3></div><span>позиція · відносна інтенсивність</span></div>
+              <div class="diffraction-graph-stage"><canvas id="diffractionGraphCanvas" aria-label="Графік інтенсивності на екрані"></canvas></div>
+            </div>
+          </div>
+
+          <aside class="control-panel diffraction-controls" aria-label="Налаштування симулятора дифракції">
+            <div class="control-panel-heading"><h3>Налаштування</h3><span>ґратка й хвиля</span></div>
+            <div class="control-group"><label>Параметри ґратки</label><div class="sliders">
+              <label class="slider-label" for="diffractionLambda"><span>λ — довжина хвилі</span><output id="diffractionLambdaValue">10,0 см</output></label><input type="range" id="diffractionLambda" min="4" max="20" step="1" value="10">
+              <label class="slider-label" for="diffractionSlits"><span>Кількість отворів</span><output id="diffractionSlitsValue">2 отвори</output></label><input type="range" id="diffractionSlits" min="2" max="6" step="1" value="2">
+              <label class="slider-label" for="diffractionSpacing"><span>d — крок ґратки</span><output id="diffractionSpacingValue">18,0 см</output></label><input type="range" id="diffractionSpacing" min="6" max="18" step="1" value="18">
+              <label class="slider-label" for="diffractionWidth"><span>Ширина отвору</span><output id="diffractionWidthValue">3,0 см</output></label><input type="range" id="diffractionWidth" min="1" max="6" step="1" value="3">
+            </div></div>
+            <div class="control-group"><label>Відображення</label><div class="check-list">
+              <label><input type="checkbox" id="diffractionGrid" checked> Сітка 10 см</label>
+              <label><input type="checkbox" id="diffractionDecay"> Затухання з відстанню</label>
+            </div></div>
+          </aside>
+        </div>
+      </section>
+
+      <section class="page" id="page-problems" data-page-section="problems" aria-labelledby="problems-title" hidden>
+        <div class="page-heading">
+          <div><h2 id="problems-title">Підсумковий контроль</h2></div>
+          <div class="score-badge"><span>Задачі розв’язано</span><strong id="scoreText">0 / 6</strong></div>
+        </div>
+
+        <nav class="control-section-nav" aria-label="Розділи підсумкового контролю">
+          <button class="control-section-link is-active" type="button" data-scroll-control="testsSection"><span>Тести</span><small>5 розділів · 15 завдань</small></button>
+          <button class="control-section-link" type="button" data-scroll-control="problemsSection"><span>Задачі</span><small>6 практичних задач</small></button>
+        </nav>
+
+        <section id="testsSection" class="control-section" aria-labelledby="tests-title">
+          <div class="control-section-heading">
+            <div><p class="eyebrow">Тести</p><h3 id="tests-title">Перевірте свої знання</h3></div>
+            <div class="tests-progress">
+              <div class="progress-label"><span>Пройдено тестів</span><strong id="testsProgressText">0 / 15</strong></div>
+              <div class="progress-track"><span id="testsProgressBar"></span></div>
+              <button type="button" id="resetTests">Скинути тести</button>
+            </div>
+          </div>
+          <div id="testsContainer" class="tests-container"></div>
+        </section>
+
+        <section id="problemsSection" class="control-section problems-section" aria-labelledby="problems-section-title">
+          <div class="control-section-heading">
+            <div><p class="eyebrow">Задачі</p><h3 id="problems-section-title">Практичні задачі</h3><p>Обирайте рівень і розв’язуйте задачі з малюнками та поясненнями.</p></div>
+          </div>
+
+        <section class="solve-steps" aria-label="Як організувати розв’язування">
+          <div class="solve-steps-heading"><span>Як організувати розв’язування</span></div>
+          <ol><li><span>1</span>Малюнок<br>або графік</li><li><span>2</span>Умова<br>задачі</li><li><span>3</span>Поле для<br>відповіді</li><li><span>4</span>Кнопка<br>«Перевірити»</li><li><span>5</span>Пояснення<br>розв’язання</li></ol>
+        </section>
+
+        <div class="problems-layout">
+          <aside class="levels-panel" aria-label="Рівні складності">
+            <p class="sidebar-label">Рівень складності</p>
+            <div class="level-tabs" role="tablist" aria-label="Рівні задач">
+              <button class="level-tab is-active" type="button" role="tab" aria-selected="true" data-level="beginner"><span class="level-dot level-dot-green"></span><span>Початковий<small>Визначаємо величини за малюнком</small></span></button>
+              <button class="level-tab" type="button" role="tab" aria-selected="false" data-level="medium"><span class="level-dot level-dot-yellow"></span><span>Середній<small>Використовуємо формули</small></span></button>
+              <button class="level-tab" type="button" role="tab" aria-selected="false" data-level="advanced"><span class="level-dot level-dot-red"></span><span>Достатній / високий<small>Задачі в кілька дій</small></span></button>
+            </div>
+            <div class="task-index" id="taskIndex" aria-label="Задачі поточного рівня"></div>
+            <div class="progress-mini"><div class="progress-label"><span>Загальний результат</span><strong id="progressPercent">0%</strong></div><div class="progress-track"><span id="problemProgressBar"></span></div><button type="button" id="resetProgress">Скинути результати</button></div>
+          </aside>
+          <div class="tasks-container" id="tasksContainer" role="tabpanel" aria-live="polite"></div>
+        </div>
+        </section>
+      </section>
+    </main>
+
+    <button class="lesson-back-to-top" id="lessonBackToTop" type="button" aria-label="Повернутися до початку теми" title="До початку теми" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 15 6-6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+
+    <footer class="app-footer"><span class="brand-mark" aria-hidden="true">≈</span><span>Хвилі · навчальний застосунок з фізики</span><span>Код: Mistral 5 Nano, ілюстрації: Nano Banana 3</span></footer>
+  </div>
+
+  <div class="video-modal" id="videoModal" hidden>
+    <div class="video-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="videoModalTitle">
+      <h3 class="sr-only" id="videoModalTitle">Відео</h3>
+      <button class="video-modal-close" id="videoModalClose" type="button" aria-label="Закрити відео" title="Закрити">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M3 3L21 21M21 3L3 21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </button>
+      <div class="video-modal-frame" id="videoModalFrame"></div>
+    </div>
+  </div>
+
+  <script src="theory-data.js"></script>
+  <script src="glossary-data.js"></script>
+  <script src="theory-terms.js"></script>
+  <script src="app.js"></script>
+  <script src="control-tests.js"></script>
+</body>
+</html>

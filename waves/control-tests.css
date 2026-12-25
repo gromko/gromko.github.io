@@ -1,0 +1,101 @@
+/* Final control: tests and problems */
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+.control-section { scroll-margin-top: 100px; }
+.control-section-nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0 0 25px; }
+.control-section-link {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 13px 16px;
+  border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink-soft);
+  text-align: left; transition: border-color .18s, background .18s, color .18s;
+}
+.control-section-link:hover { border-color: var(--blue); background: var(--blue-pale); color: var(--blue-dark); }
+.control-section-link.is-active { border-color: var(--blue); background: var(--blue-pale); color: var(--blue-dark); }
+.control-section-link > span { font-size: .9rem; font-weight: 800; }
+.control-section-link small { color: var(--muted); font-size: .69rem; font-weight: 500; text-align: right; }
+.control-section-link.is-active small { color: var(--blue); }
+.control-section-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 22px; margin-bottom: 18px; }
+.control-section-heading > div:first-child { max-width: 720px; }
+.control-section-heading .eyebrow { margin-bottom: 6px; }
+.control-section-heading h3 { margin: 0 0 7px; font-size: 1.35rem; }
+.control-section-heading p:last-child { margin: 0; color: var(--muted); font-size: .82rem; }
+.tests-progress { flex: 0 0 255px; padding: 13px 15px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+.tests-progress .progress-track span { width: 0; background: linear-gradient(90deg, var(--blue), var(--cyan)); }
+.tests-progress button, .progress-mini button { margin-top: 11px; padding: 0; border: 0; background: transparent; color: var(--muted); font-size: .68rem; text-decoration: underline; text-underline-offset: 3px; }
+.tests-progress button:hover, .progress-mini button:hover { color: var(--red); }
+.tests-container { display: grid; gap: 18px; }
+.test-topic { padding: 20px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow-small); }
+.test-topic-header { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+.test-topic-number { display: grid; place-items: center; flex: 0 0 32px; height: 32px; border-radius: 8px; background: var(--blue-pale); color: var(--blue-dark); font-size: .72rem; font-weight: 800; }
+.test-topic-header > div { min-width: 0; flex: 1; }
+.test-topic-header h4 { margin: 0; color: var(--ink); font-size: .98rem; line-height: 1.3; }
+.test-topic-header p { margin: 4px 0 0; color: var(--muted); font-size: .68rem; }
+.test-topic-progress { flex: 0 0 auto; padding: 5px 9px; border-radius: 6px; background: var(--paper); color: var(--muted); font-size: .7rem; font-weight: 800; white-space: nowrap; }
+.test-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-items: start; }
+.test-card { display: flex; flex-direction: column; min-width: 0; padding: 15px; border: 1px solid var(--line); border-radius: 11px; background: var(--paper); transition: border-color .18s, background .18s; }
+.test-card.is-completed { border-color: #b9e4d3; background: #fbfffd; }
+.test-card-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+.test-type { color: var(--blue); font-size: .65rem; font-weight: 800; line-height: 1.35; }
+.test-status { flex: 0 0 auto; color: var(--muted); font-size: .62rem; font-weight: 700; white-space: nowrap; }
+.test-card.is-completed .test-status { color: var(--green); }
+.test-card form { display: flex; flex: 1; flex-direction: column; }
+.test-question { margin: 0 0 13px; color: var(--ink-soft); font-size: .82rem; font-weight: 700; line-height: 1.5; }
+.test-options { display: grid; gap: 6px; margin: 0; padding: 0; border: 0; }
+.test-option { display: flex; align-items: flex-start; gap: 8px; padding: 8px 9px; border: 1px solid var(--line); border-radius: 7px; background: var(--surface); color: var(--ink-soft); cursor: pointer; font-size: .74rem; line-height: 1.4; transition: border-color .18s, background .18s; }
+.test-option:hover { border-color: var(--line-strong); background: var(--surface-soft); }
+.test-option:focus-within { outline: 2px solid rgba(20,125,146,.25); outline-offset: 1px; }
+.test-option input { flex: 0 0 auto; width: 15px; height: 15px; margin: 2px 0 0; accent-color: var(--blue); }
+.test-option.is-correct { border-color: #9ed8c1; background: var(--green-pale); color: #1e7359; }
+.test-option.is-wrong { border-color: #e7b4b4; background: var(--red-pale); color: var(--red); }
+.test-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 9px; margin-top: 14px; }
+.test-actions .button { flex: 0 0 auto; }
+.test-hint { color: var(--muted); font-size: .65rem; line-height: 1.35; }
+.test-feedback { display: none; margin-top: 12px; padding: 10px 11px; border-radius: 7px; font-size: .73rem; font-weight: 700; line-height: 1.45; }
+.test-feedback.is-visible { display: block; }
+.test-feedback.is-correct { background: var(--green-pale); color: var(--green); }
+.test-feedback.is-incorrect { background: var(--red-pale); color: var(--red); }
+.test-feedback.is-empty { background: var(--yellow-pale); color: #a66c08; }
+.test-explanation { display: none; margin-top: 12px; padding: 12px 13px; border-left: 3px solid var(--green); border-radius: 0 7px 7px 0; background: var(--green-pale); }
+.test-explanation.is-visible { display: block; animation: page-in .25s ease both; }
+.test-explanation strong { display: block; margin-bottom: 6px; color: var(--green); font-size: .73rem; }
+.test-explanation p { margin: 0; color: var(--ink-soft); font-size: .73rem; line-height: 1.55; }
+.test-explanation .test-correct-answer { margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(44,154,120,.2); color: var(--blue-dark); }
+.test-card .formula-line { display: block; margin: 8px 0; padding: 6px 8px; border-left: 0; background: transparent; text-align: center; }
+.test-card .formula-line .MathJax_MathML { display: block; }
+.test-option .formula-inline { display: block; text-align: center; }
+.matching-list { display: grid; gap: 8px; }
+.matching-row { display: grid; gap: 5px; color: var(--ink-soft); font-size: .73rem; font-weight: 700; line-height: 1.4; }
+.matching-row select { width: 100%; min-width: 0; padding: 8px 9px; border: 1px solid var(--line-strong); border-radius: 7px; outline: 0; background: var(--surface); color: var(--ink-soft); font: inherit; font-size: .71rem; font-weight: 400; cursor: pointer; }
+.matching-row select:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(20,125,146,.12); }
+.matching-row select.is-correct { border-color: #9ed8c1; background: var(--green-pale); color: #1e7359; }
+.matching-row select.is-wrong { border-color: #e7b4b4; background: var(--red-pale); color: var(--red); }
+.problems-section { margin-top: 34px; padding-top: 28px; border-top: 1px solid var(--line); }
+.problems-section .solve-steps { margin-bottom: 22px; }
+
+@media (max-width: 1100px) {
+  .test-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 850px) {
+  .control-section-heading { align-items: flex-start; flex-direction: column; gap: 14px; }
+  .tests-progress { flex-basis: auto; width: 100%; max-width: 360px; }
+  .test-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .control-section { scroll-margin-top: 145px; }
+}
+@media (max-width: 560px) {
+  .control-section-nav { gap: 7px; }
+  .control-section-link { align-items: flex-start; flex-direction: column; gap: 3px; padding: 11px; }
+  .control-section-link > span { font-size: .8rem; }
+  .control-section-link small { font-size: .62rem; text-align: left; }
+  .control-section-heading h3 { font-size: 1.15rem; }
+  .test-topic { padding: 14px; }
+  .test-topic-header { align-items: flex-start; gap: 9px; }
+  .test-topic-number { flex-basis: 28px; height: 28px; }
+  .test-topic-header h4 { font-size: .86rem; }
+  .test-topic-progress { font-size: .62rem; }
+  .test-list { grid-template-columns: 1fr; }
+  .test-card { padding: 13px; }
+  .test-question { font-size: .8rem; }
+  .test-option { font-size: .76rem; }
+  .problems-section { margin-top: 27px; padding-top: 22px; }
+}
